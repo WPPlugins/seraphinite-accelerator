@@ -1,0 +1,183 @@
+=== Seraphinite Accelerator ===
+Contributors: seraphinitesoft
+Donate link: https://www.s-sols.com/products/wordpress/accelerator#offer
+Tags: optimize,pagespeed,performance,speed,cache
+Requires PHP: 7.0
+Requires at least: 4.4
+Tested up to: 5.7
+Stable tag: 1.0
+License: GPLv2 or later (if another license is not provided)
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Privacy policy: https://www.s-sols.com/privacy-policy
+
+Turns on site high speed to be attractive for people and search engines.
+
+== Description ==
+
+Turns on site high speed to be attractive for people and search engines. See more [how to use it](https://www.s-sols.com/docs/wordpress/accelerator/getting-started-accel).
+
+**Features**
+
+*	**Fastest cache engine**
+	A high-performance file [cache](https://www.s-sols.com/docs/wordpress/accelerator/settings-cache-accel) engine works as fast as possible on your site.
+*	**High load tolerance**
+	Cache [revalidation](https://www.s-sols.com/docs/wordpress/accelerator/status-and-operations-accel#operate) uses minimum resources.
+*	**Security**
+	User cached sessions are protected from brute force attacks.
+*	**Optimization plugins compatibility**
+	Many 3rd party optimization [plugins](https://www.s-sols.com/docs/wordpress/accelerator/getting-started-accel#compatibility) can be used.
+*	**Various range of encoding**
+	GZip, Deflate, Compress, Brotli, Uncompressed are [supported](https://www.s-sols.com/docs/wordpress/accelerator/settings-cache-accel#encodings).
+*	**Cache data compression**
+	[Decreases](https://www.s-sols.com/docs/wordpress/accelerator/settings-cache-accel#compression) storage data occupation.
+*	**Browser cache**
+	Leverage browser caching via .htaccess to reduce server load.
+*	**Caching separation**
+	Data is different for various [devices](https://www.s-sols.com/docs/wordpress/accelerator/settings-views-accel#devices) and [environment](https://www.s-sols.com/docs/wordpress/accelerator/settings-views-accel#parameters)s.
+*	**No site registration and quoting**
+	There is no any site registration and no time or page count quota.
+
+**Premium features**
+
+*	**Multiple CDN**
+	Rearrange balance on multiple [CDN](https://www.s-sols.com/docs/wordpress/accelerator/settings-cdn-accel)s to be faster and decrease costs.
+*	**Lazy revalidation**
+	Pages speed is always highest even while content [updating](https://www.s-sols.com/docs/wordpress/accelerator/settings-cache-accel#general).
+*	**Cache storage space optimization**
+	The same parts are stored uniquely, which significantly [saves space](https://www.s-sols.com/docs/wordpress/accelerator/settings-cache-accel#separation).
+*	**Users cache**
+	[Smart caching](https://www.s-sols.com/docs/wordpress/accelerator/settings-users-accel) of user' dependent pages like shop cart, online courses, etc.
+*	**HTML error-correcting and checking**
+	Managing unescaped scripts, misplaced and lost tags.
+*	**Content size optimization**
+	Minification of [Java-scripts](https://www.s-sols.com/docs/wordpress/accelerator/settings-scripts-accel#minify), [styles (CSS)](https://www.s-sols.com/docs/wordpress/accelerator/settings-styles-accel#general), [HTML](https://www.s-sols.com/docs/wordpress/accelerator/settings-html-accel#general).
+*	**Media load optimization**
+	Lazy loading of [images](https://www.s-sols.com/docs/wordpress/accelerator/settings-images-accel#lazy_load), [video](https://www.s-sols.com/docs/wordpress/accelerator/settings-frames-accel#lazy_load), [frames](https://www.s-sols.com/docs/wordpress/accelerator/settings-frames-accel#lazy_load), [fonts](https://www.s-sols.com/docs/wordpress/accelerator/settings-styles-accel#fonts).
+*	**Scripts load optimization**
+	[Java-scripts](https://www.s-sols.com/docs/wordpress/accelerator/settings-scripts-accel#general) and [styles (CSS)](https://www.s-sols.com/docs/wordpress/accelerator/settings-styles-accel#general) lazy loading, inlining, and deferring.
+
+[More details](https://www.s-sols.com/products/wordpress/accelerator).
+
+**Requirements**
+
+*	[WordPress](https://wordpress.org/download) 4.4 or higher.
+*	PHP 7.0 or higher.
+*	Browser (Google Chrome, Firefox, IE).
+
+**Compatibility**
+
+*	[Google Tag Manager for WordPress](https://wordpress.org/plugins/duracelltomi-google-tag-manager) 1.11 or higher.
+*	[Facebook for WordPress](https://wordpress.org/plugins/official-facebook-pixel) 3.0 or higher.
+*	[Site Kit by Google - Analytics, Search Console, AdSense, Speed](https://wordpress.org/plugins/google-site-kit) 1.30 or higher.
+*	[Realbig For WordPress](https://wordpress.org/plugins/realbig-media) 0.3 or higher.
+*	[Yandex Metrica](https://wordpress.org/plugins/yandex-metrica) 1.8 or higher.
+*	[JivoChat Live Chat](https://wordpress.org/plugins/jivochat) 1.3 or higher.
+*	[EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer) 6.0 or higher.
+*	[]()[WooCommerce](https://wordpress.org/plugins/woocommerce) 3.5 or higher.
+*	[WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-subscriptions) 2.4 or higher.
+*	[LMS by LifterLMS](https://wordpress.org/plugins/lifterlms) 4.0 or higher.
+*	[WordPress Social Login](https://wordpress.org/plugins/wordpress-social-login) 3.0 or higher.
+*	[AMP for WP - Accelerated Mobile Pages](https://wordpress.org/plugins/accelerated-mobile-pages) 1.0 or higher, but pages' speed is not guaranteed due to this plugin already optimizes content.
+*	[Autoptimize](https://wordpress.org/plugins/autoptimize) 2.8 or higher.
+*	[LiteSpeed Cache](https://wordpress.org/plugins/litespeed-cache) 3.6 or higher.
+*	[Jetpack - WP Security, Backup, Speed, & Growth](https://wordpress.org/plugins/jetpack) 9.7 or higher.
+*	[All in One SEO Pack](https://wordpress.org/plugins/all-in-one-seo-pack) 4.0 or higher.
+*	[Yoast SEO](https://wordpress.org/plugins/wordpress-seo) 16.0 or higher.
+*	[Rank Math SEO](https://wordpress.org/plugins/seo-by-rank-math) 1.0 or higher.
+*	[WPML](https://wpml.org) 4.0 or higher.
+*	[PolyLang](https://polylang.pro) 1.8 or higher.
+*	[Seraphinite Post .DOCX Source](https://wordpress.org/plugins/seraphinite-post-docx-source) 2.0 or higher.
+*	[Seraphinite Bulk Discounts for WooCommerce](https://wordpress.org/plugins/seraphinite-discount-for-woocommerce) 2.0 or higher.
+
+== Installation ==
+
+1. Choose the plugin from the WordPress repository, or choose the plugin's archive file in 'Upload Plugin' section in WordPress 'Plugins\Add New', or upload and extract the plugin archive to the '/wp-content/plugins' directory manually.
+2. Activate the plugin through the 'Plugins' screen in WordPress.
+3. It will appear in the admin UI as shown in the [screenshots](http://wordpress.org/plugins/seraphinite-accelerator/screenshots).
+
+== Screenshots ==
+
+1. Status and operations.
+2. Settings.
+3. Settings - Cache.
+4. Settings - Browser cache.
+5. Settings - Exclusions.
+6. Settings - Different views cache.
+7. Settings - Users.
+8. Settings - HTML.
+9. Settings - Images.
+10. Settings - Videos and frames.
+11. Settings - Scripts.
+12. Settings - Styles.
+13. Settings - CDN.
+14. Settings - Advanced.
+
+== Changelog ==
+
+= 1.0 =
+
+New features:
+
+* Browser cache.
+* CDN support.
+* Cache lazy refresh.
+* Cache revalidation.
+* File cache engine.
+* Fonts optimization.
+* HTML markup checker.
+* Images lazy loading.
+* Per user cache support.
+* Polylang plugin support.
+
+Improvements:
+
+* Auto-detect already used lazy loading technique.
+* Behavior changes notification warning.
+* Checkboxes inner select links are now in Combo style.
+* Clearing obsolete cache data.
+* Customizing your own content separators.
+* Disabling WordPress emoji icons.
+* Download Preview and Full bundles by current version.
+* LMS by LifterLMS support.
+* Lazy load: images appearing animation.
+* List items operations animation.
+* Making backups when change .htaccess.
+* Not meeting minimum requirements notifications.
+* Optimization of loading external scripts.
+* Precompress JS, CSS, WebP.
+* Reset settings.
+* Revalidating page's cache after post change.
+* Security: sanitizing input parameters.
+* Storing settings in JSON format to ensure import/export of data.
+
+Fixes:
+
+* "Key" link after "Order" button is invalid.
+* 'Key' buttons might have background on some themes.
+* AMP: post images aren't shown.
+* Block's help button is shifted to right.
+* CSS optimization: If script content is not changed then inlining is ignored.
+* Cache is not reset if admin changes user depended data.
+* Call to undefined function: wpml_element_type_filter.
+* Characters are stripped from image URLs.
+* Compatibility issues with Polylang plugin.
+* Dirty HTML incorrect parsing.
+* Doesn't fix script without closing tag.
+* Frontend plugin queries are not valid for some sites.
+* In rare cases admin UI is blocked.
+* In the admin panel, the warning 'Undefined index' is shown, if DEBUG mode is enabled.
+* Inline comboboxes too short in WP 5.3 or higher.
+* JS minification.
+* Multiple appearing of Change Version warning.
+* On some systems, script loading fails, resulting in a site loading error.
+* Output on some sites might be broken.
+* PHP 5.4 'empty' operator compatibility.
+* PHP 8: Fatal error on plugin initialization (call_user_func).
+* PHP Compatibility Checker by WPEngine detects issues with PHP 7.3.
+* Save settings result message is blocked by security plugins.
+* Scripts and so on are not counted in statistics.
+* Separator line is invisible under WordPress 5.2 or higher.
+* Settings layout is too wide on some themes.
+* Settings: 'Save changes' button is always in English.
+* Unable to upgrade Extended and Premium version.
+

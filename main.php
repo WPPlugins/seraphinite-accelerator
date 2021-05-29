@@ -1,0 +1,740 @@
+<?php
+
+namespace seraph_accel;
+
+if( !defined( 'ABSPATH' ) )
+	exit;
+
+require_once( __DIR__ . '/common.php' );
+require_once( __DIR__ . '/oper.php' );
+require_once( __DIR__ . '/sql.php' );
+require_once( __DIR__ . '/content.php' );
+require_once( __DIR__ . '/options.php' );
+
+Plugin::Init();
+
+function OnOptGetDef_Sett()
+{
+	return( array(
+
+		'cache' => array(
+			'enable' => true,
+			'lazyInv' => true,
+
+			'updPost' => true,
+
+			'timeout' => 12 * 60,
+			'timeoutCln' => 30 * 24 * 60,
+			'ctxTimeoutCln' => 15 * 24 * 60,
+
+			'encs' => array( '', 'gzip', 'deflate', 'compress' ),
+			'dataCompr' => array( 'deflate' ),
+
+			'chunks' => array(
+				'enable' => true,
+				'seps' => array(
+
+				),
+			),
+
+			'urisExcl' => array(),
+			'exclAgents' => array(
+
+			),
+			'exclCookies' => array(),
+			'exclArgsAll' => true,
+
+			'exclArgs' => array(
+				'aiosp_sitemap_path',
+				'aiosp_sitemap_page',
+				'xml_sitemap',
+				'seopress_sitemap',
+				'seopress_news',
+				'seopress_video',
+				'seopress_cpt',
+				'seopress_paged',
+				'sitemap',
+				'sitemap_n',
+			),
+
+			'skipArgsAll' => false,
+			'skipArgs' => array( 'redirect_to', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'fbclid', 'gclid', '_ga' ),
+
+			'views' => true,
+			'viewsDeviceGrps' => array(
+				array(
+					'enable' => false,
+					'name' => 'Mobile High Res',
+					'id' => 'mobilehighres',
+					'agents' => array( 'android', 'bada', 'incognito', 'kindle', 'maemo', 'mobi', 'opera mini', 's8000', 'series60', 'ucbrowser', 'ucweb', 'webmate', 'webos', ),
+				),
+
+				array(
+					'enable' => false,
+					'name' => 'Mobile Low Res',
+					'id' => 'mobilelowres',
+					'agents' => array( '240x320', '2.0 mmp', '\bppc\b', 'alcatel', 'amoi', 'asus', 'au-mic', 'audiovox', 'avantgo', 'benq', 'bird', 'blackberry', 'blazer', 'cdm', 'cellphone', 'danger', 'ddipocket', 'docomo', 'dopod', 'elaine/3.0', 'ericsson', 'eudoraweb', 'fly', 'haier', 'hiptop', 'hp.ipaq', 'htc', 'huawei', 'i-mobile', 'iemobile', 'iemobile/7', 'iemobile/9', 'j-phone', 'kddi', 'konka', 'kwc', 'kyocera/wx310k', 'lenovo', 'lg', 'lg/u990', 'lge vx', 'midp', 'midp-2.0', 'mmef20', 'mmp', 'mobilephone', 'mot-v', 'motorola', 'msie 10.0', 'netfront', 'newgen', 'newt', 'nintendo ds', 'nintendo wii', 'nitro', 'nokia', 'novarra', 'o2', 'openweb', 'opera mobi', 'opera.mobi', 'p160u', 'palm', 'panasonic', 'pantech', 'pdxgw', 'pg', 'philips', 'phone', 'playbook', 'playstation portable', 'portalmmm', 'proxinet', 'psp', 'qtek', 'sagem', 'samsung', 'sanyo', 'sch', 'sch-i800', 'sec', 'sendo', 'sgh', 'sharp', 'sharp-tq-gx10', 'small', 'smartphone', 'softbank', 'sonyericsson', 'sph', 'symbian', 'symbian os', 'symbianos', 'toshiba', 'treo', 'ts21i-10', 'up.browser', 'up.link', 'uts', 'vertu', 'vodafone', 'wap', 'willcome', 'windows ce', 'windows.ce', 'winwap', 'xda', 'xoom', 'zte', ),
+				),
+
+				array(
+					'enable' => true,
+					'name' => 'Mobile',
+					'id' => 'mobile',
+					'agents' => array( 'mobile', 'android', 'silk/', 'kindle', 'blackberry', 'opera mini', 'opera mobi', ),
+				),
+			),
+			'viewsGrps' => array(
+				array(
+					'enable' => true,
+					'name' => 'AMP',
+					'cookies' => array(),
+					'args' => array( 'amp', ),
+				),
+
+				array(
+					'enable' => true,
+					'name' => 'WPML',
+					'cookies' => array( 'wp_wcml_currency', ),
+					'args' => array( 'lang', ),
+				),
+
+				array(
+					'enable' => true,
+					'name' => 'WPtouch',
+					'cookies' => array( 'wptouch-pro-cache-state', 'wptouch-pro-view', ),
+					'args' => array(),
+				),
+			),
+
+			'ctx' => false,
+			'ctxSessSep' => true,
+			'ctxCliRefresh' => true,
+			'ctxGrps' => array(
+				'common' => array(
+					'enable' => true,
+					'name' => 'Common',
+					'cookies' => array(
+						'wp-postpass_',
+						'comment_author_',
+						'sc_commented_posts',
+					),
+					'args' => array(
+						'key',
+					),
+
+					'tables' => array(
+
+					),
+				),
+
+				'wordpress-social-login' => array(
+					'enable' => true,
+					'name' => 'Social Login',
+					'args' => array(
+						'action',
+					),
+				),
+
+				'woocommerce' => array(
+					'enable' => true,
+					'name' => 'WooCommerce',
+					'cookies' => array(
+						'woocommerce_cart_hash',
+
+					),
+
+					'args' => array(
+						'add-to-cart',
+						'remove_item',
+						'undo_item',
+						'update_cart',
+						'proceed',
+						'order_again',
+						'apply_coupon',
+						'remove_coupon',
+					),
+
+					'tables' => array(
+
+					),
+				),
+
+				'lifterlms' => array(
+					'enable' => true,
+					'name' => 'LMS by LifterLMS',
+
+					'tables' => array(
+
+					),
+				),
+			),
+		),
+
+		'cacheBr' => array(
+			'enable' => true,
+			'timeout' => 30 * 24 * 60,
+		),
+
+		'contPr' => array(
+			'enable' => true,
+			'normalize' => 1|2,
+
+			'min' => true,
+			'minCmtsExcl' => array(
+				'@^\\s*/?noindex\\s*$@i',
+			),
+
+			'earlyPaint' => true,
+
+			'img' => array(
+				'srcAddLm' => false,
+				'inlSml' => true,
+				'inlSmlSize' => 2048,
+				'redirWebp' => true,
+				'lazy' => array(
+					'setSize' => false,
+					'load' => true,
+					'excl' => array(
+
+					),
+				),
+			),
+
+			'frm' => array(
+				'lazy' => array(
+					'enable' => true,
+					'yt' => true,
+					'vm' => true,
+
+				),
+			),
+
+			'js' => array(
+
+				'min' => true,
+				'minExcls' => array(
+				),
+				'other' => array(
+					'incl' => array(
+
+					),
+				),
+				'cprRem' => false,
+				'optLoad' => true,
+
+				'nonCrit' => array(
+					'inl' => true,
+					'int' => true,
+					'ext' => true,
+					'excl' => true,
+					'items' => array(
+					),
+
+					'timeout' => array(
+						'enable' => true,
+						'v' => 1000,
+					),
+				),
+				'spec' => array(
+					'timeout' => array(
+						'enable' => true,
+						'v' => 3500,
+					),
+					'items' => array(
+
+					),
+				),
+				'skips' => array(),
+			),
+
+			'css' => array(
+				'group' => false,
+				'min' => true,
+				'optLoad' => true,
+				'inlCrit' => true,
+				'inlNonCrit' => false,
+				'nonCrit' => array(
+					'inl' => true,
+					'int' => true,
+					'ext' => true,
+					'excl' => false,
+					'items' => array(),
+				),
+				'fontOptLoad' => true,
+				'skips' => array(),
+			),
+
+			'cdn' => array(
+
+				'items' => array(
+					array(
+						'enable' => true,
+						'addr' => '',
+						'types' => array( 'js', 'css', 'less', 'gif', 'jpeg', 'jpg', 'bmp', 'png', 'svg', 'eot', 'aac', 'mp3', 'mp4', 'ogg', 'pdf', 'docx', 'otf', 'ttf', 'woff' ),
+						'uris' => array( 'wp-content', 'wp-includes' ),
+						'urisExcl' => array(),
+					),
+				),
+			),
+		),
+
+		'test' => array(
+			'contDelay' => false,
+			'contDelayTimeout' => 5000,
+			'contExtra' => false,
+			'contExtraSize' => 0x80000,
+		),
+
+		'hdrTrace' => false,
+		'debugInfo' => false,
+		'debug' => false,
+		'emojiIcons' => false,
+	) );
+}
+
+function OnActivate()
+{
+	$sett = Plugin::SettGet();
+	if( Gen::GetArrField( $sett, 'cache/enable', true, '/' ) )
+		CacheInitEnv( $sett, true );
+}
+
+function OnDeactivate()
+{
+	CacheInitEnv( null, false );
+}
+
+function OnInitAdminMode()
+{
+	add_action( 'admin_init',
+		function()
+		{
+			if( isset( $_REQUEST[ 'seraph_accel_saveSettings' ] ) )
+			{
+				unset( $_POST[ 'seraph_accel_saveSettings' ] );
+				Plugin::ReloadWithPostOpRes( array( 'saveSettings' => _OnSaveSettings( $_POST ) ) );
+				exit;
+			}
+		}
+	);
+
+	add_action( 'seraph_accel_postOpsRes',
+		function( $res )
+		{
+			if( ( $hr = @$res[ 'saveSettings' ] ) !== null )
+				echo( Plugin::Sett_SaveResultBannerMsg( $hr, Ui::MsgOptDismissible ) );
+		}
+	);
+
+	add_action( 'admin_menu',
+		function()
+		{
+			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.0', __FILE__ ) );
+		}
+	);
+
+	add_action( 'admin_notices',
+		function()
+		{
+			$sett = Plugin::SettGet();
+
+			if( Gen::GetArrField( $sett, 'cache/enable', false, '/' ) )
+			{
+				{
+					$dir = GetCacheDir();
+					if( ( !@is_dir( $dir ) && Gen::HrFail( Gen::MakeDir( $dir, true ) ) ) || !@is_writable( $dir ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'CacheDirNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $dir ) ) ) );
+				}
+
+				if( !CacheVerifyEnvDropin( $sett ) )
+				{
+					if( !@file_exists( WP_CONTENT_DIR . '/advanced-cache.php' ) && !@is_writable( WP_CONTENT_DIR ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ContentDirNotWrittable_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
+					else
+						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ContentDropinNotMatch_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
+				}
+
+				if( !IsWpCacheActive() )
+				{
+					$cfgFile = Wp::GetConfigFilePath();
+					if( !@is_writable( $cfgFile ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ConfigFileNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $cfgFile ) ) ) );
+					else
+						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', _x( 'WpCacheNotActive', 'admin.Notice', 'seraphinite-accelerator' ) ) ) );
+				}
+			}
+
+			if( ( Gen::GetArrField( $sett, 'contPr/normalize', 0, '/' ) & 524288 ) && !Gen::DoesFuncExist( 'tidy_parse_string' ) )
+				echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'PhpTidyNotActive_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), 'Tidy', _x( 'TidyChk', 'admin.Settings_Html_Fix', 'seraphinite-accelerator' ), Ui::Link( _x( 'Title', 'admin.Settings_Html', 'seraphinite-accelerator' ), Wp::GetOptionsUrl( 'seraph_accel_settings' ) . '#html' ) ) ) ) );
+
+			if( ( in_array( 'br', Gen::GetArrField( $sett, 'cache/encs', array(), '/' ) ) || in_array( 'brotli', Gen::GetArrField( $sett, 'cache/dataCompr', array(), '/' ) ) ) && @version_compare( @phpversion( 'brotli' ), '0.10.0' ) === -1 )
+				echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'PhpBrotliNotActive_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), 'Brotli', '0.10.0' ) ) ) );
+		}
+	);
+
+	$sett = Plugin::SettGet();
+
+	if( Gen::GetArrField( $sett, 'cache/updPost', false, '/' ) )
+	{
+		add_action( 'edit_post',			'seraph_accel\\_OnPostUpdated', 0 );
+		add_action( 'publish_post',			'seraph_accel\\_OnPostUpdated', 0 );
+		add_action( 'before_delete_post',	'seraph_accel\\_OnPostDeleting', 0 );
+	}
+
+	add_action( 'added_option',			'seraph_accel\\_OnUpdateOption', 10 );
+	add_action( 'updated_option',		'seraph_accel\\_OnUpdateOption', 10 );
+	add_action( 'deleted_option',		'seraph_accel\\_OnUpdateOption', 10 );
+}
+
+function OnInit( $isAdminMode )
+{
+	$sett = Plugin::SettGet();
+
+	$cacheEnable = Gen::GetArrField( $sett, array( 'cache', 'enable' ), false, '/' );
+
+	if( $isAdminMode )
+		return;
+
+	if( @$_SERVER[ 'REQUEST_METHOD' ] === 'GET' )
+	{
+		{
+			$settTest = Gen::GetArrField( $sett, array( 'test' ), array() );
+			if( ( @$settTest[ 'contDelay' ] || @$settTest[ 'contExtra' ] ) )
+				add_action( 'wp_loaded', function() { ob_start( 'seraph_accel\\_OnContentTest' ); } );
+		}
+
+	}
+
+	if( $cacheEnable )
+	{
+		add_action( 'seraph_accel_autoclean', 'seraph_accel\\_OnClean' );
+
+		add_action( 'set_logged_in_cookie',
+			function( $logged_in_cookie, $expire, $expiration, $user_id, $action, $token )
+			{
+				UpdateClientSessId( $user_id, $token, $expire );
+			},
+		10, 6 );
+
+		add_action( 'clear_auth_cookie',
+			function( $userId )
+			{
+				UpdateClientSessId( 0 );
+			}
+		);
+
+		{
+			add_action( 'init',
+				function()
+				{
+					$curUserId = get_current_user_id();
+					$token = null;
+					$expirationNew = null;
+					if( $curUserId )
+					{
+						$info = wp_parse_auth_cookie( '', 'logged_in' );
+						$token = $info[ 'token' ];
+						$expirationNew = $info[ 'expiration' ];
+
+						$sett = Plugin::SettGet();
+
+					}
+
+					UpdateClientSessId( $curUserId, $token, $expirationNew );
+				}
+			);
+		}
+	}
+
+	if( !Gen::GetArrField( $sett, array( 'emojiIcons' ), true, '/' ) )
+		add_action( 'wp_loaded',
+			function()
+			{
+				remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+				remove_action( 'wp_print_styles', 'print_emoji_styles' );
+				remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+				remove_filter( 'comment_text_rss', 'wp_staticize_emoji' );
+				remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+				add_filter( 'emoji_svg_url', '__return_false' );
+
+			}
+	);
+
+}
+
+function _OnClean()
+{
+	if( GetLoadAvg() > 5 )
+		return;
+
+	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+
+	$timeout = Gen::GetArrField( $settCache, array( 'timeout' ), 0 ) * 60;
+	if( !$timeout )
+		return;
+
+}
+
+function _OnUpdateOption( $option )
+{
+	if( $option != 'siteurl' )
+		return;
+
+	$sett = Plugin::SettGet();
+	CacheInitEnvDropin( $sett );
+}
+
+function _OnPostUpdated( $postId )
+{
+	global $seraph_accel_g_postUpdated;
+
+	if( $seraph_accel_g_postUpdated && $seraph_accel_g_postUpdated[ $postId ] )
+		return;
+
+	CacheOpPost( $postId, 0 );
+	$seraph_accel_g_postUpdated[ $postId ] = true;
+}
+
+function _OnPostDeleting( $postId )
+{
+	CacheOpPost( $postId, 2 );
+}
+
+function _OnContentTest( $buffer )
+{
+	$pos = Gen::StrPosArr( $buffer, array( '</body>', '</BODY>' ) );
+	if( $pos === false )
+		return( $buffer );
+
+	$settTest = Gen::GetArrField( Plugin::SettGet(), array( 'test' ), array() );
+
+	if( @$settTest[ 'contExtra' ] )
+	{
+		$extra = '';
+
+		$size = Gen::GetArrField( $settTest, array( 'contExtraSize' ), 0 );
+		$n = $size / 32;
+		for( $i = 0; $i < $n; $i++ )
+			$extra .= md5( '' . $i );
+
+		$extra = "\r\n" . Ui::Tag( 'div', $extra, array( 'class' => 'seraph_accel test-random-content size-' . ( $size / 1024 ) . 'KB', 'style' => array( 'display' => 'none' ) ) ) . "\r\n";
+
+		$buffer = substr( $buffer, 0, $pos ) . $extra . substr( $buffer, $pos );
+	}
+
+	if( @$settTest[ 'contDelay' ] )
+		sleep( Gen::GetArrField( $settTest, array( 'contDelayTimeout' ), 0 ) );
+
+	return( $buffer );
+}
+
+function _ManagePage()
+{
+	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net' ) );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.0' );
+
+	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
+
+	Plugin::DisplayAdminFooterRateItContent();
+
+	$isPaidLockedContent = false;
+
+	$rmtCfg = PluginRmtCfg::Get();
+	$sett = Plugin::SettGet();
+
+	{
+		Ui::PostBoxes_MetaboxAdd( 'status', _x( 'Title', 'admin.Manage_Status', 'seraphinite-accelerator' ) . Ui::Tag( 'span', Ui::AdminHelpBtn( Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Manage_Status' ), Ui::AdminHelpBtnModeBlockHeader ) ), true,
+			function( $callbacks_args, $box )
+			{
+				extract( $box[ 'args' ] );
+
+				echo( Ui::Tag( 'p', Plugin::SwitchToExt(), null, false, array( 'noTagsIfNoContent' => true, 'afterContent' => Ui::SepLine( 'p' ) ) ) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Spinner( true, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle' ) ) ) .
+					Ui::Tag( 'div', null, array( 'class' => array( 'content' ), 'style' => array( 'display' => 'none' ) ) ),
+					array( 'data-oninit' => 'seraph_accel.Manager._int.OnStatusRefresh( this );' )
+				) );
+
+				echo( Ui::Tag( 'p', Ui::Button( _x( 'Refresh', 'admin.Manage_Status', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnStatusRefresh( this );return false;' ) ) ) );
+			},
+			get_defined_vars()
+		);
+
+		Ui::PostBoxes_MetaboxAdd( 'operate', _x( 'Title', 'admin.Manage_Operate', 'seraphinite-accelerator' ) . Ui::Tag( 'span', Ui::AdminHelpBtn( Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Manage_Operate' ), Ui::AdminHelpBtnModeBlockHeader ) ), true,
+			function( $callbacks_args, $box )
+			{
+				extract( $box[ 'args' ] );
+
+				echo( Ui::Tag( 'p', Plugin::SwitchToExt(), null, false, array( 'noTagsIfNoContent' => true, 'afterContent' => Ui::SepLine( 'p' ) ) ) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Spinner( true, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle', 'display' => 'none' ) ) )
+				) );
+
+				echo( Ui::Tag( 'p', Ui::ComboBox(
+					null,
+					array(
+						'all'			=> _x( 'Item_All', 'admin.Manage_Operate_Clear', 'seraphinite-accelerator' ),
+						'uri'			=> _x( 'Item_Uri', 'admin.Manage_Operate_Clear', 'seraphinite-accelerator' ),
+					),
+					'all', false, array( 'class' => 'type', 'style' => array( 'width' => 'auto' ), 'onchange' => 'seraph_accel.Ui.ComboShowDependedItems( this, jQuery( this.parentNode ).closest( ".postbox" ).first().get( 0 ) )' ) ) ) );
+
+				echo( Ui::Tag( 'p', Ui::TextBox( 'seraph_accel_opUrl', '', array( 'class' => 'uri ns-uri ctlSpaceAfter', 'style' => array( 'width' => '100%', 'display' => 'none' ), 'placeholder' => _x( 'UriPhlr', 'admin.Manage_Operate', 'seraphinite-accelerator' ) ), true ) ) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Button( _x( 'Invalidate', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 0 );return false;' ) ) .
+					Ui::Button( _x( 'Clean', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 1 );return false;' ) ) .
+					Ui::Button( _x( 'Delete', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 2 );return false;' ) )
+				) );
+			},
+			get_defined_vars()
+		);
+
+		Ui::PostBoxes_MetaboxAdd( 'htmlChecker', _x( 'Title', 'admin.Manage_HtmlChecker', 'seraphinite-accelerator' ) . Ui::Tag( 'span', Ui::AdminBtnsBlock( array( array( 'type' => Ui::AdminBtn_Help, 'href' => Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Manage_HtmlChecker' ) ), Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeBlockHeader ) ), true,
+			function( $callbacks_args, $box )
+			{
+				extract( $box[ 'args' ] );
+
+				echo( Ui::Tag( 'p', Ui::TextBox( 'seraph_accel_urlCheck', '', array( 'class' => 'url', 'style' => array( 'width' => '100%' ) ), true ) ) );
+
+				echo( Ui::Tag( 'div',
+					Ui::CheckBox( _x( 'LiteChk', 'admin.Manage_HtmlChecker_Fix', 'seraphinite-accelerator' ), null, true, false, array( 'class' => array( 'ctlSpaceAfter', 'ctlSpaceVAfter' ) ), null, array( 'class' => array( 'liteChk' ) ) ) .
+					Ui::CheckBox( _x( 'MedChk', 'admin.Manage_HtmlChecker_Fix', 'seraphinite-accelerator' ), null, false, false, array( 'class' => array( 'ctlSpaceAfter', 'ctlSpaceVAfter' ) ), null, array( 'class' => array( 'medChk' ) ) ) .
+					Ui::CheckBox( _x( 'TidyChk', 'admin.Manage_HtmlChecker_Fix', 'seraphinite-accelerator' ), null, false, false, array( 'class' => array( 'ctlSpaceAfter', 'ctlSpaceVAfter' ) ), null, array( 'class' => array( 'tidyChk' ) ) )
+				) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Button( _x( 'Check', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnHtmlCheck( this );return false;' ) ) .
+					Ui::Spinner( false, array( 'style' => array( 'display' => 'none', 'vertical-align' => 'middle' ) ) )
+				) );
+
+				echo( Ui::Tag( 'div', null, array( 'class' => 'seraph_accel_textarea messages', 'style' => array( 'overflow' => 'scroll', 'min-height' => '7em', 'height' => '7em', 'max-height' => '100em', 'resize' => 'vertical' ) ) ) );
+			},
+			get_defined_vars(), 'body', null, null, false
+		);
+	}
+
+	{
+		$htmlContent = Plugin::GetAdvertProductsContent( 'advertProducts' );
+		if( !empty( $htmlContent ) )
+			Ui::PostBoxes_MetaboxAdd( 'advertProducts', Plugin::GetAdvertProductsTitle(), false, function( $callbacks_args, $box ) { echo( $box[ 'args' ][ 'c' ] ); }, array( 'c' => $htmlContent ), 'normal' );
+	}
+
+	{
+		$htmlContent = Plugin::GetRateItContent( 'rateIt', Plugin::DisplayContent_SmallBlock );
+		if( !empty( $htmlContent ) )
+			Ui::PostBoxes_MetaboxAdd( 'rateIt', Plugin::GetRateItTitle(), false, function( $callbacks_args, $box ) { echo( $box[ 'args' ][ 'c' ] ); }, array( 'c' => $htmlContent ), 'side' );
+
+		$htmlContent = Plugin::SwitchToExt( Plugin::DisplayContent_SmallBlock );
+		if( !empty( $htmlContent ) )
+			Ui::PostBoxes_MetaboxAdd( 'switchToExt', Plugin::GetSwitchToExtTitle(), false, function( $callbacks_args, $box ) { echo( $box[ 'args' ][ 'c' ] ); }, array( 'c' => $htmlContent ), 'side' );
+
+		$htmlContent = Plugin::GetLockedFeatureLicenseContent( Plugin::DisplayContent_SmallBlock );
+		if( !empty( $htmlContent ) )
+			Ui::PostBoxes_MetaboxAdd( 'switchToFull', Plugin::GetSwitchToFullTitle(), false, function( $callbacks_args, $box ) { echo( $box[ 'args' ][ 'c' ] ); }, array( 'c' => $htmlContent ), 'side' );
+
+		Ui::PostBoxes_MetaboxAdd( 'about', Plugin::GetAboutPluginTitle(), false, function( $callbacks_args, $box ) { echo( Plugin::GetAboutPluginContent() ); }, null, 'side' );
+		Ui::PostBoxes_MetaboxAdd( 'aboutVendor', Plugin::GetAboutVendorTitle(), false, function( $callbacks_args, $box ) { echo( Plugin::GetAboutVendorContent() ); }, null, 'side' );
+	}
+
+	Ui::PostBoxes( sprintf( _x( 'Title_%1$s', 'admin.Manage', 'seraphinite-accelerator' ), Plugin::GetPluginString( 'TitleLong' ) ), array( 'body' => array(  ), 'normal' => array(), 'side' => array(  ) ),
+		array(
+			'bodyContentEnd' => function( $callbacks_args )
+			{
+				extract( $callbacks_args );
+
+				echo( Ui::ScriptInlineContent( 'document.addEventListener("DOMContentLoaded",function(){seraph_accel.Ui.Init(document.getElementById("seraph_accel_manage"));})' ) );
+			}
+		),
+		get_defined_vars(),
+		array( 'wrap' => array( 'id' => 'seraph_accel_manage' ) )
+	);
+}
+
+function OnAdminApi_GetStatusContent( $args )
+{
+	set_time_limit( 0 );
+
+	Plugin::ApiCall_EnableOutput();
+
+	$isPaidLockedContent = false;
+
+	$siteId = 'm';
+
+	$info = GetCacheStatusInfo( $siteId );
+
+	echo( Ui::SettBlock_Begin( array( 'class' => 'compact' ) ) );
+	{
+		echo( Ui::SettBlock_Item_Begin( _x( 'ObjCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) ) );
+		{
+			echo( Ui::Label( $info[ 'objCount' ] ) );
+		}
+		echo( Ui::SettBlock_Item_End() );
+
+		echo( Ui::SettBlock_Item_Begin( _x( 'JsCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) ) );
+		{
+			echo( Ui::Label( $info[ 'jsCount' ] ) );
+		}
+		echo( Ui::SettBlock_Item_End() );
+
+		echo( Ui::SettBlock_Item_Begin( _x( 'CssCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) ) );
+		{
+			echo( Ui::Label( $info[ 'cssCount' ] ) );
+		}
+		echo( Ui::SettBlock_Item_End() );
+
+		echo( Ui::SettBlock_Item_Begin( _x( 'UsedSpaceLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) ) );
+		{
+			echo( Ui::Label( size_format( $info[ 'usedSpace' ] ) ) );
+		}
+		echo( Ui::SettBlock_Item_End() );
+
+	}
+	echo( Ui::SettBlock_End() );
+}
+
+function OnAdminApi_CacheOp( $args )
+{
+	set_time_limit( 0 );
+
+	$siteId = 'm';
+
+	$op = @intval( @$args[ 'op' ] );
+
+	switch( Wp::SanitizeId( @$args[ 'type' ] ) )
+	{
+	case 'all':
+		CacheOp( $siteId, $op );
+		break;
+	case 'uri':
+		CacheOpUri( $siteId, trim( Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true ), '/' ), $op );
+		break;
+	}
+
+	return( array() );
+}
+
+function OnAdminApi_HtmlCheck( $args )
+{
+	set_time_limit( 0 );
+
+	$url = Wp::SanitizeUrl( @$args[ 'url' ] );
+	if( strpos( $url, '//' ) === 0 )
+		$url = 'http:' . $url;
+	else if( strpos( $url, '://' ) === false )
+		$url = 'http://' . $url;
+
+	$requestRes = Wp::RemoteGet( $url, array( 'timeout' => 15, 'sslverify' => false ) );
+	if( is_wp_error( $requestRes ) )
+		return( array( 'err' => $requestRes -> get_error_message() ) );
+
+	$validationErrors = array();
+
+	if( !$validationErrors )
+		$validationErrors[] = array( 'severity' => 'success', 'text' => _x( 'Ok', 'admin.Manage_HtmlChecker_Msg', 'seraphinite-accelerator' ) );
+
+	return( array( 'err' => '', 'list' => $validationErrors ) );
+}
+
