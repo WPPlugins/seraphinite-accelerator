@@ -19,7 +19,9 @@ class PluginOptions
 			$data = $rawExtData;
 		else
 		{
-			$data = Plugin::IsInited() ? get_option( 'seraph_accel_' . $name ) : null;
+			$rawExtData = null;
+
+			$data = $dataRaw = Plugin::IsInited() ? get_option( 'seraph_accel_' . $name ) : null;
 			if( gettype( $data ) == 'string' )
 				$data = @json_decode( $data, true );
 
@@ -27,12 +29,12 @@ class PluginOptions
 				$data = array();
 		}
 
-		$vFrom = @$data[ 'v' ];
-		if( !$vFrom )
-			$vFrom = 0;
+		$verFrom = @$data[ 'v' ];
+		if( !$verFrom )
+			$verFrom = 0;
 
 		{
-			$dataT = Gen::CallFunc( $cbNs . 'OnOptRead_' . $name, array( $data, $vFrom ) );
+			$dataT = Gen::CallFunc( $cbNs . 'OnOptRead_' . $name, array( $data, $verFrom ) );
 			if( is_array( $dataT ) )
 				$data = $dataT;
 			unset( $dataT );
@@ -40,7 +42,7 @@ class PluginOptions
 
 		$data[ 'v' ] = $ver;
 
-		if( $ver != $vFrom )
+		if( $ver != $verFrom )
 		{
 			$dataT = Gen::CallFunc( $cbNs . 'OnOptGetDef_' . $name );
 			if( is_array( $dataT ) )
@@ -49,7 +51,12 @@ class PluginOptions
 				$data = $dataT;
 			}
 
-			self::Set( $ver, $name, $data, $cbNs );
+			if( !$rawExtData )
+			{
+				if( $verFrom && Plugin::IsInited() )
+					update_option( 'seraph_accel_' . $name . 'V' . $verFrom, $dataRaw );
+				self::Set( $ver, $name, $data, $cbNs );
+			}
 		}
 
 		self::$_cache[ $name ] = $data;
@@ -110,7 +117,7 @@ class PluginPostOptions
 		if( $data )
 			return( $data );
 
-		$data = get_post_meta( $postId, '_seraph_accel_' . $name, true );
+		$data = $dataRaw = get_post_meta( $postId, '_seraph_accel_' . $name, true );
 		if( !is_array( $data ) )
 		{
 			$data = @json_decode( $data, true );
@@ -118,13 +125,17 @@ class PluginPostOptions
 				$data = array();
 		}
 
-		$vFrom = @$data[ 'v' ];
+		$verFrom = @$data[ 'v' ];
 
-		$data = Gen::CallFunc( $cbNs . 'On' . $cbType . 'OptRead_' . $name, array( $data, $vFrom ), $data );
+		$data = Gen::CallFunc( $cbNs . 'On' . $cbType . 'OptRead_' . $name, array( $data, $verFrom ), $data );
 
 		$data[ 'v' ] = $ver;
-		if( $ver != $vFrom )
+		if( $ver != $verFrom )
+		{
+			if( $verFrom )
+				update_post_meta( $postId, '_seraph_accel_' . $name . 'V' . $verFrom, $dataRaw );
 			self::Set( $postId, $ver, $name, $data, $cbType, $cbNs );
+		}
 
 		Gen::SetArrField( self::$_cache, $cachePath, $data );
 		return( $data );
@@ -159,6 +170,8 @@ class PluginRmtCfg
 	const STG_VER			= 1;
 	const STG_ID			= 'RmtCfg';
 
+	static private $_sessTouched = false;
+
 	static function Update( $bForce = false, $bFirstTimeOnly = false )
 	{
 
@@ -166,7 +179,7 @@ class PluginRmtCfg
 		$curUpdTime = time();
 
 		$lastCheckVer = @$data[ 'plgVer' ];
-		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.0' )
+		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.0.1' )
 		{
 			$state = Plugin::StateGet();
 			if( Gen::IsEmpty( @$state[ 'changeVerCheck' ] ) )
@@ -180,7 +193,7 @@ class PluginRmtCfg
 
 		if( !$bForce )
 		{
-			if( $bFirstTimeOnly && $lastCheckVer == '1.0' )
+			if( $bFirstTimeOnly && $lastCheckVer == '1.0.1' )
 				return( Gen::S_FALSE );
 
 			$lastUpdTime = @$data[ 'updTime' ];
@@ -188,13 +201,18 @@ class PluginRmtCfg
 				return( Gen::S_FALSE );
 		}
 
+		if( self::$_sessTouched )
+			return( Gen::S_FALSE );
+
+		self::$_sessTouched = true;
+
 		$urlRemoteCfg = null;
 		{
 			$args = array();
 			$args[ 'epid' ] = Gen::GetSiteId();
 			$args[ 'id' ] = 'wordpress-accelerator';
 			$args[ 'name' ] = 'Accelerator';
-			$args[ 'v' ] = '1.0';
+			$args[ 'v' ] = '1.0.1';
 			$args[ 'pk' ] = 'Base';
 			$args[ 'cfg' ] = '';
 			$args[ 'loc' ] = Wp::GetLocale();
@@ -211,7 +229,7 @@ class PluginRmtCfg
 			if( $data[ 'mdfTime' ] >= $timeMdf )
 			{
 				$data[ 'updTime' ] = $curUpdTime;
-				$data[ 'plgVer' ] = '1.0';
+				$data[ 'plgVer' ] = '1.0.1';
 
 				$hr = PluginOptions::Set( self::STG_VER, self::STG_ID, $data, __CLASS__ . '::' );
 				if( Gen::HrFail( $hr ) )
@@ -227,7 +245,7 @@ class PluginRmtCfg
 
 		$data[ 'mdfTime' ] = $timeMdf;
 		$data[ 'updTime' ] = $curUpdTime;
-		$data[ 'plgVer' ] = '1.0';
+		$data[ 'plgVer' ] = '1.0.1';
 
 		if( $timeMdf )
 		{
@@ -247,6 +265,7 @@ class PluginRmtCfg
 	static function Get()
 	{
 
+		PluginRmtCfg::Update();
 		$data = PluginOptions::Get( self::STG_VER, self::STG_ID, __CLASS__ . '::' );
 		return( $data[ 'data' ] );
 
@@ -707,10 +726,10 @@ class Plugin
 		$rmtCfg = PluginRmtCfg::Get();
 
 		$urlProductInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductInfo' );
-		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.0' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
+		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
 		$urlAboutPluginDocs = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' );
 		$urlAboutPluginSupport = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' );
-		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.0' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
+		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
 
 		$urlEula = null;
 
@@ -719,7 +738,7 @@ class Plugin
 		$res .= Ui::Tag( 'p' );
 
 		{
-			$version = esc_html( '1.0' );
+			$version = esc_html( '1.0.1' );
 
 			$res .= Ui::TagOpen( 'div' );
 
@@ -768,7 +787,7 @@ class Plugin
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.0' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
+		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
 		$urlMorePlugins = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMorePlugins' );
 		$urlMoreInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMain' );
 
@@ -1293,7 +1312,7 @@ class Plugin
 				return( null );
 
 			$verFrom = self::_PrevVer_GetInt( $plgVerPrev );
-			$verTo = self::_PrevVer_GetInt( '1.0' );
+			$verTo = self::_PrevVer_GetInt( '1.0.1' );
 			if( $verTo < $verFrom )
 				list( $verTo, $verFrom ) = array( $verFrom, $verTo );
 
@@ -1464,7 +1483,7 @@ class Plugin
 			return;
 
 		if( $switch )
-			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.0.' . Gen::GetFileExt( $dwnldUrl );
+			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.0.1.' . Gen::GetFileExt( $dwnldUrl );
 
 		$pluginKey = Plugin::BASENAME;
 
@@ -1501,7 +1520,7 @@ class Plugin
 			if( @self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] )
 				continue;
 
-			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.0', array( 'id' => Plugin::CmnScriptId( $id ) ) );
+			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.0.1', array( 'id' => Plugin::CmnScriptId( $id ) ) );
 
 			self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] = true;
 		}
@@ -1568,7 +1587,7 @@ class Plugin
 
 			$scrHndId = Plugin::CmnScriptId( $id );
 
-			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.0' );
+			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.0.1' );
 			if( $id == 'Gen' )
 				Plugin::Loc_ScriptLoad( $scrHndId );
 			wp_enqueue_script( $scrHndId );
@@ -1984,7 +2003,7 @@ class Plugin
 
 							var sendDataUrl = "<?php echo( Gen::GetArrField( $rmtCfg, 'Questionnaires.SendAnswerUrlTpl' ) ); ?>";
 							sendDataUrl = sendDataUrl.replace( "{EndPointId}",					encodeURI( "<?php echo( Gen::GetSiteId() ); ?>" ) );
-							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.0" ) );
+							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.0.1" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginMode}",					encodeURI( "base" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginPackage}",				encodeURI( "Base" ) );
 							sendDataUrl = sendDataUrl.replace( "{QuestionnaireId}",				encodeURI( "<?php echo( @$q[ 'id' ] ); ?>" ) );

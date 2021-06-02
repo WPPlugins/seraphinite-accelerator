@@ -2954,7 +2954,7 @@ class Wp
 		return( $subSystemIds );
 	}
 
-	static function Loc_LoadEx( $subSystemIds = null, $domain, $pathAbsRoot )
+	static function Loc_LoadEx( $subSystemIds = null, $domain = null, $pathAbsRoot = null )
 	{
 		self::_Loc_DomainExpand( $domain, $domainFile );
 
@@ -2998,7 +2998,7 @@ class Wp
 
 	}
 
-	static function Loc_Load( $subSystemIds = null, $domain, $locSubPath, array $addFiles = array() )
+	static function Loc_Load( $subSystemIds = null, $domain = null, $locSubPath = null, array $addFiles = array() )
 	{
 		$subSystemIds = self::_Loc_LoadPrepareSubSystemIds( $subSystemIds );
 		if( !count( $subSystemIds ) )

@@ -1,11 +1,11 @@
 === Seraphinite Accelerator ===
 Contributors: seraphinitesoft
 Donate link: https://www.s-sols.com/products/wordpress/accelerator#offer
-Tags: optimize,pagespeed,performance,speed,cache
+Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.0
+Stable tag: 1.0.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -88,6 +88,8 @@ Turns on site high speed to be attractive for people and search engines. See mor
 *	[PolyLang](https://polylang.pro) 1.8 or higher.
 *	[Seraphinite Post .DOCX Source](https://wordpress.org/plugins/seraphinite-post-docx-source) 2.0 or higher.
 *	[Seraphinite Bulk Discounts for WooCommerce](https://wordpress.org/plugins/seraphinite-discount-for-woocommerce) 2.0 or higher.
+*	[Webinoly](https://webinoly.com) 1.14 or higher.
+*	[ISPmanager](https://www.ispsystem.com/software/ispmanager) 6.0 or higher.
 
 == Installation ==
 
@@ -113,6 +115,18 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.0.1 =
+
+Improvements:
+
+* Backup previous settings structure.
+
+Fixes:
+
+* 'script' tags with 'type' of 'javascript' are escaped.
+* License block is invisible just after installation if remote configuration is unavailable.
+* WooCommerce notices might be cached to common pages.
 
 = 1.0 =
 
