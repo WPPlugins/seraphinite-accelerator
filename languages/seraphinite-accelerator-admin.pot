@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.0.1\n"
+"Project-Id-Version: seraphinite-accelerator 1.1\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -358,6 +358,10 @@ msgctxt "admin.Notice"
 msgid "WpCacheNotActive"
 msgstr ""
 
+msgctxt "admin.Notice"
+msgid "SettChangedUpdateCache"
+msgstr ""
+
 # '%2$s' function requres PHP '%1$s' extension to work correctly. But, <strong>if the site has wellformed HTML</strong> this function is not necessary and can be just turned off in the '%3$s' group. Otherwise, please, enable '%1$s' extension at hosting's PHP settings.
 #, php-format
 msgctxt "admin.Notice"
@@ -670,7 +674,7 @@ msgctxt "admin.Settings_Exclusions"
 msgid "Title"
 msgstr ""
 
-# URI pathes
+# URI paths
 msgctxt "admin.Settings_Exclusions_Uris"
 msgid "Lbl"
 msgstr ""

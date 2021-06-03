@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.0.1
+Stable tag: 1.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -115,6 +115,17 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.1 =
+
+Improvements:
+
+* Default timeout for scripts is 4.5 seconds.
+* Warning about resetting the cache after changing the settings.
+
+Fixes:
+
+* Incorrect escaping of the internal special script.
 
 = 1.0.1 =
 

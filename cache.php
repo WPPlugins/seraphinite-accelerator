@@ -186,7 +186,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $seraph_accel_g_dscFile = nu
 		foreach( $data as $dataK => $dataV )
 			$debugInfo .= ' ' . $dataK . '=' . @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ) . ';';
 
-	header( 'X-seraph-accel-Cache: 1.0.1;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.1;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output, $closeConn = false )

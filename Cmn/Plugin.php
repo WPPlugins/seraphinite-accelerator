@@ -179,7 +179,7 @@ class PluginRmtCfg
 		$curUpdTime = time();
 
 		$lastCheckVer = @$data[ 'plgVer' ];
-		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.0.1' )
+		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.1' )
 		{
 			$state = Plugin::StateGet();
 			if( Gen::IsEmpty( @$state[ 'changeVerCheck' ] ) )
@@ -193,7 +193,7 @@ class PluginRmtCfg
 
 		if( !$bForce )
 		{
-			if( $bFirstTimeOnly && $lastCheckVer == '1.0.1' )
+			if( $bFirstTimeOnly && $lastCheckVer == '1.1' )
 				return( Gen::S_FALSE );
 
 			$lastUpdTime = @$data[ 'updTime' ];
@@ -212,7 +212,7 @@ class PluginRmtCfg
 			$args[ 'epid' ] = Gen::GetSiteId();
 			$args[ 'id' ] = 'wordpress-accelerator';
 			$args[ 'name' ] = 'Accelerator';
-			$args[ 'v' ] = '1.0.1';
+			$args[ 'v' ] = '1.1';
 			$args[ 'pk' ] = 'Base';
 			$args[ 'cfg' ] = '';
 			$args[ 'loc' ] = Wp::GetLocale();
@@ -229,7 +229,7 @@ class PluginRmtCfg
 			if( $data[ 'mdfTime' ] >= $timeMdf )
 			{
 				$data[ 'updTime' ] = $curUpdTime;
-				$data[ 'plgVer' ] = '1.0.1';
+				$data[ 'plgVer' ] = '1.1';
 
 				$hr = PluginOptions::Set( self::STG_VER, self::STG_ID, $data, __CLASS__ . '::' );
 				if( Gen::HrFail( $hr ) )
@@ -245,7 +245,7 @@ class PluginRmtCfg
 
 		$data[ 'mdfTime' ] = $timeMdf;
 		$data[ 'updTime' ] = $curUpdTime;
-		$data[ 'plgVer' ] = '1.0.1';
+		$data[ 'plgVer' ] = '1.1';
 
 		if( $timeMdf )
 		{
@@ -726,10 +726,10 @@ class Plugin
 		$rmtCfg = PluginRmtCfg::Get();
 
 		$urlProductInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductInfo' );
-		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
+		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.1' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
 		$urlAboutPluginDocs = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' );
 		$urlAboutPluginSupport = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' );
-		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
+		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.1' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
 
 		$urlEula = null;
 
@@ -738,7 +738,7 @@ class Plugin
 		$res .= Ui::Tag( 'p' );
 
 		{
-			$version = esc_html( '1.0.1' );
+			$version = esc_html( '1.1' );
 
 			$res .= Ui::TagOpen( 'div' );
 
@@ -787,7 +787,7 @@ class Plugin
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.0.1' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
+		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.1' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
 		$urlMorePlugins = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMorePlugins' );
 		$urlMoreInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMain' );
 
@@ -1081,6 +1081,21 @@ class Plugin
 		return( PluginOptions::Set( self::STATE_VER, 'State', $data, __CLASS__ . '::' ) );
 	}
 
+	static function StateUpdateFlds( array $fields )
+	{
+		$state = Plugin::StateGet();
+
+		foreach( $fields as $id => $val )
+		{
+			if( $val === null )
+				unset( $state[ $id ] );
+			else
+				$state[ $id ] = $val;
+		}
+
+		return( Plugin::StateSet( $state ) );
+	}
+
 	static function PostSettGet( $postId, $cbType = 'Post' )
 	{
 		$ver = constant( 'seraph_accel\\PLUGIN_' . strtoupper( $cbType ) . '_SETT_VER' );
@@ -1217,27 +1232,23 @@ class Plugin
 
 	static function _PrevVer_Confirm()
 	{
-		$state = Plugin::StateGet();
-		unset( $state[ 'warnChangeVer' ] );
-		Plugin::StateSet( $state );
+		Plugin::StateUpdateFlds( array( 'warnChangeVer' => null ) );
 	}
 
 	static function _RateIt_Set( $mode )
 	{
-		$state = Plugin::StateGet();
-
 		if( !$mode )
-			$state[ 'rateItRemind' ] = false;
+			$v = false;
 		else
 		{
 			$rmtCfg = PluginRmtCfg::Get();
 			$curTime = intval( time() / 60 );
 
 			$rateItSpanTimeNext = Gen::GetArrField( $rmtCfg, 'Prms.RateItSpanTimeNext', 1440 );
-			$state[ 'rateItRemind' ] = $curTime + $rateItSpanTimeNext;
+			$v = $curTime + $rateItSpanTimeNext;
 		}
 
-		Plugin::StateSet( $state );
+		Plugin::StateUpdateFlds( array( 'rateItRemind' => $v ) );
 	}
 
 	static private $_RateIt_ShouldShow = null;
@@ -1312,7 +1323,7 @@ class Plugin
 				return( null );
 
 			$verFrom = self::_PrevVer_GetInt( $plgVerPrev );
-			$verTo = self::_PrevVer_GetInt( '1.0.1' );
+			$verTo = self::_PrevVer_GetInt( '1.1' );
 			if( $verTo < $verFrom )
 				list( $verTo, $verFrom ) = array( $verFrom, $verTo );
 
@@ -1437,9 +1448,7 @@ class Plugin
 
 	static function _AcceptEula()
 	{
-		$state = Plugin::StateGet();
-		$state[ 'eulaAcceptedVer' ] = namespace\PLUGIN_EULA_VER;
-		Plugin::StateSet( $state );
+		Plugin::StateUpdateFlds( array( 'eulaAcceptedVer' => namespace\PLUGIN_EULA_VER ) );
 	}
 
 	static private function _Eula_Check()
@@ -1483,7 +1492,7 @@ class Plugin
 			return;
 
 		if( $switch )
-			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.0.1.' . Gen::GetFileExt( $dwnldUrl );
+			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.1.' . Gen::GetFileExt( $dwnldUrl );
 
 		$pluginKey = Plugin::BASENAME;
 
@@ -1520,7 +1529,7 @@ class Plugin
 			if( @self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] )
 				continue;
 
-			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.0.1', array( 'id' => Plugin::CmnScriptId( $id ) ) );
+			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.1', array( 'id' => Plugin::CmnScriptId( $id ) ) );
 
 			self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] = true;
 		}
@@ -1587,7 +1596,7 @@ class Plugin
 
 			$scrHndId = Plugin::CmnScriptId( $id );
 
-			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.0.1' );
+			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.1' );
 			if( $id == 'Gen' )
 				Plugin::Loc_ScriptLoad( $scrHndId );
 			wp_enqueue_script( $scrHndId );
@@ -2003,7 +2012,7 @@ class Plugin
 
 							var sendDataUrl = "<?php echo( Gen::GetArrField( $rmtCfg, 'Questionnaires.SendAnswerUrlTpl' ) ); ?>";
 							sendDataUrl = sendDataUrl.replace( "{EndPointId}",					encodeURI( "<?php echo( Gen::GetSiteId() ); ?>" ) );
-							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.0.1" ) );
+							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.1" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginMode}",					encodeURI( "base" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginPackage}",				encodeURI( "Base" ) );
 							sendDataUrl = sendDataUrl.replace( "{QuestionnaireId}",				encodeURI( "<?php echo( @$q[ 'id' ] ); ?>" ) );

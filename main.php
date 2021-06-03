@@ -233,12 +233,12 @@ function OnOptGetDef_Sett()
 
 					'timeout' => array(
 						'enable' => true,
-						'v' => 1000,
+						'v' => 4500,
 					),
 				),
 				'spec' => array(
 					'timeout' => array(
-						'enable' => true,
+						'enable' => false,
 						'v' => 3500,
 					),
 					'items' => array(
@@ -331,7 +331,7 @@ function OnInitAdminMode()
 		function()
 		{
 			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.0.1', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.1', __FILE__ ) );
 		}
 	);
 
@@ -364,6 +364,14 @@ function OnInitAdminMode()
 					else
 						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', _x( 'WpCacheNotActive', 'admin.Notice', 'seraphinite-accelerator' ) ) ) );
 				}
+
+				if( Gen::GetArrField( Plugin::StateGet(), array( 'settChangedUpdateCache' ), false ) )
+					echo( Ui::BannerMsg( Ui::MsgWarn,
+						Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) .
+						Ui::Tag( 'p', _x( 'SettChangedUpdateCache', 'admin.Notice', 'seraphinite-accelerator' ) ) .
+						Ui::TagOpen( 'input', array( 'type' => 'button', 'class' => 'button button-primary ctlSpaceAfter ctlVaMiddle', 'value' => Wp::GetLocString( 'Dismiss' ), 'onclick' => 'var ctlMsg=jQuery(this).closest(".notice");jQuery(this).attr("disabled","");ctlMsg.find(".seraph_accel_spinner").show();jQuery.ajax({url:"' . Plugin::GetAdminApiUri( 'StateSet', array( 'settChangedUpdateCache' => '' ) ) . '",type:"post"}).always(function(res){ctlMsg.find(".notice-dismiss").click();});return false;' ) ) .
+						Ui::Spinner( false, array( 'style' => array( 'display' => 'none', 'vertical-align' => 'middle' ) ) )
+					, Ui::MsgOptDismissible ) );
 			}
 
 			if( ( Gen::GetArrField( $sett, 'contPr/normalize', 0, '/' ) & 524288 ) && !Gen::DoesFuncExist( 'tidy_parse_string' ) )
@@ -533,7 +541,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.0.1' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.1' );
 
 	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
 
@@ -708,6 +716,7 @@ function OnAdminApi_CacheOp( $args )
 	{
 	case 'all':
 		CacheOp( $siteId, $op );
+		Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 		break;
 	case 'uri':
 		CacheOpUri( $siteId, trim( Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true ), '/' ), $op );
@@ -737,5 +746,14 @@ function OnAdminApi_HtmlCheck( $args )
 		$validationErrors[] = array( 'severity' => 'success', 'text' => _x( 'Ok', 'admin.Manage_HtmlChecker_Msg', 'seraphinite-accelerator' ) );
 
 	return( array( 'err' => '', 'list' => $validationErrors ) );
+}
+
+function OnAdminApi_StateSet( $args )
+{
+	$fields = array();
+	foreach( $args as $id => $val )
+		$fields[ Wp::SanitizeId( $id ) ] = $val != '' ? Wp::SanitizeText( $val ) : null;
+
+	Plugin::StateUpdateFlds( $fields );
 }
 
