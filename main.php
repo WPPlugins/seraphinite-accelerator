@@ -252,6 +252,7 @@ function OnOptGetDef_Sett()
 				'group' => false,
 				'min' => true,
 				'optLoad' => true,
+				'inlAsSrc' => true,
 				'inlCrit' => true,
 				'inlNonCrit' => false,
 				'nonCrit' => array(
@@ -331,7 +332,7 @@ function OnInitAdminMode()
 		function()
 		{
 			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.1', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.2', __FILE__ ) );
 		}
 	);
 
@@ -541,7 +542,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.1' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.2' );
 
 	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
 

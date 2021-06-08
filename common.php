@@ -10,7 +10,7 @@ require_once( __DIR__ . '/Cmn/Ui.php' );
 require_once( __DIR__ . '/Cmn/Fs.php' );
 require_once( __DIR__ . '/Cmn/Plugin.php' );
 
-const PLUGIN_SETT_VER								= 2;
+const PLUGIN_SETT_VER								= 3;
 const PLUGIN_DATA_VER								= 1;
 const PLUGIN_EULA_VER								= 1;
 
