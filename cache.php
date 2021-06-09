@@ -186,7 +186,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $seraph_accel_g_dscFile = nu
 		foreach( $data as $dataK => $dataV )
 			$debugInfo .= ' ' . $dataK . '=' . @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ) . ';';
 
-	header( 'X-seraph-accel-Cache: 1.2;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.2.1;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output, $closeConn = false )
@@ -612,13 +612,20 @@ function CacheDscUpdate( $settCache, $content, $children, $dataPath )
 
 	$writeOk = true;
 
+	function ujyhmadkxsjdujdes_( &$dsc, $data, $settCache, $dataPath )
 	{
-		$adkxs = ujyhmadkxsuxsqs( $settCache, $dataPath, $content, 'html' );
-		if( $adkxs )
-			$dsc[ 'p' ][] = $adkxs[ 'id' ];
-		else
-			$writeOk = false;
+		if( !$data )
+			return( true );
+
+		$adkxs = ujyhmadkxsuxsqs( $settCache, $dataPath, $data, 'html' );
+		if( !$adkxs )
+			return( false );
+
+		$dsc[ 'p' ][] = $adkxs[ 'id' ];
+		return( true );
 	}
+
+		$writeOk = ujyhmadkxsjdujdes_( $dsc, $content, $settCache, $dataPath );
 
 	$dsc[ 'c' ] = pack( 'V', crc32( $content ) );
 	$dsc[ 'a' ] = hash( 'adler32', $content, true );
@@ -809,67 +816,70 @@ function GetCacheSiteIdAdjustPath( $sites, $host, &$path )
 function GetCacheViewId( $settCache, $userAgent, &$args )
 {
 	$type = 'cmn';
+	$stateId = '';
 
-	if( !Gen::GetArrField( $settCache, array( 'views' ), true ) )
-		return( $type );
-
-	$viewsDeviceGrps = Gen::GetArrField( $settCache, array( 'viewsDeviceGrps' ), array() );
-	foreach( $viewsDeviceGrps as $viewsDeviceGrp )
+	if( Gen::GetArrField( $settCache, array( 'views' ), true ) )
 	{
-		if( !@$viewsDeviceGrp[ 'enable' ] )
-			continue;
-
-		$agentFound = false;
-		foreach( Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) as $a )
+		$viewsDeviceGrps = Gen::GetArrField( $settCache, array( 'viewsDeviceGrps' ), array() );
+		foreach( $viewsDeviceGrps as $viewsDeviceGrp )
 		{
-			if( strpos( $userAgent, $a ) !== false )
+			if( !@$viewsDeviceGrp[ 'enable' ] )
+				continue;
+
+			$agentFound = false;
+			foreach( Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) as $a )
 			{
-				$agentFound = true;
+				if( strpos( $userAgent, $a ) !== false )
+				{
+					$agentFound = true;
+					break;
+				}
+			}
+
+			if( $agentFound )
+			{
+				$type = @$viewsDeviceGrp[ 'id' ];
 				break;
 			}
 		}
 
-		if( $agentFound )
+		$viewsGrps = Gen::GetArrField( $settCache, array( 'viewsGrps' ), array() );
+		foreach( $viewsGrps as $viewsGrp )
 		{
-			$type = @$viewsDeviceGrp[ 'id' ];
-			break;
-		}
-	}
+			if( !@$viewsGrp[ 'enable' ] )
+				continue;
 
-	$stateId = '';
-
-	$viewsGrps = Gen::GetArrField( $settCache, array( 'viewsGrps' ), array() );
-	foreach( $viewsGrps as $viewsGrp )
-	{
-		if( !@$viewsGrp[ 'enable' ] )
-			continue;
-
-		$viewsCookies = Gen::GetArrField( $viewsGrp, array( 'cookies' ), array() );
-		foreach( $viewsCookies as $e )
-		{
-			foreach( $_COOKIE as $cookKey => $cookVal )
+			$viewsCookies = Gen::GetArrField( $viewsGrp, array( 'cookies' ), array() );
+			foreach( $viewsCookies as $e )
 			{
-				if( strpos( $cookKey, $e ) === 0 )
-					$stateId .= $cookVal;
-			}
-		}
-
-		$viewsArgs = Gen::GetArrField( $viewsGrp, array( 'args' ), array() );
-		foreach( $viewsArgs as $a )
-		{
-			foreach( $args as $argKey => $argVal )
-			{
-				if( strpos( $argKey, $a ) === 0 )
+				foreach( $_COOKIE as $cookKey => $cookVal )
 				{
-					$stateId .= $argKey . $argVal;
-					unset( $args[ $argKey ] );
+					if( strpos( $cookKey, $e ) === 0 )
+						$stateId .= $cookVal;
+				}
+			}
+
+			$viewsArgs = Gen::GetArrField( $viewsGrp, array( 'args' ), array() );
+			foreach( $viewsArgs as $a )
+			{
+				foreach( $args as $argKey => $argVal )
+				{
+					if( strpos( $argKey, $a ) === 0 )
+					{
+						$stateId .= $argKey . $argVal;
+						unset( $args[ $argKey ] );
+					}
 				}
 			}
 		}
 	}
 
+	if( ContProcIsCompatView( $userAgent ) )
+		$type .= '-c';
+
 	if( $stateId )
 		$type .= '-' . md5( $stateId );
+
 	return( $type );
 }
 

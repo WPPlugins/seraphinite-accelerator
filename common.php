@@ -483,6 +483,18 @@ function ContProcGetSkipStatus()
 	return( $seraph_accel_g_contProcGetSkipStatus = false );
 }
 
+function ContProcIsCompatView( $userAgent  )
+{
+	global $seraph_accel_g_contProcCompatView;
+
+	if( $seraph_accel_g_contProcCompatView !== null )
+		return( $seraph_accel_g_contProcCompatView );
+
+	$found = false;
+
+	return( $seraph_accel_g_contProcCompatView = $found );
+}
+
 function LogWrite( $text, $severity = Ui::MsgInfo )
 {
 	Gen::FileOpenWithMakeDir( $stm, GetCacheDir() . '/logs/log.txt', 'a' );
