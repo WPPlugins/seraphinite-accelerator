@@ -1320,6 +1320,28 @@ class HtmlNd
 		return( true );
 	}
 
+	static function CopyAllAttrs( $nd, $ndTo, $excl = null )
+	{
+		if( !$nd || $nd -> nodeType != XML_ELEMENT_NODE )
+			return( false );
+
+		$attrs = $nd -> attributes;
+		if( !$attrs )
+			return( true );
+
+		if( $attrs )
+		{
+			for( $i = 0; $i < $attrs -> length; $i++ )
+			{
+				$attr = $attrs -> item( $i );
+				if( !$excl || !in_array( $attr -> nodeName, $excl ) )
+					$ndTo -> setAttribute( $attr -> nodeName, $attr -> nodeValue );
+			}
+		}
+
+		return( true );
+	}
+
 	static function ClearAllAttrs( $nd )
 	{
 		if( !$nd || $nd -> nodeType != XML_ELEMENT_NODE )
@@ -1364,15 +1386,8 @@ class HtmlNd
 		if( $nd -> parentNode )
 			$nd -> parentNode -> replaceChild( $ndNew, $nd );
 
-		$attrs = $nd -> attributes;
-		if( $preserveAttrs && $attrs )
-		{
-			for( $i = 0; $i < $attrs -> length; $i++ )
-			{
-				$attr = $attrs -> item( $i );
-				$ndNew -> setAttribute( $attr -> nodeName, $attr -> nodeValue );
-			}
-		}
+		if( $preserveAttrs )
+			self::CopyAllAttrs( $nd, $ndNew, is_array( $preserveAttrs ) ? $preserveAttrs : null );
 
 		self::MoveChildren( $ndNew, $nd );
 		return( $ndNew );
