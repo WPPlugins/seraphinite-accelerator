@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.3
+Stable tag: 1.3.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -115,6 +115,14 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.3.1 =
+
+Fixes:
+
+* CSS IE suffixes are not parsed correctly after "important" suffixes.
+* Comment's contents are appended by space at the end.
+* Elementor's script is detected as special.
 
 = 1.3 =
 
