@@ -983,6 +983,24 @@ class Net
 			return( $url );
 		return( substr( $url, strlen( $siteUrl ) ) );
 	}
+
+	static function GetRequestHeaders( $serverArgs = null )
+	{
+		if( $serverArgs === null )
+			$serverArgs = $_SERVER;
+
+		$headers = array();
+		foreach( $serverArgs as $key => $value )
+		{
+			if( strpos( $key, 'HTTP_' ) !== 0 )
+				continue;
+
+			$header = str_replace( ' ', '-', ucwords( str_replace( '_', ' ', strtolower( substr( $key, 5 ) ) ) ) );
+			$headers[ $header ] = $value;
+		}
+
+		return( $headers );
+	}
 }
 
 class HtmlNd

@@ -16,8 +16,8 @@ if( $hr == Gen::S_OK || Gen::HrFail( $hr ) )
 
 if( $hr == Gen::S_IO_PENDING )
 	ob_start( 'seraph_accel\\_CbContentFinish' );
-else if( $seraph_accel_g_cacheEarlySkipData )
-	ob_start( 'seraph_accel\\_CbContentFinishEarlySkip' );
+else if( $seraph_accel_g_cacheSkipData )
+	ob_start( 'seraph_accel\\_CbContentFinishSkip' );
 
 unset( $seraph_accel_sites );
 
@@ -27,17 +27,19 @@ function _Process( $sites, $args )
 	if( @$_SERVER[ 'REQUEST_METHOD' ] != 'GET' )
 		return( Gen::S_FALSE );
 
+	$prepPrms = CacheExtractPreparePageParams( $args );
+
 	if( GetContCacheEarlySkipData( $path, $args ) )
 		return( Gen::S_FALSE );
 
-	global $seraph_accel_g_cacheEarlySkipData;
+	global $seraph_accel_g_cacheSkipData;
 
 	{
 		$host = GetRequestHost( $_SERVER );
 		$siteId = GetCacheSiteIdAdjustPath( $sites, $host, $path );
 		if( $siteId == '_' )
 		{
-			$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'siteIdUnk' );
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'siteIdUnk' ) );
 			return( Gen::S_FALSE );
 		}
 
@@ -50,7 +52,7 @@ function _Process( $sites, $args )
 	{
 		if( @$sett[ 'debug' ] && isset( $args[ 'seraph_accel_proc' ] ) )
 		{
-			$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'debugContProcForce' );
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'debugContProcForce' ) );
 			return( Gen::S_FALSE );
 		}
 	}
@@ -103,6 +105,7 @@ function _Process( $sites, $args )
 	}
 
 	global $seraph_accel_g_dscFile;
+	global $seraph_accel_g_dscFilePending;
 	global $seraph_accel_g_dataPath;
 	global $seraph_accel_g_jkfjkexiydyved;
 
@@ -113,17 +116,46 @@ function _Process( $sites, $args )
 		$seraph_accel_g_dscFile .= '/' . $path;
 	$seraph_accel_g_dscFile .= '/' . $objectId . '.html.dat';
 
+	$seraph_accel_g_dscFilePending = $seraph_accel_g_dscFile . '.p';
+
+	if( $prepPrms !== null )
+	{
+		$dscFileTm = null;
+		if( @$prepPrms[ 'force' ] || CacheContentStart( $tmCur, $dscFileTm ) )
+		{
+			$seraph_accel_g_jkfjkexiydyved = true;
+			return( Gen::S_IO_PENDING );
+		}
+
+		return( Gen::S_OK );
+	}
+
+	$asyncRevalidate = Gen::GetArrField( $sett, array( 'contPr', 'enable' ), false );
+
 	$timeout = Gen::GetArrField( $settCache, array( 'timeout' ), 0 ) * 60;
 
 	$iiuhwehfdywdyxsqsiy = null;
 	$dscFileTm = @filemtime( $seraph_accel_g_dscFile );
 	if( $dscFileTm === false )
 	{
-		$ccs = CacheContentStart( $tmCur, $_COOKIE, $dscFileTm );
+		$ccs = CacheContentStart( $tmCur, $dscFileTm );
 		if( $ccs === true )
+		{
+			if( $asyncRevalidate )
+			{
+				CacheSetCurRequestToPrepareAsync();
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'firstTime' ) );
+				return( Gen::S_FALSE );
+			}
+
 			return( Gen::S_IO_PENDING );
+		}
+
 		if( $ccs === false )
+		{
+			$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'firstTime' ) );
 			return( Gen::S_FALSE );
+		}
 	}
 	else
 	{
@@ -136,11 +168,20 @@ function _Process( $sites, $args )
 		$dscFileTmAge = $tmCur - $dscFileTm;
 		if( $dscFileTm === 0  || ( $timeout > 0 && $dscFileTmAge > $timeout ) || $tmCur > $sessExpiration || ( $sessId != '@' && $httpCacheControl == 'no-cache' && Gen::GetArrField( $settCache, array( 'ctxCliRefresh' ), false ) ) )
 		{
-			$ccs = CacheContentStart( $tmCur, $_COOKIE, $dscFileTm );
+			$ccs = CacheContentStart( $tmCur, $dscFileTm );
 			if( $ccs === true )
 			{
 
+				{
+					if( $asyncRevalidate )
+					{
+						CacheSetCurRequestToPrepareAsync();
+						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin' );
+						return( Gen::S_FALSE );
+					}
+
 					return( Gen::S_IO_PENDING );
+				}
 			}
 			else if( $ccs === false )
 				$iiuhwehfdywdyxsqsiy = true;
@@ -150,24 +191,50 @@ function _Process( $sites, $args )
 	$dsc = @unserialize( @file_get_contents( $seraph_accel_g_dscFile ) );
 	if( !$dsc )
 	{
-		if( !$iiuhwehfdywdyxsqsiy && CacheContentStart( $tmCur, $_COOKIE, $dscFileTm ) === true )
+		if( !$iiuhwehfdywdyxsqsiy && CacheContentStart( $tmCur, $dscFileTm ) === true )
+		{
+			if( $asyncRevalidate )
+			{
+				CacheSetCurRequestToPrepareAsync();
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenDsc' ) );
+				return( Gen::S_FALSE );
+			}
+
 			return( Gen::S_IO_PENDING );
+		}
+
+		$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'brokenDsc' ) );
 		return( Gen::S_FALSE );
 	}
 
 	$output = null;
-	$hr = _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $iiuhwehfdywdyxsqsiy ? 'revalidating' : ( $iiuhwehfdywdyxsqsiy === false ? 'revalidating-begin' : 'cache' ), true, $output, $iiuhwehfdywdyxsqsiy === false && !function_exists( 'fastcgi_finish_request' ) );
+	$hr = _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $iiuhwehfdywdyxsqsiy ? 'revalidating' : ( $iiuhwehfdywdyxsqsiy === false ? 'revalidating-begin' : 'cache' ), true, $output );
 	if( Gen::HrFail( $hr ) )
 		return( $hr );
 
 	if( $hr == Gen::S_FALSE )
 	{
-		if( CacheContentStart( $tmCur, $_COOKIE, $dscFileTm ) === true )
+		if( CacheContentStart( $tmCur, $dscFileTm ) === true )
+		{
+			if( $asyncRevalidate )
+			{
+				CacheSetCurRequestToPrepareAsync();
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenData' ) );
+				return( Gen::S_FALSE );
+			}
+
 			return( Gen::S_IO_PENDING );
+		}
 	}
 	else if( $iiuhwehfdywdyxsqsiy === false )
 	{
 		Gen::CloseCurRequestSessionForContinueBgWork();
+
+		if( $asyncRevalidate || !function_exists( 'fastcgi_finish_request' ) )
+		{
+			CacheSetCurRequestToPrepareAsync( true );
+			return( Gen::S_FALSE );
+		}
 
 		$seraph_accel_g_jkfjkexiydyved = true;
 		return( Gen::S_IO_PENDING );
@@ -186,10 +253,10 @@ function _ProcessOutHdrTrace( $state, $data = null, $seraph_accel_g_dscFile = nu
 		foreach( $data as $dataK => $dataV )
 			$debugInfo .= ' ' . $dataK . '=' . @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ) . ';';
 
-	header( 'X-seraph-accel-Cache: 1.3.1;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.3.2;' . $debugInfo );
 }
 
-function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output, $closeConn = false )
+function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
 {
 	global $seraph_accel_g_dscFile;
 	global $seraph_accel_g_dataPath;
@@ -255,11 +322,7 @@ function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $st
 	header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $dscFileTm ) . ' GMT' );
 
 	if( $ctxData[ 'sizeRaw' ] !== null )
-	{
 		header( 'Content-Length: '. $ctxData[ 'sizeRaw' ] );
-		if( $closeConn )
-			header( 'Connection: close' );
-	}
 
 	if( $encoding )
 		header( 'Content-Encoding: ' . $encoding );
@@ -594,9 +657,7 @@ function CacheDscWriteCancel()
 {
 	global $seraph_accel_g_dscFile;
 	global $seraph_accel_g_dscFilePending;
-	global $seraph_accel_g_dscFilePendingStm;
 
-	@fclose( $seraph_accel_g_dscFilePendingStm );
 	@unlink( $seraph_accel_g_dscFilePending );
 
 	@unlink( $seraph_accel_g_dscFile );
@@ -606,7 +667,6 @@ function CacheDscUpdate( $settCache, $content, $children, $dataPath )
 {
 	global $seraph_accel_g_dscFile;
 	global $seraph_accel_g_dscFilePending;
-	global $seraph_accel_g_dscFilePendingStm;
 
 	$dsc = array( 'p' => array() );
 
@@ -646,31 +706,45 @@ function CacheDscUpdate( $settCache, $content, $children, $dataPath )
 			@unlink( $dscFileNew );
 	}
 
-	@fclose( $seraph_accel_g_dscFilePendingStm );
 	@unlink( $seraph_accel_g_dscFilePending );
 
 	return( $writeOk ? $dsc : null );
 }
 
-function CacheContentStart( $tmCur, &$cookies, &$dscFileTm )
+function CacheSetCurRequestToPrepareAsync( $endRequest = false )
+{
+	add_action( 'muplugins_loaded',
+		function()
+		{
+			CorrectRequestScheme( $_SERVER );
+			CachePreparePageAsync( $_SERVER[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $_SERVER ) . $_SERVER[ 'REQUEST_URI' ], true, Net::GetRequestHeaders() );
+		}
+	, 0 );
+
+	if( $endRequest )
+		add_action( 'muplugins_loaded', function() { exit(); }, 1 );
+}
+
+function CacheContentStart( $tmCur, &$dscFileTm )
 {
 	global $seraph_accel_g_dscFile;
 	global $seraph_accel_g_dscFilePending;
-	global $seraph_accel_g_dscFilePendingStm;
-
-	$seraph_accel_g_dscFilePending = $seraph_accel_g_dscFile . '.p';
 
 	for( $try = 1; $try <= 2; $try++ )
 	{
-		$hr = Gen::FileOpenWithMakeDir( $seraph_accel_g_dscFilePendingStm, $seraph_accel_g_dscFilePending, 'x' );
-		if( $seraph_accel_g_dscFilePendingStm )
+		$stm = null;
+		$hr = Gen::FileOpenWithMakeDir( $stm, $seraph_accel_g_dscFilePending, 'x' );
+		if( $stm )
+		{
+			@fclose( $stm );
 			break;
+		}
 
 		if( $try == 2 )
 			return( false );
 
 		$dscFilePendingTm = @filemtime( $seraph_accel_g_dscFilePending );
-		if( $dscFilePendingTm !== false && ( $tmCur - $dscFilePendingTm < 120 ) )
+		if( $dscFilePendingTm !== false && ( $tmCur - $dscFilePendingTm < 300 ) )
 			return( false );
 
 		@unlink( $seraph_accel_g_dscFilePending );
@@ -679,29 +753,24 @@ function CacheContentStart( $tmCur, &$cookies, &$dscFileTm )
 	$dscFileTm = @filemtime( $seraph_accel_g_dscFile );
 	if( ( $dscFileTm !== false ) && ( $dscFileTm > $tmCur ) )
 	{
-		@fclose( $seraph_accel_g_dscFilePendingStm );
 		@unlink( $seraph_accel_g_dscFilePending );
 		return( null );
 	}
 
-	foreach( $cookies as $cookKey => $cookVal )
-		if( strpos( $cookKey, 'comment_author' ) === 0 )
-			unset( $cookies[ $cookKey ] );
-
 	return( true );
 }
 
-function _CbContentFinishEarlySkip( $content )
+function _CbContentFinishSkip( $content )
 {
-	global $seraph_accel_g_cacheEarlySkipData;
+	global $seraph_accel_g_cacheSkipData;
 
 	$sett = Plugin::SettGet();
 	$settCache = Gen::GetArrField( $sett, array( 'cache' ), array() );
 
 	if( @$settCache[ 'log' ] )
-		LogWrite( 'cache: skipped. Data dump: ' . @json_encode( $seraph_accel_g_cacheEarlySkipData ), Ui::MsgWarn );
+		LogWrite( 'cache: ' . $seraph_accel_g_cacheSkipData[ 0 ] . '. Data dump: ' . @json_encode( @$seraph_accel_g_cacheSkipData[ 1 ] ), Ui::MsgWarn );
 	if( @$sett[ 'hdrTrace' ] )
-		_ProcessOutHdrTrace( 'skipped', $seraph_accel_g_cacheEarlySkipData );
+		_ProcessOutHdrTrace( $seraph_accel_g_cacheSkipData[ 0 ], @$seraph_accel_g_cacheSkipData[ 1 ] );
 
 	return( $content );
 }

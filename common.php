@@ -282,21 +282,21 @@ function SetCacheSessionSrvState( $dirSesss, $stateId )
 
 function GetContCacheEarlySkipData( &$path, &$args )
 {
-	global $seraph_accel_g_cacheEarlySkipData;
+	global $seraph_accel_g_cacheSkipData;
 
-	if( $seraph_accel_g_cacheEarlySkipData !== null )
-		return( $seraph_accel_g_cacheEarlySkipData );
+	if( $seraph_accel_g_cacheSkipData !== null )
+		return( $seraph_accel_g_cacheSkipData );
 
-	$seraph_accel_g_cacheEarlySkipData = false;
+	$seraph_accel_g_cacheSkipData = false;
 
 	if( defined( 'SID' ) && SID != '' )
-		$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'sid' );
+		$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'sid' ) );
 	else if( is_admin() )
-		$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'admin' );
+		$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'admin' ) );
 	else if( defined( 'DOING_CRON' ) || isset( $_REQUEST[ 'doing_wp_cron' ] ) )
-		$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'cron' );
+		$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'cron' ) );
 	else if( defined( 'XMLRPC_REQUEST' ) )
-		$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'xmlrpc' );
+		$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'xmlrpc' ) );
 	else
 	{
 		$path = @$_SERVER[ 'REQUEST_URI' ];
@@ -319,14 +319,14 @@ function GetContCacheEarlySkipData( &$path, &$args )
 		$path = strtolower( trim( $path, '/' ) );
 
 		if( strpos( $path, 'robots.txt' ) !== false )
-			$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'robots' );
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'robots' ) );
 		else if( strpos( $path, '.htaccess' ) !== false )
-			$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'htaccess' );
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'htaccess' ) );
 		else if( strpos( $path, '/wp-' ) !== false )
-			$seraph_accel_g_cacheEarlySkipData = array( 'reason' => 'wpUrl' );
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'wpUrl' ) );
 	}
 
-	return( $seraph_accel_g_cacheEarlySkipData );
+	return( $seraph_accel_g_cacheSkipData );
 }
 
 function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $adjustArgs = true )
@@ -493,6 +493,39 @@ function ContProcIsCompatView( $userAgent  )
 	$found = false;
 
 	return( $seraph_accel_g_contProcCompatView = $found );
+}
+
+function CorrectRequestScheme( &$serverArgs )
+{
+	if( strtolower( @$serverArgs[ 'HTTPS' ] ) == 'on' )
+	{
+		if( @$serverArgs[ 'REQUEST_SCHEME' ] == 'http' && @$serverArgs[ 'SERVER_PORT' ] == 80 )
+			@$serverArgs[ 'SERVER_PORT' ] = 443;
+		@$serverArgs[ 'REQUEST_SCHEME' ] = 'https';
+	}
+	else if( !@$serverArgs[ 'REQUEST_SCHEME' ] )
+		$serverArgs[ 'REQUEST_SCHEME' ] = 'http';
+}
+
+function CachePreparePageAsync( $url, $force = false, $headers = null )
+{
+	wp_remote_get( add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => $force ) ) ) ) ), $url ), array( 'blocking' => false, 'sslverify' => false, 'timeout' => 0.01, 'headers' => $headers ) );
+}
+
+function CacheExtractPreparePageParams( &$args )
+{
+	$prms = @$args[ 'seraph_accel_prep' ];
+	if( !$prms )
+		return( null );
+
+	unset( $args[ 'seraph_accel_prep' ] );
+
+	$prms = @json_decode( @base64_decode( Wp::SanitizeTextData( $prms ) ), true );
+	if( hash_hmac( 'md5', '', NONCE_SALT ) != $prms[ 'nonce' ] )
+		return( null );
+
+	unset( $args[ 'nonce' ] );
+	return( $prms );
 }
 
 function LogWrite( $text, $severity = Ui::MsgInfo )
