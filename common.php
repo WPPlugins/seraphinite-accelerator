@@ -518,13 +518,29 @@ function CacheExtractPreparePageParams( &$args )
 	if( !$prms )
 		return( null );
 
+	$requestUri = &$_SERVER[ 'REQUEST_URI' ];
+	$requestUriArgs = Net::UrlExtractArgs( $requestUri );
+
+	$redirect_query_string_args = Net::UrlParseQuery( $_SERVER[ 'REDIRECT_QUERY_STRING' ] );
+	$query_string_args = Net::UrlParseQuery( $_SERVER[ 'QUERY_STRING' ] );
+
 	unset( $args[ 'seraph_accel_prep' ] );
+	unset( $_GET[ 'seraph_accel_prep' ] );
+	unset( $_REQUEST[ 'seraph_accel_prep' ] );
+	unset( $requestUriArgs[ 'seraph_accel_prep' ] );
+	unset( $redirect_query_string_args[ 'seraph_accel_prep' ] );
+	unset( $query_string_args[ 'seraph_accel_prep' ] );
+
+	$requestUri = Net::UrlAddArgs( $requestUri, $requestUriArgs );
+
+	$_SERVER[ 'REDIRECT_QUERY_STRING' ] = Net::UrlBuildQuery( $redirect_query_string_args );
+	$_SERVER[ 'QUERY_STRING' ] = Net::UrlBuildQuery( $query_string_args );
 
 	$prms = @json_decode( @base64_decode( Wp::SanitizeTextData( $prms ) ), true );
 	if( hash_hmac( 'md5', '', NONCE_SALT ) != $prms[ 'nonce' ] )
 		return( null );
 
-	unset( $args[ 'nonce' ] );
+	unset( $prms[ 'nonce' ] );
 	return( $prms );
 }
 

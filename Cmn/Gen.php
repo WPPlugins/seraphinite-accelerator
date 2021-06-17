@@ -1001,6 +1001,37 @@ class Net
 
 		return( $headers );
 	}
+
+	static function UrlParseQuery( $query )
+	{
+		$args = array();
+		@parse_str( $query, $args );
+		return( $args );
+	}
+
+	static function UrlBuildQuery( $args )
+	{
+		return( $args ? http_build_query( $args, '?', '&', PHP_QUERY_RFC3986 ) : '' );
+	}
+
+	static function UrlExtractArgs( &$url )
+	{
+		$pos = strpos( $url, '?' );
+		if( $pos === false )
+			return( array() );
+
+		$args = Net::UrlParseQuery( substr( $url, $pos + 1 ) );
+		$url = substr( $url, 0, $pos );
+		return( $args );
+	}
+
+	static function UrlAddArgs( $url, $args )
+	{
+		$args = Net::UrlBuildQuery( $args );
+		if( $args )
+			$url = $url . '?' . $args;
+		return( $url );
+	}
 }
 
 class HtmlNd
