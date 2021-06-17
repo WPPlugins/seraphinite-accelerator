@@ -495,9 +495,10 @@ function ContProcIsCompatView( $userAgent  )
 	return( $seraph_accel_g_contProcCompatView = $found );
 }
 
-function CorrectRequestScheme( &$serverArgs )
+function CorrectRequestScheme( &$serverArgs, $target = null )
 {
-	if( strtolower( @$serverArgs[ 'HTTPS' ] ) == 'on' )
+
+	if( strtolower( @$serverArgs[ 'HTTPS' ] ) == 'on' || ( $target == 'client' && strtolower( @$serverArgs[ 'HTTP_X_FORWARDED_PROTO' ] ) == 'https' ) )
 	{
 		if( @$serverArgs[ 'REQUEST_SCHEME' ] == 'http' && @$serverArgs[ 'SERVER_PORT' ] == 80 )
 			@$serverArgs[ 'SERVER_PORT' ] = 443;

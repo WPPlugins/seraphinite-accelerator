@@ -253,7 +253,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $seraph_accel_g_dscFile = nu
 		foreach( $data as $dataK => $dataV )
 			$debugInfo .= ' ' . $dataK . '=' . @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ) . ';';
 
-	header( 'X-seraph-accel-Cache: 1.3.3;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.3.4;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -716,8 +716,8 @@ function CacheSetCurRequestToPrepareAsync( $endRequest = false )
 	add_action( 'muplugins_loaded',
 		function()
 		{
-			CorrectRequestScheme( $_SERVER );
-			CachePreparePageAsync( $_SERVER[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $_SERVER ) . $_SERVER[ 'REQUEST_URI' ], true, Net::GetRequestHeaders() );
+			$serverArgsTmp = Gen::ArrCopy( $_SERVER ); CorrectRequestScheme( $serverArgsTmp, 'client' );
+			CachePreparePageAsync( $serverArgsTmp[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $serverArgsTmp ) . $serverArgsTmp[ 'REQUEST_URI' ], true, Net::GetRequestHeaders() );
 		}
 	, 0 );
 

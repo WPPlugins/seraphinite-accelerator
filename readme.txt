@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.3.3
+Stable tag: 1.3.4
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -115,6 +115,13 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.3.4 =
+
+Fixes:
+
+* Content async optimization doesn't work on sites under HTTP with CloudFlare under HTTPS.
+* Image's lazyload placeholder has wrong size if srcset is set.
 
 = 1.3.3 =
 
