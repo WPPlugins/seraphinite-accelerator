@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.3.4
+Stable tag: 1.4
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -115,6 +115,23 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.4 =
+
+Improvements:
+
+* Don't optimize content for user cache.
+* Fonts' option: Include to critical styles.
+* Trace improvements.
+
+Fixes:
+
+* Caching wrong user context.
+* Content async optimization doesn't work on sites under HTTP with CloudFlare under HTTPS.
+* Content forced debug options don't apply to WordPress's lazy loading.
+* Frames lazy load: about:blank treated as relative address.
+* Incorrect minification of i18n.js.
+* Internet Explorer 10 and lower: page is not interactive.
 
 = 1.3.4 =
 

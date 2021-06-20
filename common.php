@@ -63,6 +63,18 @@ function GetCacheCurUserSession( $siteId )
 	return( $seraph_accel_g_sessInfo = array( 'sessId' => $sessionId, 'userSessId' => $userSessionId, 'userId' => $userId, 'expiration' => $expiration ) );
 }
 
+function ShouldCurUserSessionExist()
+{
+	foreach( $_COOKIE as $cookKey => $cookVal )
+	{
+		if( strpos( $cookKey, 'wordpress_logged_in_' ) === 0 )
+			return( true );
+
+	}
+
+	return( false );
+}
+
 function SetCacheCurUserSession( $siteId, $sessionId, $userSessionId, $userId, $expiration )
 {
 	if( headers_sent() )
@@ -237,6 +249,20 @@ function GetContentProcessorForce( $sett )
 	if( !@$sett[ 'debug' ] || !isset( $_REQUEST[ 'seraph_accel_proc' ] ) )
 		return( null );
 	return( !!$_REQUEST[ 'seraph_accel_proc' ] );
+}
+
+function ApplyContentProcessorForceSett( &$sett )
+{
+	$settContPrOverride = Wp::SanitizeTextData( $_REQUEST[ 'seraph_accel_proc' ] );
+	if( $settContPrOverride && $settContPrOverride !== '1' )
+	{
+		$settContPrOverride = @json_decode( @base64_decode( $settContPrOverride ), true );
+		if( is_array( $settContPrOverride ) )
+		{
+			$settContPrOverride[ 'enable' ] = true;
+			$sett[ 'contPr' ] = $settContPrOverride;
+		}
+	}
 }
 
 function GetCacheSessionSrvState( $dirSesss )
@@ -447,10 +473,17 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 		}
 
 		if( ( $stateCookId || $userId )  )
-			$seraph_accel_g_contProcGetExclStatus = 'userCtx';
+		{
+			$varsOut[ 'isUserCtx' ] = true;
+
+				$seraph_accel_g_contProcGetExclStatus = 'userCtx';
+		}
 
 		$varsOut[ 'stateCookId' ] = $stateCookId;
 	}
+
+	if( !@$sessInfo[ 'sessId' ] && ( ShouldCurUserSessionExist() || $stateCookId ) )
+		$seraph_accel_g_contProcGetExclStatus = 'noCacheSession';
 
 	return( $seraph_accel_g_contProcGetExclStatus );
 }

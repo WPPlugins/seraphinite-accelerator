@@ -337,7 +337,7 @@ class JSMin {
                 $c = null;
             }
         }
-        if (ord($c) >= self::ORD_SPACE || $c === "\n" || $c === null) {
+        if (ord($c) >= self::ORD_SPACE || $c === "\n" || $c === null || $c === "\x04") {
             return $c;
         }
         if ($c === "\r") {

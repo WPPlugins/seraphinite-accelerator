@@ -27,6 +27,8 @@ function _Process( $sites, $args )
 	if( @$_SERVER[ 'REQUEST_METHOD' ] != 'GET' )
 		return( Gen::S_FALSE );
 
+	global $seraph_accel_g_jkfjkexiydyved;
+
 	$prepPrms = CacheExtractPreparePageParams( $args );
 
 	if( GetContCacheEarlySkipData( $path, $args ) )
@@ -76,7 +78,8 @@ function _Process( $sites, $args )
 
 	$sessId = $userId ? @$sessInfo[ 'userSessId' ] : @$sessInfo[ 'sessId' ];
 	$viewId = GetCacheViewId( $settCache, $userAgent, $args );
-	$siteCacheRootPath = GetCacheDir() . '/s/' . $siteId;
+	$cacheRootPath = GetCacheDir();
+	$siteCacheRootPath = $cacheRootPath . '/s/' . $siteId;
 	$ctxsPath = GetCacheViewsDir( $siteCacheRootPath ) . '/' . $viewId . '/c';
 
 	{
@@ -107,7 +110,6 @@ function _Process( $sites, $args )
 	global $seraph_accel_g_dscFile;
 	global $seraph_accel_g_dscFilePending;
 	global $seraph_accel_g_dataPath;
-	global $seraph_accel_g_jkfjkexiydyved;
 
 	$seraph_accel_g_dataPath = GetCacheDataDir( $siteCacheRootPath );
 
@@ -144,7 +146,7 @@ function _Process( $sites, $args )
 			if( $asyncRevalidate )
 			{
 				CacheSetCurRequestToPrepareAsync();
-				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'firstTime' ) );
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'firstTime', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
 
@@ -153,7 +155,7 @@ function _Process( $sites, $args )
 
 		if( $ccs === false )
 		{
-			$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'firstTime' ) );
+			$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'firstTime', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 			return( Gen::S_FALSE );
 		}
 	}
@@ -176,7 +178,7 @@ function _Process( $sites, $args )
 					if( $asyncRevalidate )
 					{
 						CacheSetCurRequestToPrepareAsync();
-						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin' );
+						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) );
 						return( Gen::S_FALSE );
 					}
 
@@ -196,14 +198,14 @@ function _Process( $sites, $args )
 			if( $asyncRevalidate )
 			{
 				CacheSetCurRequestToPrepareAsync();
-				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenDsc' ) );
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenDsc', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
 
 			return( Gen::S_IO_PENDING );
 		}
 
-		$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'brokenDsc' ) );
+		$seraph_accel_g_cacheSkipData = array( 'revalidating', array( 'reason' => 'brokenDsc', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 		return( Gen::S_FALSE );
 	}
 
@@ -219,7 +221,7 @@ function _Process( $sites, $args )
 			if( $asyncRevalidate )
 			{
 				CacheSetCurRequestToPrepareAsync();
-				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenData' ) );
+				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenData', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
 
@@ -243,17 +245,28 @@ function _Process( $sites, $args )
 	return( $hr );
 }
 
-function _ProcessOutHdrTrace( $state, $data = null, $seraph_accel_g_dscFile = null )
+function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 {
 	$debugInfo = ' state=' . $state . ';';
-	if( $seraph_accel_g_dscFile )
-		$debugInfo .= ' dscFile="' . substr( $seraph_accel_g_dscFile, strlen( GetCacheDir() ) ) . '";';
+	if( $dscFile )
+		$debugInfo .= ' dscFile="' . substr( $dscFile, strlen( GetCacheDir() ) ) . '";';
 
 	if( is_array( $data ) )
 		foreach( $data as $dataK => $dataV )
-			$debugInfo .= ' ' . $dataK . '=' . @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ) . ';';
+		{
+			$v = '';
+			switch( gettype( $dataV ) )
+			{
+			case 'array':		$v = @json_encode( $dataV, JSON_INVALID_UTF8_IGNORE ); break;
+			case 'string':		$v = '"' . $dataV . '"'; break;
+			case 'boolean':		$v = $dataV ? 'true' : 'false'; break;
+			default:			$v .= $dataV; break;
+			}
 
-	header( 'X-seraph-accel-Cache: 1.3.4;' . $debugInfo );
+			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
+		}
+
+	header( 'X-seraph-accel-Cache: 1.4;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -797,7 +810,7 @@ function _CbContentFinish( $content )
 
 	if( $skipStatus )
 	{
-		if( @$sett[ 'hdrTrace' ] )
+		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
 			_ProcessOutHdrTrace( 'skipped', array( 'reason' => $skipStatus ) );
 
 		CacheDscWriteCancel();
@@ -813,7 +826,7 @@ function _CbContentFinish( $content )
 
 	if( !$dsc )
 	{
-		if( @$sett[ 'hdrTrace' ] )
+		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
 			_ProcessOutHdrTrace( 'skipped', array( 'reason' => 'dscFileUpdateError' ), $seraph_accel_g_dscFile );
 		return( $content );
 	}
