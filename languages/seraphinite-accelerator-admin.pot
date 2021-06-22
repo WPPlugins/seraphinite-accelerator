@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.4\n"
+"Project-Id-Version: seraphinite-accelerator 1.4.1\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -87,14 +87,9 @@ msgctxt "admin.Common_SwitchTo"
 msgid "ExtInfo_%1$s%2$s"
 msgstr ""
 
-# Preview other features
+# Download
 msgctxt "admin.Common_SwitchTo"
-msgid "ExtBtn"
-msgstr ""
-
-# Preview
-msgctxt "admin.Common_SwitchTo"
-msgid "ExtSmallBtn"
+msgid "ExtLinkSmallBtn"
 msgstr ""
 
 # Rate It
@@ -216,9 +211,9 @@ msgctxt "admin.Common_SwitchTo"
 msgid "ExtLicenseInfo_%1$s%2$s"
 msgstr ""
 
-# Activate
+# Order
 msgctxt "admin.Common_SwitchTo"
-msgid "ExtLicenseBtn"
+msgid "OrderBtn"
 msgstr ""
 
 # Featured Plugins
@@ -1143,6 +1138,7 @@ msgctxt "admin.Settings_Styles_Fonts"
 msgid "OptChk"
 msgstr ""
 
+# Include to critical styles
 msgctxt "admin.Settings_Styles_Fonts"
 msgid "FontCritChk"
 msgstr ""

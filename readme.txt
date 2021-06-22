@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.4
+Stable tag: 1.4.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -115,6 +115,13 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.4.1 =
+
+Improvements:
+
+* Exclude debug pages from indexing.
+* Russian localization correction.
 
 = 1.4 =
 

@@ -266,7 +266,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.4;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.4.1;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -831,11 +831,11 @@ function _CbContentFinish( $content )
 		return( $content );
 	}
 
-	unset( $content );
+	if( $seraph_accel_g_jkfjkexiydyved )
+		return( '' );
 
-	if( !$seraph_accel_g_jkfjkexiydyved )
-		_ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, @filemtime( $seraph_accel_g_dscFile ), 'revalidated', false, $content );
-
+	$content = null;
+	_ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, @filemtime( $seraph_accel_g_dscFile ), 'revalidated', false, $content );
 	return( $content );
 }
 

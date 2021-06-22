@@ -952,7 +952,7 @@ class Net
 			return( null );
 
 		$port = @$siteUrlParts[ 'port' ];
-		return( ( ( $withScheme && @$siteUrlParts[ 'scheme' ] ) ? ( $siteUrlParts[ 'scheme' ] . '://' ) : '' ) . $siteUrlParts[ 'host' ] . ( empty( $port ) ? '' : ( ':' . $port ) ) );
+		return( ( ( $withScheme && @$siteUrlParts[ 'scheme' ] ) ? ( $siteUrlParts[ 'scheme' ] . '://' ) : '' ) . @$siteUrlParts[ 'host' ] . ( empty( $port ) ? '' : ( ':' . $port ) ) );
 	}
 
 	static function GetUrlWithoutProto( $url )
