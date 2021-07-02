@@ -1346,12 +1346,14 @@ class HtmlNd
 
 		$val = $nd -> getAttribute( 'class' );
 		if( $val )
-			$val = @trim( $val ) . ' ';
+			$val = explode( ' ', @trim( $val ) );
 		else
-			$val = '';
+			$val = array();
 
-		$val .= $valClass;
-		$nd -> setAttribute( 'class', $val );
+		if( !in_array( $valClass, $val ) )
+			$val[] = $valClass;
+
+		$nd -> setAttribute( 'class', implode( ' ', $val ) );
 		return( true );
 	}
 

@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -94,6 +94,7 @@ There is a chance till 2021-07-31 to get free license for 1 site. Use the coupon
 *	[Seraphinite Bulk Discounts for WooCommerce](https://wordpress.org/plugins/seraphinite-discount-for-woocommerce) 2.0 or higher.
 *	[Webinoly](https://webinoly.com) 1.14 or higher.
 *	[ISPmanager](https://www.ispsystem.com/software/ispmanager) 6.0 or higher.
+*	[Smart Slider 3](https://wordpress.org/plugins/smart-slider-3) 3.4 or higher.
 
 == Installation ==
 
@@ -119,6 +120,16 @@ There is a chance till 2021-07-31 to get free license for 1 site. Use the coupon
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.4.3 =
+
+Improvements:
+
+* CSS background images processing.
+
+Fixes:
+
+* Smart Slider 3 compatibility.
 
 = 1.4.2 =
 
