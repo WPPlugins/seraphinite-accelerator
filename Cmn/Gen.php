@@ -1311,7 +1311,7 @@ class HtmlNd
 
 	static function InsertAfter( $nd, $ndChild, $ndChildAfter )
 	{
-		if( !$nd )
+		if( !$nd || !$ndChild )
 			return( false );
 
 		$nd -> insertBefore( $ndChild, $ndChildAfter ? $ndChildAfter -> nextSibling : null );

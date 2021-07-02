@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.4
 Tested up to: 5.7
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -15,6 +15,10 @@ Turns on site high speed to be attractive for people and search engines.
 == Description ==
 
 Turns on site high speed to be attractive for people and search engines. See more [how to use it](https://www.s-sols.com/docs/wordpress/accelerator/getting-started-accel).
+
+**SPECIAL ACTION TO WP.ORG! FREE LICENSE FOR 1 SITE.**
+
+There is a chance till 2021-07-31 to get free license for 1 site. Use the coupon **WPORG-ACCEL-FREE-FH2MC2RX** to [place order](https://www.s-sols.com/products/wordpress/accelerator#offer), then [post a review](https://wordpress.org/support/plugin/seraphinite-accelerator/reviews?rate=5#new-post) to share your experience about excellent site speed. 
 
 **Features**
 
@@ -115,6 +119,17 @@ Turns on site high speed to be attractive for people and search engines. See mor
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.4.2 =
+
+Improvements:
+
+* Exclude debug pages from indexing.
+
+Fixes:
+
+* Deferred CSS isn't loaded under noscript.
+* Non-critical styles are not loaded under Firefox.
 
 = 1.4.1 =
 
