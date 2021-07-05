@@ -1339,7 +1339,7 @@ class HtmlNd
 		return( true );
 	}
 
-	static function AddAttrClass( $nd, $valClass )
+	static function AddAttrClass( $nd, $valClasses )
 	{
 		if( !$nd )
 			return( false );
@@ -1350,8 +1350,12 @@ class HtmlNd
 		else
 			$val = array();
 
-		if( !in_array( $valClass, $val ) )
-			$val[] = $valClass;
+		if( !is_array( $valClasses ) )
+			$valClasses = explode( ' ', @trim( $valClasses ) );
+
+		foreach( $valClasses as $valClass )
+			if( !in_array( $valClass, $val ) )
+				$val[] = $valClass;
 
 		$nd -> setAttribute( 'class', implode( ' ', $val ) );
 		return( true );

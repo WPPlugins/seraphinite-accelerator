@@ -336,7 +336,7 @@ function OnInitAdminMode()
 		function()
 		{
 			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.4.3', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.4.4', __FILE__ ) );
 		}
 	);
 
@@ -525,13 +525,8 @@ function _OnContentTest( $buffer )
 
 	if( @$settTest[ 'contExtra' ] )
 	{
-		$extra = '';
-
 		$size = Gen::GetArrField( $settTest, array( 'contExtraSize' ), 0 );
-		$n = $size / 32;
-		for( $i = 0; $i < $n; $i++ )
-			$extra .= md5( '' . $i );
-
+		$extra = GetContentTestData( $size );
 		$extra = "\r\n" . Ui::Tag( 'div', $extra, array( 'class' => 'seraph_accel test-random-content size-' . ( $size / 1024 ) . 'KB', 'style' => array( 'display' => 'none' ) ) ) . "\r\n";
 
 		$buffer = substr( $buffer, 0, $pos ) . $extra . substr( $buffer, $pos );
@@ -546,7 +541,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.4.3' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.4.4' );
 
 	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
 
@@ -669,7 +664,7 @@ function _ManagePage()
 
 function OnAdminApi_GetStatusContent( $args )
 {
-	set_time_limit( 0 );
+	set_time_limit( 1800 );
 
 	Plugin::ApiCall_EnableOutput();
 
@@ -711,7 +706,7 @@ function OnAdminApi_GetStatusContent( $args )
 
 function OnAdminApi_CacheOp( $args )
 {
-	set_time_limit( 0 );
+	set_time_limit( 1800 );
 
 	$siteId = 'm';
 
@@ -733,7 +728,7 @@ function OnAdminApi_CacheOp( $args )
 
 function OnAdminApi_HtmlCheck( $args )
 {
-	set_time_limit( 0 );
+	set_time_limit( 300 );
 
 	$url = Wp::SanitizeUrl( @$args[ 'url' ] );
 	if( strpos( $url, '//' ) === 0 )
