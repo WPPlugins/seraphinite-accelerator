@@ -43,7 +43,7 @@ function GetCacheCurUserSession( $siteId )
 
 	$sessInfoDef = array( 'userId' => '0' );
 
-	$cookie = @$_COOKIE[ 'wp_seraph_accel_sess_' . $siteId ];
+	$cookie = Gen::SanitizeTextData( @$_COOKIE[ 'wp_seraph_accel_sess_' . $siteId ] );
 	if( empty( $cookie ) )
 		return( $seraph_accel_g_sessInfo = $sessInfoDef );
 
@@ -253,7 +253,7 @@ function GetContentProcessorForce( $sett )
 
 function ApplyContentProcessorForceSett( &$sett )
 {
-	$settContPrOverride = Wp::SanitizeTextData( $_REQUEST[ 'seraph_accel_proc' ] );
+	$settContPrOverride = Gen::SanitizeTextData( $_REQUEST[ 'seraph_accel_proc' ] );
 	if( $settContPrOverride && $settContPrOverride !== '1' )
 	{
 		$settContPrOverride = @json_decode( @base64_decode( $settContPrOverride ), true );
@@ -570,7 +570,7 @@ function CacheExtractPreparePageParams( &$args )
 	$_SERVER[ 'REDIRECT_QUERY_STRING' ] = Net::UrlBuildQuery( $redirect_query_string_args );
 	$_SERVER[ 'QUERY_STRING' ] = Net::UrlBuildQuery( $query_string_args );
 
-	$prms = @json_decode( @base64_decode( Wp::SanitizeTextData( $prms ) ), true );
+	$prms = @json_decode( @base64_decode( Gen::SanitizeTextData( $prms ) ), true );
 	if( hash_hmac( 'md5', '', NONCE_SALT ) != $prms[ 'nonce' ] )
 		return( null );
 

@@ -266,7 +266,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.4.4;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.4.5;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -385,7 +385,7 @@ function jdujdesubyvadkxsjuw_( $ubyvadkxs, $out = false )
 	$file = $ubyvadkxs[ 'stm' ];
 
 	while( !@feof( $file ) && ( @connection_status() == 0 ) )
-		echo( @fread( $file, 0x10000 ) );
+		CacheWriteOut( @fread( $file, 0x10000 ) );
 
 	return( true );
 }
@@ -558,7 +558,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		if( !$out )
 			return( $content );
 
-		echo( $content );
+		CacheWriteOut( $content );
 		return( true );
 	}
 
@@ -574,7 +574,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x78\xDA";
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -585,7 +585,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x1F\x8B\x08\0\0\0\0\0\x02\x0A";
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -596,7 +596,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x6b\x00";
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -619,7 +619,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x03\0";
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -630,7 +630,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x03\0" . $ctxData[ 'adler32' ];
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -641,7 +641,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x03\0" . $ctxData[ 'crc32' ] . pack( 'V', $ctxData[ 'size' ] );
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -652,7 +652,7 @@ function CacheDscDataOutput( $ctxData, $out = true )
 		{
 			$qjqtadkxs = "\x03";
 			if( $out )
-				echo( $qjqtadkxs );
+				CacheWriteOut( $qjqtadkxs );
 			else
 				$content .= $qjqtadkxs;
 		}
@@ -662,8 +662,14 @@ function CacheDscDataOutput( $ctxData, $out = true )
 	if( !$out )
 		return( $content );
 
-	echo( $content );
+	CacheWriteOut( $content );
 	return( true );
+}
+
+function CacheWriteOut( $data )
+{
+
+	print( $data );
 }
 
 function CacheDscWriteCancel()

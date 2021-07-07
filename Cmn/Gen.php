@@ -799,6 +799,20 @@ class Gen
 		return( trim( $v, '.' ) );
 	}
 
+	static function SanitizeId( $id )
+	{
+		if( gettype( $id ) != 'string' )
+			return( '' );
+		return( preg_replace( '@[^A-Za-z0-9_\\-:\\.%/\\\\]@', '', $id ) );
+	}
+
+	static function SanitizeTextData( $data )
+	{
+		if( gettype( $data ) != 'string' )
+			return( '' );
+		return( preg_replace( '@[^A-Za-z0-9_\\-:+=|/,]@', '', $data ) );
+	}
+
 	static function CloseCurRequestSessionForContinueBgWork()
 	{
 
@@ -1970,17 +1984,13 @@ class Wp
 {
 	static function SanitizeId( $id )
 	{
-		if( gettype( $id ) != 'string' )
-			return( '' );
-		return( preg_replace( '@[^A-Za-z0-9_\\-:\\.%/\\\\]@', '', $id ) );
+		return( Gen::SanitizeId( sanitize_text_field( $id ) ) );
 
 	}
 
 	static function SanitizeTextData( $data )
 	{
-		if( gettype( $data ) != 'string' )
-			return( '' );
-		return( preg_replace( '@[^A-Za-z0-9_\\-:+=/,]@', '', $data ) );
+		return( Gen::SanitizeTextData( sanitize_text_field( $data ) ) );
 	}
 
 	static function SanitizeText( $text )
@@ -2346,10 +2356,10 @@ class Wp
 		$thumbnail_sizes = array();
 
 		$sizeNames = apply_filters( 'image_size_names_choose', array(
-			'thumbnail' => Wp::GetLocString( 'Thumbnail' ),
-			'medium'    => Wp::GetLocString( 'Medium' ),
-			'large'     => Wp::GetLocString( 'Large' ),
-			'full'      => Wp::GetLocString( 'Full Size' ),
+			'thumbnail' => esc_html( Wp::GetLocString( 'Thumbnail' ) ),
+			'medium'    => esc_html( Wp::GetLocString( 'Medium' ) ),
+			'large'     => esc_html( Wp::GetLocString( 'Large' ) ),
+			'full'      => esc_html( Wp::GetLocString( 'Full Size' ) ),
 		) );
 
 		foreach( get_intermediate_image_sizes() as $id )

@@ -179,7 +179,7 @@ class PluginRmtCfg
 		$curUpdTime = time();
 
 		$lastCheckVer = @$data[ 'plgVer' ];
-		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.4.4' )
+		if( !empty( $lastCheckVer ) && $lastCheckVer != '1.4.5' )
 		{
 			$state = Plugin::StateGet();
 			if( Gen::IsEmpty( @$state[ 'changeVerCheck' ] ) )
@@ -193,7 +193,7 @@ class PluginRmtCfg
 
 		if( !$bForce )
 		{
-			if( $bFirstTimeOnly && $lastCheckVer == '1.4.4' )
+			if( $bFirstTimeOnly && $lastCheckVer == '1.4.5' )
 				return( Gen::S_FALSE );
 
 			$lastUpdTime = @$data[ 'updTime' ];
@@ -212,7 +212,7 @@ class PluginRmtCfg
 			$args[ 'epid' ] = Gen::GetSiteId();
 			$args[ 'id' ] = 'wordpress-accelerator';
 			$args[ 'name' ] = 'Accelerator';
-			$args[ 'v' ] = '1.4.4';
+			$args[ 'v' ] = '1.4.5';
 			$args[ 'pk' ] = 'Base';
 			$args[ 'cfg' ] = '';
 			$args[ 'loc' ] = Wp::GetLocale();
@@ -229,7 +229,7 @@ class PluginRmtCfg
 			if( $data[ 'mdfTime' ] >= $timeMdf )
 			{
 				$data[ 'updTime' ] = $curUpdTime;
-				$data[ 'plgVer' ] = '1.4.4';
+				$data[ 'plgVer' ] = '1.4.5';
 
 				$hr = PluginOptions::Set( self::STG_VER, self::STG_ID, $data, __CLASS__ . '::' );
 				if( Gen::HrFail( $hr ) )
@@ -245,7 +245,7 @@ class PluginRmtCfg
 
 		$data[ 'mdfTime' ] = $timeMdf;
 		$data[ 'updTime' ] = $curUpdTime;
-		$data[ 'plgVer' ] = '1.4.4';
+		$data[ 'plgVer' ] = '1.4.5';
 
 		if( $timeMdf )
 		{
@@ -372,9 +372,9 @@ class Plugin
 						{
 							$hr = $settingsOp[ 'hr' ];
 							if( $hr == Gen::S_OK )
-								echo( Ui::BannerMsg( Ui::MsgSucc, _x( 'ResetSuccInfo', 'admin.Common_Settings', 'seraphinite-accelerator' ), Ui::MsgOptDismissible ) );
+								echo( Ui::BannerMsg( Ui::MsgSucc, esc_html_x( 'ResetSuccInfo', 'admin.Common_Settings', 'seraphinite-accelerator' ), Ui::MsgOptDismissible ) );
 							else
-								echo( Ui::BannerMsg( Ui::MsgErr, sprintf( _x( 'ResetErrInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr ) ), Ui::MsgOptDismissible ) );
+								echo( Ui::BannerMsg( Ui::MsgErr, sprintf( esc_html_x( 'ResetErrInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr ) ), Ui::MsgOptDismissible ) );
 						}
 					}
 				}
@@ -429,12 +429,12 @@ class Plugin
 
 					$rmtCfg = PluginRmtCfg::Get();
 
-					Plugin::ActionsListAdd( $actions, 'docs', Ui::Link( _x( 'PluginDocLink', 'admin.Common', 'seraphinite-accelerator' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' ), true, array( 'noTextIfNoHref' => true ) ), true );
+					Plugin::ActionsListAdd( $actions, 'docs', Ui::Link( esc_html_x( 'PluginDocLink', 'admin.Common', 'seraphinite-accelerator' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' ), true, array( 'noTextIfNoHref' => true ) ), true );
 					if( !Gen::IsEmpty( $urlSettings = menu_page_url( 'seraph_accel_settings', false ) ) )
-						Plugin::ActionsListAdd( $actions, 'settings', Ui::Link( Wp::GetLocString( 'Settings' ), $urlSettings ), true );
+						Plugin::ActionsListAdd( $actions, 'settings', Ui::Link( esc_html( Wp::GetLocString( 'Settings' ) ), $urlSettings ), true );
 
 					if( !Gen::IsEmpty( Gen::GetArrField( $rmtCfg, 'Prms.FullProductDownloadPath' ) ) )
-						Plugin::ActionsListAdd( $actions, 'order', Ui::Link( _x( 'OrderInLockedFeatureBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductBuy' ), true, array( 'noTextIfNoHref' => true ), array( 'style' => array( 'font-weight' => '900' ) ) ), true );
+						Plugin::ActionsListAdd( $actions, 'order', Ui::Link( esc_html_x( 'OrderInLockedFeatureBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductBuy' ), true, array( 'noTextIfNoHref' => true ), array( 'style' => array( 'font-weight' => '900' ) ) ), true );
 
 					$actDeactivate = @$actions[ 'deactivate' ];
 					if( $actDeactivate )
@@ -488,11 +488,11 @@ class Plugin
 
 		return( array( 'isAdmin' => $isAdminMode ) );
 
-		__( 'Seraphinite Accelerator', 'seraphinite-accelerator' );
-		__( 'Turns on site high speed to be attractive for people and search engines.', 'seraphinite-accelerator' );
-		__( 'https://www.s-sols.com', 'seraphinite-accelerator' );
-		__( 'Seraphinite Solutions', 'seraphinite-accelerator' );
-		__( 'http://wordpress.org/plugins/seraphinite-accelerator', 'seraphinite-accelerator' );
+		esc_html__( 'Seraphinite Accelerator', 'seraphinite-accelerator' );
+		esc_html__( 'Turns on site high speed to be attractive for people and search engines.', 'seraphinite-accelerator' );
+		esc_html__( 'https://www.s-sols.com', 'seraphinite-accelerator' );
+		esc_html__( 'Seraphinite Solutions', 'seraphinite-accelerator' );
+		esc_html__( 'http://wordpress.org/plugins/seraphinite-accelerator', 'seraphinite-accelerator' );
 	}
 
 	static function Loc_ScriptLoad( $handle )
@@ -561,7 +561,7 @@ class Plugin
 	static function GetSwitchToExtTitle()
 	{
 
-		return( _x( 'ExtTitle', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'ExtTitle', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ) );
 
 	}
 
@@ -577,11 +577,11 @@ class Plugin
 		$res = '';
 		if( !empty( $text ) )
 			$res .= $text . ' ';
-		$res .= vsprintf( _x( 'ExtInfo_%1$s%2$s', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductFeatures' ), true ) );
+		$res .= vsprintf( esc_html_x( 'ExtInfo_%1$s%2$s', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductFeatures' ), true ) );
 
 		return( Plugin::_GetSwitchToContent( $rmtCfg,
 
-			_x( 'ExtLinkSmallBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
+			esc_html_x( 'ExtLinkSmallBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
 
 			'ext', $res ) );
 
@@ -616,7 +616,7 @@ class Plugin
 
 	static function GetRateItTitle()
 	{
-		return( _x( 'Title', 'admin.Common_RateIt', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'Title', 'admin.Common_RateIt', 'seraphinite-accelerator' ) );
 	}
 
 	static function GetRateItContent( $blockId, $type = Plugin::DisplayContent_Block )
@@ -628,52 +628,14 @@ class Plugin
 
 		$res .= self::_GetRateItContent( $type );
 
-		$res .= '<br/><br/>' . Ui::Button( _x( 'RateSmallBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ), true, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open(\'' . self::URL_RATEIT . '\', \'_blank\')' ) );
+		$res .= '<br/><br/>' . Ui::Button( esc_html_x( 'RateSmallBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ), true, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open(\'' . self::URL_RATEIT . '\', \'_blank\')' ) );
 
 		$res .= Ui::Tag( 'span',
-			Ui::Tag( 'input', null, array( 'type' => 'button', 'class' => 'button-link', 'style' => array( 'margin-right' => '1em', 'vertical-align' => 'middle' ), 'value' => _x( 'AlreadyRatedBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ), 'onclick' => 'seraph_accel_RateItCont_Set(\'' . $blockId . '\',false);return false;' ) ),
+			Ui::Tag( 'input', null, array( 'type' => 'button', 'class' => 'button-link', 'style' => array( 'margin-right' => '1em', 'vertical-align' => 'middle' ), 'value' => esc_html_x( 'AlreadyRatedBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ), 'onclick' => 'seraph_accel.Plugin.RateItCont_Set(\'' . $blockId . '\',false,\'' . add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( null, 'admin.php' ) ) . '\');return false;' ) ),
 			array( 'class' => 'actions' )
 		);
 
 		$res .= Ui::Spinner( false, array( 'style' => array( 'display' => 'none', 'vertical-align' => 'middle' ) ) );
-
-		ob_start();
-
-		?>
-
-		<script>
-			function seraph_accel_RateItCont_Set( blockId, mode )
-			{
-				var block = jQuery( "#" + blockId );
-				var blockActs = block.find( ".actions" );
-				var blockSpinner = block.find( ".seraph_accel_spinner" );
-				
-				blockActs.hide();
-				blockSpinner.show();
-
-				jQuery.ajax(
-					{
-						url: "<?php echo( add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) ) ); ?>=" + ( mode ? "rateItPostpone" : "rateItDisable" ),
-						type: "post"
-					}
-				).then(
-					function( res )
-					{
-						block.hide();
-					},
-
-					function( res )
-					{
-						blockActs.show();
-						blockSpinner.hide();
-					}
-				);
-			}
-		</script>
-
-		<?php
-
-		$res .= ob_get_clean();
 
 		return( $res );
 	}
@@ -682,9 +644,9 @@ class Plugin
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$res = vsprintf( _x( 'Info_%1$s%2$s%3$s%4$s%5$s', 'admin.Common_RateIt', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
+		$res = vsprintf( esc_html_x( 'Info_%1$s%2$s%3$s%4$s%5$s', 'admin.Common_RateIt', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
 			Ui::Link( '&#9733;&#9733;&#9733;&#9733;&#9733;', self::URL_RATEIT, true ),
-			$type == Plugin::DisplayContent_Str ? '' : ' ' . _x( 'Info_P2', 'admin.Common_RateIt', 'seraphinite-accelerator' ),
+			$type == Plugin::DisplayContent_Str ? '' : ' ' . esc_html_x( 'Info_P2', 'admin.Common_RateIt', 'seraphinite-accelerator' ),
 			$type == Plugin::DisplayContent_SmallBlock ? '<br/><br/>' : ' ',
 			Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlRatingAboutUs' ), true )
 		) ) );
@@ -699,30 +661,30 @@ class Plugin
 
 	static function GetSettingsTitle()
 	{
-		return( Plugin::GetSubjectTitle( Wp::GetLocString( 'Settings' ) ) );
+		return( Plugin::GetSubjectTitle( esc_html( Wp::GetLocString( 'Settings' ) ) ) );
 	}
 
 	static function GetSubjectTitle( $name )
 	{
-		return( sprintf( _x( 'PluginSubjectTitle_%1$s%2$s', 'admin.Common', 'seraphinite-accelerator' ), Plugin::GetPluginString( 'TitleLong' ), $name ) );
+		return( sprintf( esc_html_x( 'PluginSubjectTitle_%1$s%2$s', 'admin.Common', 'seraphinite-accelerator' ), Plugin::GetPluginString( 'TitleLong' ), $name ) );
 	}
 
 	static function GetPluginString( $id )
 	{
 		$id = 'Plugin' . $id;
-		return( _x( $id, 'admin.Common', 'seraphinite-accelerator' ) );
+		return( esc_html_x( $id, 'admin.Common', 'seraphinite-accelerator' ) );
 
-		_x( 'PluginTitle', 'admin.Common', 'seraphinite-accelerator' );
-		_x( 'PluginTitleLong', 'admin.Common', 'seraphinite-accelerator' );
-		_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' );
+		esc_html_x( 'PluginTitle', 'admin.Common', 'seraphinite-accelerator' );
+		esc_html_x( 'PluginTitleLong', 'admin.Common', 'seraphinite-accelerator' );
+		esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' );
 
-		_x( 'PluginDescription', 'admin.Common', 'seraphinite-accelerator' );
-		_x( 'PluginDescriptionFull', 'admin.Common', 'seraphinite-accelerator' );
+		esc_html_x( 'PluginDescription', 'admin.Common', 'seraphinite-accelerator' );
+		esc_html_x( 'PluginDescriptionFull', 'admin.Common', 'seraphinite-accelerator' );
 	}
 
 	static function GetAboutPluginTitle()
 	{
-		return( _x( 'Title', 'admin.Common_About', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'Title', 'admin.Common_About', 'seraphinite-accelerator' ) );
 	}
 
 	static function GetAboutPluginContent()
@@ -730,10 +692,10 @@ class Plugin
 		$rmtCfg = PluginRmtCfg::Get();
 
 		$urlProductInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductInfo' );
-		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.4.4' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
+		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.4.5' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
 		$urlAboutPluginDocs = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' );
 		$urlAboutPluginSupport = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' );
-		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.4.4' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
+		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.4.5' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
 
 		$urlEula = null;
 
@@ -742,30 +704,30 @@ class Plugin
 		$res .= Ui::Tag( 'p' );
 
 		{
-			$version = esc_html( '1.4.4' );
+			$version = esc_html( '1.4.5' );
 
 			$res .= Ui::TagOpen( 'div' );
 
 			if( !empty( $urlAboutPluginImg ) )
 				$res .= Ui::Link( Ui::Tag( 'img', null, array( 'class' => 'ctlSpaceAfter', 'width' => 100, 'style' => array( 'float' => 'left' ), 'src' => $urlAboutPluginImg ), true ), $urlProductInfo, true );
 
-			$res .= '<h3 style="margin:0">' . _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) . '</h3>';
+			$res .= '<h3 style="margin:0">' . esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) . '</h3>';
 
-			$res .= Ui::Tag( 'div', vsprintf( esc_html( _x( 'Version_%1$s%2$s%3$s', 'admin.Common_About', 'seraphinite-accelerator' ) ), Gen::ArrFlatten( array( Ui::Tag( 'strong', array( '', '' ) ), $version ) ) ), array( 'class' => 'pluginVersion', 'style' => array( 'margin-top' => '0.3em' ) ) );
+			$res .= Ui::Tag( 'div', vsprintf( esc_html( esc_html_x( 'Version_%1$s%2$s%3$s', 'admin.Common_About', 'seraphinite-accelerator' ) ), Gen::ArrFlatten( array( Ui::Tag( 'strong', array( '', '' ) ), $version ) ) ), array( 'class' => 'pluginVersion', 'style' => array( 'margin-top' => '0.3em' ) ) );
 
 			$res .= Ui::TagClose( 'div' );
 		}
 
-		$res .= Ui::Tag( 'p', _x( 'PluginDescriptionFull', 'admin.Common', 'seraphinite-accelerator' ) );
+		$res .= Ui::Tag( 'p', esc_html_x( 'PluginDescriptionFull', 'admin.Common', 'seraphinite-accelerator' ) );
 
 		{
 			$linksPrms = array( 'noTextIfNoHref' => true, 'linkPreContent' => Ui::TagOpen( 'span', array( 'style' => array( 'display' => 'block' ) ) ), 'linkAfterContent' => Ui::TagClose( 'span' ) );
 
 			$resPart = '';
 
-			$resPart .= Ui::Link( _x( 'PluginDocLink', 'admin.Common', 'seraphinite-accelerator' ), $urlAboutPluginDocs, true, $linksPrms );
+			$resPart .= Ui::Link( esc_html_x( 'PluginDocLink', 'admin.Common', 'seraphinite-accelerator' ), $urlAboutPluginDocs, true, $linksPrms );
 
-			$resPart .= Ui::Link( _x( 'Link3rdPartySoft', 'admin.Common_About', 'seraphinite-accelerator' ), $url3rdPartySoft, true, $linksPrms );
+			$resPart .= Ui::Link( esc_html_x( 'Link3rdPartySoft', 'admin.Common_About', 'seraphinite-accelerator' ), $url3rdPartySoft, true, $linksPrms );
 
 			$res .= Ui::Tag( 'p', $resPart, null, false, array( 'noTagsIfNoContent' => true ) );
 		}
@@ -774,7 +736,7 @@ class Plugin
 			$resPart = '';
 
 			if( !empty( $urlAboutPluginSupport ) )
-				$resPart .= Ui::Button( _x( 'LinkSupport', 'admin.Common_About', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlAboutPluginSupport . '\', \'_blank\' )' ) );
+				$resPart .= Ui::Button( esc_html_x( 'LinkSupport', 'admin.Common_About', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlAboutPluginSupport . '\', \'_blank\' )' ) );
 
 			$res .= Ui::Tag( 'p', $resPart, null, false, array( 'noTagsIfNoContent' => true ) );
 		}
@@ -784,14 +746,14 @@ class Plugin
 
 	static function GetAboutVendorTitle()
 	{
-		return( _x( 'Title', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'Title', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ) );
 	}
 
 	static function GetAboutVendorContent()
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.4.4' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
+		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.4.5' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
 		$urlMorePlugins = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMorePlugins' );
 		$urlMoreInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMain' );
 
@@ -800,9 +762,9 @@ class Plugin
 		if( !empty( $urlAboutUsLogoImg ) )
 			$res .= Ui::Tag( 'p', Ui::Link( Ui::Tag( 'img', null, array( 'src' => $urlAboutUsLogoImg ), true ), $urlMoreInfo, true ) );
 
-		$res .= Ui::Tag( 'p', _x( 'Info1', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ) );
+		$res .= Ui::Tag( 'p', esc_html_x( 'Info1', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ) );
 
-		$res .= Ui::Tag( 'p', vsprintf( _x( 'Info2_%1$s%2$s%3$s%4$s%5$s%6$s', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
+		$res .= Ui::Tag( 'p', vsprintf( esc_html_x( 'Info2_%1$s%2$s%3$s%4$s%5$s%6$s', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
 			Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' ), true ),
 			Ui::Tag( 'strong', array( '', '' ) ),
 			Ui::Tag( 'strong', array( '', '' ) )
@@ -812,10 +774,10 @@ class Plugin
 			$resPart = '';
 
 			if( !empty( $urlMorePlugins ) )
-				$resPart .= Ui::Button( _x( 'MorePluginsBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMorePlugins . '\', \'_blank\' )' ) );
+				$resPart .= Ui::Button( esc_html_x( 'MorePluginsBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMorePlugins . '\', \'_blank\' )' ) );
 
 			if( !empty( $urlMoreInfo ) )
-				$resPart .= Ui::Button( _x( 'MoreInfoBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMoreInfo . '\', \'_blank\' )' ) );
+				$resPart .= Ui::Button( esc_html_x( 'MoreInfoBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMoreInfo . '\', \'_blank\' )' ) );
 
 			$res .= Ui::Tag( 'p', $resPart, null, false, array( 'noTagsIfNoContent' => true ) );
 		}
@@ -825,7 +787,7 @@ class Plugin
 
 	static function GetSettingsLicenseTitle()
 	{
-		return( _x( 'SettingsTitle', 'admin.Common_Lic', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'SettingsTitle', 'admin.Common_Lic', 'seraphinite-accelerator' ) );
 	}
 
 	static function GetSettingsLicenseContent()
@@ -840,11 +802,11 @@ class Plugin
 		$res = '';
 		if( !empty( $text ) )
 			$res .= $text . ' ';
-		$res .= vsprintf( _x( 'ExtLicenseInfo_%1$s%2$s', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductFeatures' ), true ) );
+		$res .= vsprintf( esc_html_x( 'ExtLicenseInfo_%1$s%2$s', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductFeatures' ), true ) );
 
 		return( Plugin::_GetSwitchToContent( $rmtCfg,
 
-			_x( 'OrderBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
+			esc_html_x( 'OrderBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
 
 			'ext', $res ) );
 
@@ -866,7 +828,7 @@ class Plugin
 
 	static function GetAdvertProductsTitle()
 	{
-		return( _x( 'Title', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ) );
+		return( esc_html_x( 'Title', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ) );
 	}
 
 	const ADVERTPRODUCTS_COLS_NUM = 2;
@@ -885,147 +847,21 @@ class Plugin
 
 		$res = '';
 
-		$res .= Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net' ) );
-
 		$switchHtmlContent = Plugin::SwitchToExt();
 		if( !empty( $switchHtmlContent ) )
 			$res .= Ui::Tag( 'p', $switchHtmlContent ) . Ui::SepLine( 'p' );
 
-		$licHtmlContent = Plugin::GetLockedFeatureLicenseContent( Plugin::DisplayContent_Block, '', vsprintf( _x( 'LockedFeatureInsideInfo_%1$s%2$s%3$s%4$s', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ), Gen::ArrFlatten( array( Ui::Tag( 'strong', array( '', '' ) ), Ui::Tag( 'strong', array( '', '' ) ) ) ) ) );
+		$licHtmlContent = Plugin::GetLockedFeatureLicenseContent( Plugin::DisplayContent_Block, '', vsprintf( esc_html_x( 'LockedFeatureInsideInfo_%1$s%2$s%3$s%4$s', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ), Gen::ArrFlatten( array( Ui::Tag( 'strong', array( '', '' ) ), Ui::Tag( 'strong', array( '', '' ) ) ) ) ) );
 		if( !empty( $licHtmlContent ) )
 			$res .= Ui::Tag( 'p', $licHtmlContent ) . Ui::SepLine( 'p' );
 
 		$res .= Ui::Tag( 'div',
 			Ui::Tag( 'div', Ui::Spinner( true, array( 'style' => array( 'vertical-align' => 'middle' ) ) ), array( 'style' => array( 'text-align' => 'center' ) ) ),
-			array( 'class' => 'content' ) );
+			array( 'data-oninit' => 'seraph_accel.Plugin.AdvertProductsContentInit(this,"' . esc_url( $urlRequest ) . '","' . Wp::GetLocale() . '","' . esc_html_x( 'ItemMoreInfoBtn', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ) . '",' . self::ADVERTPRODUCTS_COLS_NUM . ',' . self::ADVERTPRODUCTS_IMG_WIDTH . ')' ) );
 
-		$res .= Ui::Tag( 'p', vsprintf( _x( 'TotalInfo_%1$s%2$s', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), $urlMorePlugins, true ) ), array( 'style' => array( 'text-align' => 'center' ) ) );
+		$res .= Ui::Tag( 'p', vsprintf( esc_html_x( 'TotalInfo_%1$s%2$s', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ), Ui::Link( Ui::Tag( 'strong', array( '', '' ) ), $urlMorePlugins, true ) ), array( 'style' => array( 'text-align' => 'center' ) ) );
 		if( !empty( $urlMorePlugins ) )
-			$res .= Ui::Tag( 'p', Ui::Button( _x( 'MorePluginsBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMorePlugins . '\', \'_blank\' )' ) ), array( 'style' => array( 'text-align' => 'center' ) ) );
-
-		ob_start();
-
-?>
-
-		<script>
-			jQuery( document ).on( 'ready',
-				function( $ )
-				{
-					function _GetItemImageUrl( images, widthTarged )
-					{
-						if( !Array.isArray( images ) )
-							return( null );
-
-						var itemBestWidthDiffPositive = { idx: -1, diff: 0x7FFFFFFF };
-						var itemBestWidthDiffNegative = { idx: -1, diff: 0x7FFFFFFF };
-						
-						for( var i = 0; i < images.length; i++ )
-						{
-							var image = images[ i ];
-							
-							if( widthTarged == image.width )
-							{
-								itemBestWidthDiffPositive.idx = i;
-								itemBestWidthDiffPositive.diff = 0;
-								break;
-							}
-							
-							if( widthTarged < image.width )
-							{
-								var diff = image.width - widthTarged;
-								if( diff < itemBestWidthDiffPositive.diff )
-								{
-									itemBestWidthDiffPositive.idx = i;
-									itemBestWidthDiffPositive.diff = diff;
-								}
-							}
-							else
-							{
-								var diff = widthTarged - image.width;
-								if( diff < itemBestWidthDiffNegative.diff )
-								{
-									itemBestWidthDiffNegative.idx = i;
-									itemBestWidthDiffNegative.diff = diff;
-								}
-							}
-						}
-
-						if( itemBestWidthDiffPositive.idx != -1 )
-							return( images[ itemBestWidthDiffPositive.idx ].url );
-						if( itemBestWidthDiffNegative.idx != -1 )
-							return( images[ itemBestWidthDiffNegative.idx ].url );
-						return( null );
-					}
-					
-					function _GetItemContent( item, imgWidthTarged )
-					{
-						var content = "";
-						
-						var urlImage = _GetItemImageUrl( item.images, imgWidthTarged );
-						if( urlImage )
-							content += seraph_accel.Ui.Tag( "td", seraph_accel.Ui.Link( seraph_accel.Ui.Tag( "img", null, { "class": "ctlSpaceAfter", "width": imgWidthTarged, "src": urlImage }, true ), item.urlInfo, true ), { style: { width: "1px" } } );
-						
-						content += seraph_accel.Ui.TagOpen( "td" );
-						{
-							content += seraph_accel.Ui.Tag( "h3", item.title, { "class": "ctlSpaceVAfter", style: { "margin-top": 0 } } );
-							content += seraph_accel.Ui.Tag( "div", item.descr );
-
-							if( item.urlInfo )
-								content += seraph_accel.Ui.Button( "<?php echo( _x( 'ItemMoreInfoBtn', 'admin.Common_AdvertProducts', 'seraphinite-accelerator' ) ); ?>", true, null, "ctlSpaceVBefore", "button", { onclick: "window.open( '" + item.urlInfo + "', '_blank' )" } );
-						}
-						content += seraph_accel.Ui.TagClose( "td" );
-
-						return( seraph_accel.Ui.Tag( "table", seraph_accel.Ui.Tag( "tbody", seraph_accel.Ui.Tag( "row", content ) ) ) );
-					}
-					
-					function _PlaceResult( items, imgWidthTarged )
-					{
-						var content = "";
-						if( Array.isArray( items ) && items.length )
-						{
-							content += seraph_accel.Ui.TagOpen( "tr" );
-						
-							var i = 0;
-							for( ; i < items.length; i++ )
-							{
-								var item = items[ i ];
-							
-								if( i > 0 && ( i % <?php echo( self::ADVERTPRODUCTS_COLS_NUM ); ?> ) == 0 )
-									content += seraph_accel.Ui.TagClose( "tr" ) + seraph_accel.Ui.TagOpen( "tr" );
-
-								content += seraph_accel.Ui.Tag( "td", seraph_accel.Ui.Tag( "div", _GetItemContent( item, imgWidthTarged ), { style: { "margin": "1em 1em 2em 1em" } } ), { "class": "cx-lg-6 cx-xs-12", style: { "vertical-align": "top" } } );
-							}
-
-							for( ; i % <?php echo( self::ADVERTPRODUCTS_COLS_NUM ); ?>; i++ )
-								content += seraph_accel.Ui.Tag( "td", null, { "class": "cx-lg-6 cx-xs-12" } );
-						
-							content += seraph_accel.Ui.TagClose( "tr" );
-							
-							content = seraph_accel.Ui.Tag( "table", seraph_accel.Ui.Tag( "tbody", content ) );
-						}
-						
-						jQuery( "#<?php echo( $idBlock ); ?> .content" ).html( content );
-					}
-					
-					jQuery.ajax(
-						{
-							url:		seraph_accel.Net.UpdateQueryArgs( "<?php echo( $urlRequest ); ?>/v1/advert_products", { slug: "accelerator", locale: "<?php echo( Wp::GetLocale() ); ?>" } ),
-							type:		"GET",
-							dataType:	"json"/*,
-							cache:		false*/
-						}
-					).then(
-						function( res ) { _PlaceResult( res, <?php echo( self::ADVERTPRODUCTS_IMG_WIDTH ); ?> ); },
-						function( res ) { _PlaceResult( null, 0 ); }
-					);
-				}
-			);
-
-		</script>
-
-		<?php
-
-		$res .= ob_get_clean();
+			$res .= Ui::Tag( 'p', Ui::Button( esc_html_x( 'MorePluginsBtn', 'admin.Common_AboutVendor', 'seraphinite-accelerator' ), false, null, 'ctlSpaceAfter', 'button', array( 'onclick' => 'window.open( \'' . $urlMorePlugins . '\', \'_blank\' )' ) ), array( 'style' => array( 'text-align' => 'center' ) ) );
 
 		return( $res );
 	}
@@ -1033,20 +869,20 @@ class Plugin
 	static function Sett_SaveBtn( $name )
 	{
 		return(
-			Ui::Button( Wp::GetLocString( 'Save Changes' ), true, $name, null, 'submit', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ) ) ) .
-			Ui::Button( Wp::GetLocString( 'Restore' ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'window.location.href="' . add_query_arg( array( 'seraph_accel_settingsOp' => 'reset', '_' => time()  ), $_SERVER[ 'REQUEST_URI' ] ) . '"' ) )
+			Ui::Button( esc_html( Wp::GetLocString( 'Save Changes' ) ), true, $name, null, 'submit', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ) ) ) .
+			Ui::Button( esc_html( Wp::GetLocString( 'Restore' ) ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'window.location.href="' . add_query_arg( array( 'seraph_accel_settingsOp' => 'reset', '_' => time()  ), $_SERVER[ 'REQUEST_URI' ] ) . '"' ) )
 		);
 	}
 
 	static function Sett_SaveResultBannerMsg( $hr, $opts = 0, $attrs = null, $errorCtxAlt = null )
 	{
 		if( $hr == Gen::S_OK || $hr == Gen::S_FALSE )
-			return( Ui::BannerMsg( Ui::MsgSucc, _x( 'SaveSuccInfo', 'admin.Common_Settings', 'seraphinite-accelerator' ), $opts, $attrs ) );
+			return( Ui::BannerMsg( Ui::MsgSucc, esc_html_x( 'SaveSuccInfo', 'admin.Common_Settings', 'seraphinite-accelerator' ), $opts, $attrs ) );
 
 		if( Gen::HrSucc( $hr ) )
-			return( Ui::BannerMsg( Ui::MsgWarn, sprintf( _x( 'SaveWarnInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr, $errorCtxAlt, true ) ), $opts, $attrs ) );
+			return( Ui::BannerMsg( Ui::MsgWarn, sprintf( esc_html_x( 'SaveWarnInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr, $errorCtxAlt, true ) ), $opts, $attrs ) );
 
-		return( Ui::BannerMsg( Ui::MsgErr, sprintf( _x( 'SaveErrInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr, $errorCtxAlt ) ), $opts, $attrs ) );
+		return( Ui::BannerMsg( Ui::MsgErr, sprintf( esc_html_x( 'SaveErrInfo_%1$s', 'admin.Common_Settings', 'seraphinite-accelerator' ), Plugin::GetErrorDescr( $hr, $errorCtxAlt ) ), $opts, $attrs ) );
 	}
 
 	static function SettGet( $settRawExt = null )
@@ -1331,7 +1167,7 @@ class Plugin
 				return( null );
 
 			$verFrom = self::_PrevVer_GetInt( $plgVerPrev );
-			$verTo = self::_PrevVer_GetInt( '1.4.4' );
+			$verTo = self::_PrevVer_GetInt( '1.4.5' );
 			if( $verTo < $verFrom )
 				list( $verTo, $verFrom ) = array( $verFrom, $verTo );
 
@@ -1353,45 +1189,21 @@ class Plugin
 
 		$rmtCfg = PluginRmtCfg::Get();
 
+		$url = add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) );
+
 		ob_start();
 
 ?>
 
 		<strong>
-			<?php echo( _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ); ?>
+			<?php echo( esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ); ?>
 		</strong>
 		<p>
-			<?php echo( vsprintf( _x( 'Info_%1$s%2$s', 'admin.Common_ChangeVersion', 'seraphinite-accelerator' ), Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductLastChanges' ), true ) ) ); ?>
+			<?php echo( vsprintf( esc_html_x( 'Info_%1$s%2$s', 'admin.Common_ChangeVersion', 'seraphinite-accelerator' ), Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductLastChanges' ), true ) ) ); ?>
 		</p>
 
-		<input style="margin-right:1em;vertical-align:middle;" type="button" class="button button-primary" value="<?php echo( _x( 'ConfirmBtn', 'admin.Common_ChangeVersion', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel_ChangeVersion_Confirm();" />
+		<input style="margin-right:1em;vertical-align:middle;" type="button" class="button button-primary" value="<?php echo( esc_html_x( 'ConfirmBtn', 'admin.Common_ChangeVersion', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel.Plugin.ChangeVersion_Confirm('<?php echo( esc_url( $url ) ); ?>');" />
 		<span style="display:none;vertical-align:middle;" class="seraph_accel_spinner"></span>
-
-		<script>
-			function seraph_accel_ChangeVersion_Confirm()
-			{
-				jQuery( "#seraph_accel_ChangeVersion_Msg .actions" ).hide();
-				jQuery( "#seraph_accel_ChangeVersion_Msg .seraph_accel_spinner" ).show();
-
-				jQuery.ajax(
-					{
-						url: "<?php echo( add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) ) ); ?>=" + "changeVersionConfirm",
-						type: "post"
-					}
-				).then(
-					function( res )
-					{
-						jQuery( "#seraph_accel_ChangeVersion_Msg .notice-dismiss" ).click();
-					},
-
-					function( res )
-					{
-						jQuery( "#seraph_accel_ChangeVersion_Msg .actions" ).show();
-						jQuery( "#seraph_accel_ChangeVersion_Msg .spinner" ).hide();
-					}
-				);
-			}
-		</script>
 
 		<?php
 
@@ -1405,47 +1217,23 @@ class Plugin
 		if( self::_RateIt_ShouldShow() !== true )
 		    return( null );
 
+		$url = add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) );
+
 		ob_start();
 
-?>
+		?>
 
-		<strong><?php echo( _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ); ?></strong>
-		<p><?php echo( _x( 'InfoPrefix', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?> <?php echo( self::_GetRateItContent( Plugin::DisplayContent_Block ) ); ?></p>
+		<strong><?php echo( esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ); ?></strong>
+		<p><?php echo( esc_html_x( 'InfoPrefix', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?> <?php echo( self::_GetRateItContent( Plugin::DisplayContent_Block ) ); ?></p>
 
-		<input style="margin-right:1em;vertical-align:middle;" type="button" class="button button-primary" value="<?php echo( _x( 'RateBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="window.open( '<?php echo( self::URL_RATEIT ); ?>', '_blank' );" />
+		<input style="margin-right:1em;vertical-align:middle;" type="button" class="button button-primary" value="<?php echo( esc_html_x( 'RateBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="window.open('<?php echo( self::URL_RATEIT ); ?>','_blank');" />
 
 		<span class="actions">
-			<input style="margin-right:1em;vertical-align:middle;" type="button" class="button-link" value="<?php echo( _x( 'PostponeBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel_RateIt_Set( true );" />
-			<input style="margin-right:1em;vertical-align:middle;" type="button" class="button-link" value="<?php echo( _x( 'AlreadyRatedBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel_RateIt_Set( false );" />
+			<input style="margin-right:1em;vertical-align:middle;" type="button" class="button-link" value="<?php echo( esc_html_x( 'PostponeBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel.Plugin.RateIt_Set(true,'<?php echo( esc_url( $url ) ); ?>');" />
+			<input style="margin-right:1em;vertical-align:middle;" type="button" class="button-link" value="<?php echo( esc_html_x( 'AlreadyRatedBtn', 'admin.Common_RateIt', 'seraphinite-accelerator' ) ); ?>" onclick="seraph_accel.Plugin.RateIt_Set(false,'<?php echo( esc_url( $url ) ); ?>');" />
 		</span>
 
 		<span style="display:none;vertical-align:middle;" class="seraph_accel_spinner"></span>
-
-		<script>
-			function seraph_accel_RateIt_Set( mode )
-			{
-				jQuery( "#seraph_accel_RateIt_Message .actions" ).hide();
-				jQuery( "#seraph_accel_RateIt_Message .seraph_accel_spinner" ).show();
-
-				jQuery.ajax(
-					{
-						url: "<?php echo( add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) ) ); ?>=" + ( mode ? "rateItPostpone" : "rateItDisable" ),
-						type: "post"
-					}
-				).then(
-					function( res )
-					{
-						jQuery( "#seraph_accel_RateIt_Message .notice-dismiss" ).click();
-					},
-
-					function( res )
-					{
-						jQuery( "#seraph_accel_RateIt_Message .actions" ).show();
-						jQuery( "#seraph_accel_RateIt_Message .spinner" ).hide();
-					}
-				);
-			}
-		</script>
 
 		<?php
 
@@ -1466,12 +1254,12 @@ class Plugin
 
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$acceptBtnName = _x( 'AcceptBtn', 'admin.Common_Eula', 'seraphinite-accelerator' );
+		$acceptBtnName = esc_html_x( 'AcceptBtn', 'admin.Common_Eula', 'seraphinite-accelerator' );
 
 		$res = '';
-		$res .= '<strong>' . _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) . '</strong>';
+		$res .= '<strong>' . esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) . '</strong>';
 
-		$res .= '<p>' . vsprintf( _x( 'AcceptInfo_%1$s%2$s%3$s', 'admin.Common_Eula', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
+		$res .= '<p>' . vsprintf( esc_html_x( 'AcceptInfo_%1$s%2$s%3$s', 'admin.Common_Eula', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
 			Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlEula' ), true ),
 			$acceptBtnName
 		) ) ) . '</p>';
@@ -1500,7 +1288,7 @@ class Plugin
 			return;
 
 		if( $switch )
-			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.4.4.' . Gen::GetFileExt( $dwnldUrl );
+			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.4.5.' . Gen::GetFileExt( $dwnldUrl );
 
 		$pluginKey = Plugin::BASENAME;
 
@@ -1537,7 +1325,7 @@ class Plugin
 			if( @self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] )
 				continue;
 
-			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.4.4', array( 'id' => Plugin::CmnScriptId( $id ) ) );
+			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.4.5', array( 'id' => Plugin::CmnScriptId( $id ) ) );
 
 			self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] = true;
 		}
@@ -1604,7 +1392,7 @@ class Plugin
 
 			$scrHndId = Plugin::CmnScriptId( $id );
 
-			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.4.4' );
+			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.4.5' );
 			if( $id == 'Gen' )
 				Plugin::Loc_ScriptLoad( $scrHndId );
 			wp_enqueue_script( $scrHndId );
@@ -1682,21 +1470,21 @@ class Plugin
 		{
 			$id = $keyToFind[ 'id' ];
 
-			$errDescr = sprintf( _x( $id, $keyToFind[ 'ctx' ], 'seraphinite-accelerator' ), $hr );
+			$errDescr = sprintf( esc_html_x( $id, $keyToFind[ 'ctx' ], 'seraphinite-accelerator' ), $hr );
 			if( $errDescr != $id )
 				return( $errDescr );
 		}
 
 		return( $hrLocKey );
 
-		_x( 'Err_80004001',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80004005',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80004021',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80070005',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80070057',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80070490',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Err_80070570',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
-		_x( 'Def_%08X', 'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80004001',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80004005',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80004021',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80070005',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80070057',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80070490',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Err_80070570',		'admin.ErrDescr_Common', 'seraphinite-accelerator' );
+		esc_html_x( 'Def_%08X', 'admin.ErrDescr_Common', 'seraphinite-accelerator' );
 	}
 
 	static function _on_parse_request( $continue )
@@ -1793,7 +1581,7 @@ class Plugin
 	static function _admin_printscriptsstyles()
 	{
 
-		echo( Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui' ) ) );
+		echo( Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) ) );
 	}
 
 	static function _on_admin_notices()
@@ -1806,8 +1594,8 @@ class Plugin
 			if( version_compare( PHP_VERSION, '7.0' ) < 0 )
 			{
 				echo( Ui::BannerMsg( Ui::MsgErr,
-					Ui::Tag( 'strong', _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ) .
-					Ui::Tag( 'p', vsprintf( _x( 'PhpMinVerErr_%1$s%2$s%3$s%4$s', 'admin.Common', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
+					Ui::Tag( 'strong', esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ) .
+					Ui::Tag( 'p', vsprintf( esc_html_x( 'PhpMinVerErr_%1$s%2$s%3$s%4$s', 'admin.Common', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
 						PHP_VERSION, '7.0',
 						Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductReqs' ), true )
 					) ) ) )
@@ -1819,8 +1607,8 @@ class Plugin
 			if( version_compare( $wp_version, '4.4' ) < 0 )
 			{
 				echo( Ui::BannerMsg( Ui::MsgErr,
-					Ui::Tag( 'strong', _x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ) .
-					Ui::Tag( 'p', vsprintf( _x( 'WpMinVerErr_%1$s%2$s%3$s%4$s', 'admin.Common', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
+					Ui::Tag( 'strong', esc_html_x( 'PluginTitleFull', 'admin.Common', 'seraphinite-accelerator' ) ) .
+					Ui::Tag( 'p', vsprintf( esc_html_x( 'WpMinVerErr_%1$s%2$s%3$s%4$s', 'admin.Common', 'seraphinite-accelerator' ), Gen::ArrFlatten( array(
 						$wp_version, '4.4',
 						Ui::Link( array( '', '' ), Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductReqs' ), true )
 					) ) ) )
@@ -1954,8 +1742,8 @@ class Plugin
 
 				echo( Ui::TagOpen( 'span' ) );
 				{
-					echo( Ui::Button( Wp::GetLocString( 'Deactivate' ), true, null, 'ctlSpaceAfter ctlVaMiddle actOk', 'button', array( 'disabled' => '', 'style' => array( 'min-width' => '7em' ), 'onclick' => '' ) ) );
-					echo( Ui::Button( Wp::GetLocString( 'Cancel' ), false, null, 'ctlSpaceAfter ctlVaMiddle actCancel', 'button', array( 'style' => array( 'min-width' => '7em' ), 'onclick' => '' ) ) );
+					echo( Ui::Button( esc_html( Wp::GetLocString( 'Deactivate' ) ), true, null, 'ctlSpaceAfter ctlVaMiddle actOk', 'button', array( 'disabled' => '', 'style' => array( 'min-width' => '7em' ), 'onclick' => '' ) ) );
+					echo( Ui::Button( esc_html( Wp::GetLocString( 'Cancel' ) ), false, null, 'ctlSpaceAfter ctlVaMiddle actCancel', 'button', array( 'style' => array( 'min-width' => '7em' ), 'onclick' => '' ) ) );
 					echo( Ui::Spinner( false, array( 'class' => 'ctlVaMiddle', 'style' => array( 'display' => 'none' ) ) ) );
 				}
 				echo( Ui::TagClose( 'span' ) );
@@ -1965,8 +1753,8 @@ class Plugin
 				<script>
 					(function()
 					{
-						var box = jQuery( "#<?php echo( $box[ 'id' ] ); ?>" );
-						var deactivateUrl = "<?php echo( $prms[ 'href' ] ); ?>";
+						var box = jQuery( "#<?php echo( esc_attr( $box[ 'id' ] ) ); ?>" );
+						var deactivateUrl = "<?php echo( esc_url( $prms[ 'href' ] ) ); ?>";
 
 						box.find( ".questionnaire_body .item input[type=\'radio\']" ).change(
 							function()
@@ -2020,7 +1808,7 @@ class Plugin
 
 							var sendDataUrl = "<?php echo( Gen::GetArrField( $rmtCfg, 'Questionnaires.SendAnswerUrlTpl' ) ); ?>";
 							sendDataUrl = sendDataUrl.replace( "{EndPointId}",					encodeURI( "<?php echo( Gen::GetSiteId() ); ?>" ) );
-							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.4.4" ) );
+							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.4.5" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginMode}",					encodeURI( "base" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginPackage}",				encodeURI( "Base" ) );
 							sendDataUrl = sendDataUrl.replace( "{QuestionnaireId}",				encodeURI( "<?php echo( @$q[ 'id' ] ); ?>" ) );

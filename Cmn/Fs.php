@@ -88,7 +88,7 @@ class Fs
 				while( !@feof( $file ) && $cur < $end && ( @connection_status() == 0 ) )
 				{
 					$nRead = min( $bufSize, $end - $cur );
-					echo( @fread( $file, $nRead ) );
+					print( @fread( $file, $nRead ) );
 					$cur += $nRead;
 				}
 			}

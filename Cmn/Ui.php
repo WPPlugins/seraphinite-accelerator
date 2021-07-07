@@ -210,20 +210,9 @@ class Ui
 
 	static function EscHtml( $value, $spaces = false )
 	{
-		if( Gen::DoesFuncExist( 'esc_html' ) )
-			$value = esc_html( $value );
-		else
-		{
-			$value = str_replace( '&', '&amp;', $value );
-			$value = str_replace( '"', '&quot;', $value );
-			$value = str_replace( '\'', '&#039;', $value );
-			$value = str_replace( '<', '&lt;', $value );
-			$value = str_replace( '>', '&gt;', $value );
-		}
-
+		$value = htmlspecialchars( $value, ENT_COMPAT | ENT_HTML401 | ENT_QUOTES );
 		if( $spaces )
 			$value = str_replace( ' ', '&nbsp;', $value );
-
 		return( $value );
 	}
 
@@ -554,8 +543,6 @@ class Ui
 		if( empty( $items ) )
 			Gen::SetArrField( $attrs, 'style.display', 'none' );
 
-		$res .= Ui::TagOpen( 'ul', $attrs );
-
 		$contentItemBegin = explode( '{{itemKey}}', Ui::TagOpen( 'li', array( 'class' => 'item {{itemKey}}' . ( $sortable ? ' ui-sortable-handle' : '' ), 'style' => array( 'margin' => 0, 'padding' => 0 ) ) ) );
 		$contentItemEnd = Ui::TagClose( 'li' );
 
@@ -571,28 +558,9 @@ class Ui
 				$initCount++;
 		}
 
-		$res .= Ui::TagClose( 'ul' );
-
-		ob_start();
-
 		$itemIdTpl = '{{' . $level . 'itemId}}';
-
-		?>
-		
-		<script>
-			jQuery( document ).ready(
-				function( $ )
-				{
-					seraph_accel.Ui.ItemsList._Init( "<?php echo( $prms[ 'editorAreaCssPath' ] ); ?>", <?php echo( empty( $onDelItemJsCb ) ? 'null' : $onDelItemJsCb ); ?>, <?php echo( $initCount ); ?>, "<?php echo( Gen::GetJsHtmlContent( $contentItemBegin[ 0 ] . $itemIdTpl . $contentItemBegin[ 1 ] . call_user_func( $cbItem, $cbArgs, $idItems, null, $itemIdTpl, null ) . $contentItemEnd ) ); ?>", <?php echo( $sortable ? 'true' : 'false' ); ?>, <?php echo( $level ) ?> );
-				}
-			);
-		</script>
-
-		<?php
-
-		$res .= ob_get_clean();
-
-		return( $res );
+		Gen::SetArrField( $attrs, 'data-oninit', 'seraph_accel.Ui.ItemsList._Init("' . esc_attr( $prms[ 'editorAreaCssPath' ] ) . '",' . ( empty( $onDelItemJsCb ) ? 'null' : esc_attr( $onDelItemJsCb ) ) . ',' . esc_attr( $initCount ) . ',"' . Gen::GetJsHtmlContent( $contentItemBegin[ 0 ] . $itemIdTpl . $contentItemBegin[ 1 ] . call_user_func( $cbItem, $cbArgs, $idItems, null, $itemIdTpl, null ) . $contentItemEnd ) . '",' . ( $sortable ? 'true' : 'false' ) . ',' . esc_attr( $level ) . ')' );
+		return( Ui::Tag( 'ul', $res, $attrs ) );
 	}
 
 	static function ItemsList_GetItemCssPath( $itemKey )
@@ -634,8 +602,8 @@ class Ui
 
 		$res = '';
 
-		$res .= Ui::Button( _x( 'AddItemBtn', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsOperate.add.attrs', array() ) ) );
-		$res .= Ui::Button( _x( 'DelAllItemsBtn', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsOperate.delAll.attrs', array() ) ) );
+		$res .= Ui::Button( esc_html_x( 'AddItemBtn', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsOperate.add.attrs', array() ) ) );
+		$res .= Ui::Button( esc_html_x( 'DelAllItemsBtn', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsOperate.delAll.attrs', array() ) ) );
 
 		return( $res );
 	}
@@ -649,7 +617,7 @@ class Ui
 
 	static function ItemsList_NoItemsContent( $attrs = null )
 	{
-		return( Ui::Tag( 'span', _x( 'NoItemsInfo', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), $attrs ) );
+		return( Ui::Tag( 'span', esc_html_x( 'NoItemsInfo', 'admin.Common_ItemsList', 'seraphinite-accelerator' ), $attrs ) );
 	}
 
 	static function ItemsList_GetSaveItems( $idItems, $sep, $request, $cbItem = null, $cbArgs = null, $rearrangeIdxs = true )
@@ -813,7 +781,7 @@ class Ui
 		?>
 
 		<div<?php echo( self::_GetTagAttrs( $blocksAttrs[ 'wrap' ] ) ); ?>">
-			<h1><?php echo( $title ); ?></h1>
+			<h1><?php echo( Wp::SanitizeHtml( $title ) ); ?></h1>
 
 			<?php
 
@@ -826,7 +794,7 @@ class Ui
 			?>
 
 			<div id="poststuff">
-				<div id="post-body" class="metabox-holder<?php echo( $modeClass ); ?>">
+				<div id="post-body" class="metabox-holder<?php echo( esc_attr( $modeClass ) ); ?>">
 					<div id="post-body-content">
 						<?php
 
@@ -888,7 +856,7 @@ class Ui
 						if( !$metaBox || !@$metaBox[ 'nosort' ] )
 							continue;
 
-					?>_MetaboxesBlock_DisableSortable( ctlMetaboxHolder, "<?php echo( $metaBoxId ); ?>" );
+					?>_MetaboxesBlock_DisableSortable( ctlMetaboxHolder, "<?php echo( esc_attr( $metaBoxId ) ); ?>" );
 					<?php
 
 					}
@@ -915,6 +883,8 @@ class Ui
 		</script>
 
 		<?php
+
+		echo( Ui::ScriptInlineContent( 'document.addEventListener("DOMContentLoaded",function(){seraph_accel.Ui.Init(jQuery(".wrap.seraph_accel").get(0));})' ) );
 	}
 
 	static function PostBoxes_Popup( $id, $title, $callback = null, $callbacks_args = null )
@@ -930,8 +900,8 @@ class Ui
 		<script>
 			(function()
 			{
-				var popupId = "#<?php echo( $boxId ); ?>";
-				var block = jQuery( "#<?php echo( $boxId ); ?>" );
+				var popupId = "#<?php echo( esc_attr( $boxId ) ); ?>";
+				var block = jQuery( "#<?php echo( esc_attr( $boxId ) ); ?>" );
 				
 				var closeBtn = block.find( ".handlediv" );
 				closeBtn.html( "" );
@@ -939,7 +909,7 @@ class Ui
 				closeBtn.removeClass( "handlediv" );
 				closeBtn.css( "position", "relative" );
 
-				closeBtn.on( "click", function(){ seraph_accel.Ui.PopupClose( "<?php echo( $id ); ?>" ); } );
+				closeBtn.on( "click", function(){ seraph_accel.Ui.PopupClose( "<?php echo( esc_attr( $id ) ); ?>" ); } );
 			})();
 		</script>
 		
