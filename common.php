@@ -482,7 +482,8 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 		$varsOut[ 'stateCookId' ] = $stateCookId;
 	}
 
-	if( !@$sessInfo[ 'sessId' ] && ( ShouldCurUserSessionExist() || $stateCookId ) )
+	$shouldCurUserSessionExist = ShouldCurUserSessionExist();
+	if( ( !@$sessInfo[ 'sessId' ] && ( $shouldCurUserSessionExist || $stateCookId ) ) || ( $shouldCurUserSessionExist && !$userId ) )
 		$seraph_accel_g_contProcGetExclStatus = 'noCacheSession';
 
 	return( $seraph_accel_g_contProcGetExclStatus );

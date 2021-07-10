@@ -229,7 +229,10 @@ function OnOptGetDef_Sett()
 					'ext' => true,
 					'excl' => true,
 					'items' => array(
+
 						'body:@\\Wfunction\\s+et_core_page_resource_fallback\\W@',
+
+						'body:@\\WTRINITY_TTS_WP_CONFIG\\W@',
 					),
 
 					'timeout' => array(
@@ -257,7 +260,7 @@ function OnOptGetDef_Sett()
 				'inlAsSrc' => false,
 				'inlCrit' => true,
 				'inlNonCrit' => false,
-				'delayNonCritWithJs' => false,
+				'delayNonCritWithJs' => true,
 				'nonCrit' => array(
 					'auto' => true,
 					'inl' => true,
@@ -337,7 +340,7 @@ function OnInitAdminMode()
 		function()
 		{
 			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.5', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.5.1', __FILE__ ) );
 		}
 	);
 
@@ -408,6 +411,24 @@ function OnInit( $isAdminMode )
 
 	$cacheEnable = Gen::GetArrField( $sett, array( 'cache', 'enable' ), false, '/' );
 
+	if( $cacheEnable )
+	{
+
+		add_action( 'set_logged_in_cookie',
+			function( $logged_in_cookie, $expire, $expiration, $user_id, $action, $token )
+			{
+				UpdateClientSessId( $user_id, $token, $expire );
+			},
+		10, 6 );
+
+		add_action( 'clear_auth_cookie',
+			function( $userId )
+			{
+				UpdateClientSessId( 0 );
+			}
+		);
+	}
+
 	if( $isAdminMode )
 		return;
 
@@ -424,20 +445,6 @@ function OnInit( $isAdminMode )
 	if( $cacheEnable )
 	{
 		add_action( 'seraph_accel_autoclean', 'seraph_accel\\_OnClean' );
-
-		add_action( 'set_logged_in_cookie',
-			function( $logged_in_cookie, $expire, $expiration, $user_id, $action, $token )
-			{
-				UpdateClientSessId( $user_id, $token, $expire );
-			},
-		10, 6 );
-
-		add_action( 'clear_auth_cookie',
-			function( $userId )
-			{
-				UpdateClientSessId( 0 );
-			}
-		);
 
 		{
 			add_action( 'init',
@@ -542,7 +549,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5.1' );
 
 	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
 
@@ -591,7 +598,7 @@ function _ManagePage()
 					),
 					'all', false, array( 'class' => 'type', 'style' => array( 'width' => 'auto' ), 'onchange' => 'seraph_accel.Ui.ComboShowDependedItems( this, jQuery( this.parentNode ).closest( ".postbox" ).first().get( 0 ) )' ) ) ) );
 
-				echo( Ui::Tag( 'p', Ui::TextBox( 'seraph_accel_opUrl', '', array( 'class' => 'uri ns-uri ctlSpaceAfter', 'style' => array( 'width' => '100%', 'display' => 'none' ), 'placeholder' => esc_html_x( 'UriPhlr', 'admin.Manage_Operate', 'seraphinite-accelerator' ) ), true ) ) );
+				echo( Ui::Tag( 'p', Ui::TextBox( 'seraph_accel_opUrl', '', array( 'class' => 'uri ns-uri ctlSpaceAfter', 'style' => array( 'width' => '100%', 'display' => 'none' ), 'placeholder' => _x( 'UriPhlr', 'admin.Manage_Operate', 'seraphinite-accelerator' ) ), true ) ) );
 
 				echo( Ui::Tag( 'p',
 					Ui::Button( esc_html_x( 'Invalidate', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 0 );return false;' ) ) .
@@ -713,7 +720,12 @@ function OnAdminApi_CacheOp( $args )
 		Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 		break;
 	case 'uri':
-		CacheOpUri( $siteId, trim( Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true ), '/' ), $op );
+		$uri = Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true );
+		$posAnch = strpos( $uri, '#' );
+		if( $posAnch !== false )
+			$uri = substr( $uri, 0, $posAnch );
+		$uri = trim( $uri, '/' );
+		CacheOpUri( $siteId, $uri, $op );
 		break;
 	}
 

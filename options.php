@@ -28,9 +28,9 @@ function GetSupportedCompressionTypes()
 function _SettTimeoutEditor( $fldId, $v, $locId )
 {
 	echo( Ui::Label( vsprintf( $locId, array(
-		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Mins', intval( $v % 60 ), array( 'min' => 0, 'placeholder' => esc_html_x( 'TimeoutMinsPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
-		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Hours', intval( ( $v / ( 60 ) ) % ( 24 ) ), array( 'min' => 0, 'placeholder' => esc_html_x( 'TimeoutHoursPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
-		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Days', intval( ( $v / ( 24 * 60 ) ) ), array( 'min' => 0, 'placeholder' => esc_html_x( 'TimeoutDaysPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
+		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Mins', intval( $v % 60 ), array( 'min' => 0, 'placeholder' => _x( 'TimeoutMinsPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
+		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Hours', intval( ( $v / ( 60 ) ) % ( 24 ) ), array( 'min' => 0, 'placeholder' => _x( 'TimeoutHoursPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
+		Ui::NumberBox( 'seraph_accel/' . $fldId . 'Days', intval( ( $v / ( 24 * 60 ) ) ), array( 'min' => 0, 'placeholder' => _x( 'TimeoutDaysPlchldr', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ), 'style' => array( 'width' => '4em' ) ), true ),
 	) ) ) );
 }
 
@@ -58,7 +58,7 @@ function _SettOutputCookiesEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'CookiesPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'CookiesPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd(this);return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -70,7 +70,7 @@ function _SettOutputArgsEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'ArgsPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'ArgsPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd(this);return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -82,7 +82,7 @@ function _SettOutputTblCondEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'TblCondPhlr', 'admin.Settings_Tbls', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'TblCondPhlr', 'admin.Settings_Tbls', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this, ";" ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -94,7 +94,7 @@ function _SettOutputAgentsEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'AgentsPhlr', 'admin.Settings_Cache_Devices', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'AgentsPhlr', 'admin.Settings_Cache_Devices', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -123,7 +123,7 @@ function _SettOutputStylesEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'StylesPhlr', 'admin.Settings_Styles_Editor', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'StylesPhlr', 'admin.Settings_Styles_Editor', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this, "" ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -135,7 +135,7 @@ function _SettOutputCdnTypesEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'TypesPhlr', 'admin.Settings_Cdns', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'TypesPhlr', 'admin.Settings_Cdns', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -147,7 +147,7 @@ function _SettOutputCdnExlsEditor( $fldId, $v, $ns )
 
 	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'ExlsPhlr', 'admin.Settings_Cdns', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'ExlsPhlr', 'admin.Settings_Cdns', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 	}
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -157,7 +157,7 @@ function _SettingsPage()
 {
 
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5.1' );
 
 	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
 
@@ -315,7 +315,7 @@ function _SettingsPage()
 
 											{
 												$fldId = 'sel';
-												echo( Ui::Tag( 'td', Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'class' => 'ctlMaxSizeX', 'placeholder' => esc_html_x( 'SelectorPhlr', 'admin.Settings_Cache_SamePartsOpt', 'seraphinite-accelerator' ) ), true ) ) );
+												echo( Ui::Tag( 'td', Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'class' => 'ctlMaxSizeX', 'placeholder' => _x( 'SelectorPhlr', 'admin.Settings_Cache_SamePartsOpt', 'seraphinite-accelerator' ) ), true ) ) );
 											}
 
 											{
@@ -417,7 +417,7 @@ function _SettingsPage()
 
 							echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 							{
-								echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'UrisPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+								echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'UrisPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 								echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd(this);return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 							}
 							echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -489,7 +489,7 @@ function _SettingsPage()
 
 									echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
 									{
-										echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => esc_html_x( 'AgentsPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
+										echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => _x( 'AgentsPhlr', 'admin.Settings_Exclusions_Args', 'seraphinite-accelerator' ), 'style' => array( 'width' => '100%' ) ) ) ) );
 										echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd(this);return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
 									}
 									echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
@@ -589,7 +589,7 @@ function _SettingsPage()
 										echo( Ui::SettBlock_Item_Begin( esc_html_x( 'NameLbl', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ) );
 										{
 											$fldId = 'name';
-											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => esc_html_x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ), true ) );
+											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => _x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ), true ) );
 										}
 										echo( Ui::SettBlock_Item_End() );
 
@@ -655,7 +655,7 @@ function _SettingsPage()
 										echo( Ui::SettBlock_Item_Begin( esc_html_x( 'NameLbl', 'admin.Settings_Views_Item', 'seraphinite-accelerator' ) ) );
 										{
 											$fldId = 'name';
-											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => esc_html_x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ), true ) );
+											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => _x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ), true ) );
 										}
 										echo( Ui::SettBlock_Item_End() );
 
@@ -806,7 +806,7 @@ function _SettingsPage()
 								echo( Ui::SettBlock_Item_Begin( esc_html_x( 'NameLbl', 'admin.Settings_Ctx_Grp', 'seraphinite-accelerator' ) . Ui::AdminBtnsBlock( array( array( 'type' => Ui::AdminBtn_Help, 'href' => Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Settings_Ctx_Grp_Name' ) ) ), Ui::AdminHelpBtnModeText ) ) );
 								{
 									$fldId = 'name';
-									echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => esc_html_x( 'NamePhlr', 'admin.Settings_Ctx_Grp', 'seraphinite-accelerator' ) ), true ) );
+									echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => _x( 'NamePhlr', 'admin.Settings_Ctx_Grp', 'seraphinite-accelerator' ) ), true ) );
 								}
 								echo( Ui::SettBlock_Item_End() );
 
