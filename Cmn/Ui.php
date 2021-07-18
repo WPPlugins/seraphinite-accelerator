@@ -208,6 +208,30 @@ class Ui
 		return( self::InputBox( 'number', $id, $value, $attrs, $addNames ) );
 	}
 
+	static function LogItem( $severity, $text, $normalizeText = true )
+	{
+		if( gettype( $text ) !== 'string' )
+			return;
+
+		$icon = array( 'name' => 'dashicons-info', 'color' => 'clrWpNone' );
+		switch( $severity )
+		{
+		case "info":		$icon = array( 'name' => "dashicons-info",			'color' => "clrWpInfo" ); break;
+		case "success":		$icon = array( 'name' => "dashicons-info",			'color' => "clrWpSucc" ); break;
+		case "warning":		$icon = array( 'name' => "dashicons-warning",		'color' => "clrWpWarn" ); break;
+		case "error":		$icon = array( 'name' => "dashicons-warning",		'color' => "clrWpErr" ); break;
+		}
+
+		if( $normalizeText )
+		{
+			$lc = substr( $text, 0, -1 );
+			if( $lc != "." && $lc != "?" )
+				$text .= ".";
+		}
+
+		return( Ui::Tag( "div", Ui::Tag( "div", null, array( "class" => "icon dashicons " . $icon[ 'name' ] . " " . $icon[ 'color' ] ) ) . Ui::Tag( "div", $text, array( "class" => "text" ) ), array( "class" => "logItem" ) ) );
+	}
+
 	static function EscHtml( $value, $spaces = false )
 	{
 		$value = htmlspecialchars( $value, ENT_COMPAT | ENT_HTML401 | ENT_QUOTES );

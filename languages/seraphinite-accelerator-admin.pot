@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.5.1\n"
+"Project-Id-Version: seraphinite-accelerator 1.6\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -425,6 +425,11 @@ msgctxt "admin.Manage_Operate"
 msgid "Delete"
 msgstr ""
 
+# Optimization queue
+msgctxt "admin.Manage_Queue"
+msgid "Title"
+msgstr ""
+
 # HTML checker
 msgctxt "admin.Manage_HtmlChecker"
 msgid "Title"
@@ -475,6 +480,66 @@ msgstr ""
 # Used space:
 msgctxt "admin.Manage_Status"
 msgid "UsedSpaceLbl"
+msgstr ""
+
+# Same parts separation efficiency:
+msgctxt "admin.Manage_Status"
+msgid "FragEffLbl"
+msgstr ""
+
+# Compression efficiency:
+msgctxt "admin.Manage_Status"
+msgid "ComprEffLbl"
+msgstr ""
+
+# Mobile High Res
+msgctxt "admin.Manage_Queue"
+msgid "ViewMobileHighResTxt"
+msgstr ""
+
+# Mobile Low Res
+msgctxt "admin.Manage_Queue"
+msgid "ViewMobileLowResTxt"
+msgstr ""
+
+# Mobile
+msgctxt "admin.Manage_Queue"
+msgid "ViewMobileTxt"
+msgstr ""
+
+# Other
+msgctxt "admin.Manage_Queue"
+msgid "ViewOtherTxt"
+msgstr ""
+
+# Desktop
+msgctxt "admin.Manage_Queue"
+msgid "ViewComonTxt"
+msgstr ""
+
+# Address
+msgctxt "admin.Manage_Queue"
+msgid "Address"
+msgstr ""
+
+# View
+msgctxt "admin.Manage_Queue"
+msgid "View"
+msgstr ""
+
+# State
+msgctxt "admin.Manage_Queue"
+msgid "State"
+msgstr ""
+
+# Pending
+msgctxt "admin.Manage_Queue"
+msgid "StateInitial"
+msgstr ""
+
+# Optimizing
+msgctxt "admin.Manage_Queue"
+msgid "StateInProgress"
 msgstr ""
 
 # HTML code is well formatted
@@ -600,6 +665,23 @@ msgstr ""
 # Revalidate posts when changed
 msgctxt "admin.Settings_Cache_Revalidate"
 msgid "UpdPostChk"
+msgstr ""
+
+# Automatic page preprocessing (warming up)
+msgctxt "admin.Settings_Cache_Revalidate"
+msgid "AutoProcChk"
+msgstr ""
+
+# Maximum number of parallel processing: %1$s pages(s)
+#, php-format
+msgctxt "admin.Settings_Cache_Revalidate"
+msgid "MaxProc_%1$s"
+msgstr ""
+
+# Time before next processing: %1$s second(s)
+#, php-format
+msgctxt "admin.Settings_Cache_Revalidate"
+msgid "ProcInterval_%1$s"
 msgstr ""
 
 # Time to live for auto-revalidation: %3$s days, %2$s hours, and %1$s minutes
@@ -803,6 +885,11 @@ msgstr ""
 # Allow from browser
 msgctxt "admin.Settings_Ctx_Revalidate"
 msgid "CtxClientRevalidateChk"
+msgstr ""
+
+#, php-format
+msgctxt "admin.Settings_Cache_Common"
+msgid "AutoClnPeriod_%1$s%2$s%3$s"
 msgstr ""
 
 # Data dependencies groups
@@ -1113,6 +1200,7 @@ msgctxt "admin.Settings_Styles_Common"
 msgid "InlNonCritChk"
 msgstr ""
 
+# Delay non-critical with non-critical scripts
 msgctxt "admin.Settings_Styles_Common"
 msgid "DelayNonCritWithJsChk"
 msgstr ""

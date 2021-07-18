@@ -8,11 +8,13 @@ if( !defined( 'ABSPATH' ) )
 require_once( __DIR__ . '/Cmn/Gen.php' );
 require_once( __DIR__ . '/Cmn/Ui.php' );
 require_once( __DIR__ . '/Cmn/Fs.php' );
+require_once( __DIR__ . '/Cmn/Db.php' );
 require_once( __DIR__ . '/Cmn/Plugin.php' );
 
-const PLUGIN_SETT_VER								= 3;
+const PLUGIN_SETT_VER								= 4;
 const PLUGIN_DATA_VER								= 1;
 const PLUGIN_EULA_VER								= 1;
+const QUEUE_DB_VER									= 2;
 
 function GetCacheDir()
 {
@@ -242,6 +244,11 @@ function ujyhmadkxsuxsqs( $settCache, $dataPath, $content, $type )
 	$relFilePath .= $tyadkxs . '.' . $type;
 
 	return( array( 'id' => $tyadkxs, 'relFilePath' => $relFilePath ) );
+}
+
+function CacheReadDsc( $filePath )
+{
+	return( @unserialize( @file_get_contents( $filePath ) ) );
 }
 
 function GetContentProcessorForce( $sett )
@@ -489,7 +496,7 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 	return( $seraph_accel_g_contProcGetExclStatus );
 }
 
-function ContProcGetSkipStatus()
+function ContProcGetSkipStatus( $content )
 {
 	global $seraph_accel_g_contProcGetSkipStatus;
 
@@ -513,6 +520,9 @@ function ContProcGetSkipStatus()
 		return( $seraph_accel_g_contProcGetSkipStatus = 'search' );
 	if( is_feed() )
 		return( $seraph_accel_g_contProcGetSkipStatus = 'feed' );
+
+	if( Gen::StrPosArr( $content, array( '</body>', '</BODY>' ) ) === false )
+		return( $seraph_accel_g_contProcGetSkipStatus = 'notBody' );
 
 	return( $seraph_accel_g_contProcGetSkipStatus = false );
 }
@@ -542,9 +552,193 @@ function CorrectRequestScheme( &$serverArgs, $target = null )
 		$serverArgs[ 'REQUEST_SCHEME' ] = 'http';
 }
 
-function CachePreparePageAsync( $url, $force = false, $headers = null )
+add_action( 'seraph_accel_queueProcessItemsPeriodically',
+	function()
+	{
+		CacheInitQueueProcessor();
+		_QueueProcessItems( true );
+	}
+);
+
+add_action( 'seraph_accel_queueProcessItemsNext',
+    function()
+    {
+        _QueueProcessItems();
+    }
+);
+
+function _QueueProcessItems( $per = false )
 {
-	wp_remote_get( add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => $force ) ) ) ) ), $url ), array( 'blocking' => false, 'sslverify' => false, 'timeout' => 0.01, 'headers' => $headers ) );
+
+	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+
+	$nMaxItems = @$settCache[ 'maxProc' ];
+	if( !$nMaxItems )
+		$nMaxItems = 1;
+	$nMaxItemsTotal = $nMaxItems;
+
+	$tmCur = microtime( true );
+
+	$itemsInProgress = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, array( 'state' => 1 ) );
+	foreach( $itemsInProgress as $itemInProgress )
+	{
+		if( $tmCur - $itemInProgress[ 'tm' ] <= 300 )
+			$nMaxItems --;
+		else
+			DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $itemInProgress[ 'id' ], 'state' => 1 ) );
+	}
+
+	if( !$nMaxItems )
+	{
+
+		return;
+	}
+
+	$procInterval = @$settCache[ 'procInterval' ];
+	if( $procInterval )
+	{
+		if( $nMaxItems < $nMaxItemsTotal )
+			return;
+
+		$procEndLastTime = intval( get_transient( 'seraph_accel_procEndLastTime' ) );
+		if( $tmCur - $procEndLastTime < $procInterval )
+			return;
+	}
+
+	$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, array( 'state' => 0 ), array( 'prior' => 'ASC', 'tm' => 'ASC' ) );
+	if( !$items )
+	{
+
+		return;
+	}
+
+	foreach( $items as $item )
+	{
+		$id = @$item[ 'id' ];
+
+		$urlApi = Plugin::GetApiUri( 'CacheProcessItem', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'id' => $id ), null );
+		$res = wp_remote_post( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'body' => @$item[ 'data' ], 'cookies' => $_COOKIE ) );
+
+	}
+
+}
+
+function CacheInitQueueProcessor()
+{
+	$time = time() + ( MINUTE_IN_SECONDS / 2 );
+	$time -= $time % ( MINUTE_IN_SECONDS / 2 );
+	wp_schedule_single_event( $time, 'seraph_accel_queueProcessItemsPeriodically' );
+}
+
+function CachePushQueueProcessor( $next = false )
+{
+	$procInterval = 0;
+	if( $next )
+	{
+		$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+		$procInterval = @$settCache[ 'procInterval' ];
+	}
+
+	$time = time() + $procInterval;
+	wp_schedule_single_event( $time, 'seraph_accel_queueProcessItemsNext', array( $time ) );
+
+	if( !$next && defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
+		return;
+
+	if( !$procInterval )
+		wp_remote_post( site_url( 'wp-cron.php' ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+
+}
+
+function OnApi_CachePushQueueProcessor( $args )
+{
+	if( hash_hmac( 'md5', '', NONCE_SALT ) == Gen::SanitizeTextData( @$args[ 'nonce' ] ) )
+		_QueueProcessItems();
+}
+
+function OnApi_CacheProcessItem( $args )
+{
+
+	if( hash_hmac( 'md5', '', NONCE_SALT ) != Gen::SanitizeTextData( @$args[ 'nonce' ] ) )
+		return;
+
+	$id = Gen::SanitizeId( @$args[ 'id' ] );
+	if( !$id )
+		return;
+
+	$data = Gen::GetArrField( Gen::Unserialize( @file_get_contents( 'php://input' ) ), array( '' ), array() );
+	if( !$data )
+		return;
+
+	ignore_user_abort( true );
+	set_time_limit( 300 );
+
+	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => microtime( true ) ), array( 'id' => $id, 'state' => 0 ) ) )
+		return;
+
+	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => microtime( true ) ) ) ) ) ), @$data[ 'u' ] );
+
+	$requestRes = Wp::RemoteGet( $url, array( 'timeout' => 300, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
+	if( !$requestRes || is_wp_error( $requestRes ) )
+	{
+
+	}
+
+	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id ) );
+	set_transient( 'seraph_accel_procEndLastTime', time() );
+	CachePushQueueProcessor( true );
+}
+
+function CacheInitQueueTable()
+{
+	$data = Plugin::DataGet();
+	if( Gen::GetArrField( $data, 'queueDbVer', 0 ) == QUEUE_DB_VER )
+		return;
+
+	DbTbl::CreateUpdate( Db::GetTblPrefix( 'seraph_accel_queue' ), array(
+		'id' => array( 'type' => 'CHAR(32)', 'attrs' => array( 'NOT NULL', 'PRIMARY KEY' ) ),
+		'prior' => array( 'type' => 'INT', 'attrs' => array( 'INDEX' ) ),
+		'state' => array( 'type' => 'INT', 'attrs' => array( 'INDEX' ) ),
+		'tm' => array( 'type' => 'DOUBLE', 'attrs' => array( 'INDEX' ) ),
+		'data' => array( 'type' => 'TEXT' ),
+	) );
+
+	Gen::SetArrField( $data, 'queueDbVer', QUEUE_DB_VER );
+	Plugin::DataSet( $data );
+}
+
+function CachePostPreparePageEx( $url, $headers = null, $force = false )
+{
+	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+
+	if( !is_array( $headers ) )
+		$headers = array();
+
+	$id = $url . ( $force ? 'f' : '' );
+	foreach( $headers as $header => $headerVal )
+		$id .= $header . $headerVal;
+	$id = md5( $id );
+
+	$viewName = null;
+	if( $viewsDeviceGrp = GetCacheViewDeviceGrp( $settCache, strtolower( @$headers[ 'User-Agent' ] ) ) )
+	{
+		$viewName = @$viewsDeviceGrp[ 'name' ];
+		if( !$viewName )
+			$viewName = 'id:' . @$viewsDeviceGrp[ 'id' ];
+	}
+
+	return( !!DbTbl::InsertRow( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 0, 'prior' => $force ? 0 : 100, 'tm' => microtime( true ), 'data' => Gen::Serialize( array( 'u' => $url, 'f' => $force, 'h' => $headers, 'v' => $viewName ) ) ) ) );
+}
+
+function CachePostPreparePage( $url, $headers = null, $force = false )
+{
+	if( CachePostPreparePageEx( $url, $headers, $force ) )
+		CachePushQueueProcessor();
+}
+
+function CachePrepareQueueDelete()
+{
+	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ) );
 }
 
 function CacheExtractPreparePageParams( &$args )
@@ -579,6 +773,25 @@ function CacheExtractPreparePageParams( &$args )
 	return( $prms );
 }
 
+function GetCacheViewDeviceGrp( $settCache, $userAgent )
+{
+	if( !@$settCache[ 'views' ] )
+		return( null );
+
+	$viewsDeviceGrps = Gen::GetArrField( $settCache, array( 'viewsDeviceGrps' ), array() );
+	foreach( $viewsDeviceGrps as $viewsDeviceGrp )
+	{
+		if( !@$viewsDeviceGrp[ 'enable' ] )
+			continue;
+
+		foreach( Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) as $a )
+			if( strpos( $userAgent, $a ) !== false )
+				return( $viewsDeviceGrp );
+	}
+
+	return( null );
+}
+
 function LogWrite( $text, $severity = Ui::MsgInfo )
 {
 	Gen::FileOpenWithMakeDir( $stm, GetCacheDir() . '/logs/log.txt', 'a' );
@@ -593,7 +806,7 @@ function LogWrite( $text, $severity = Ui::MsgInfo )
 	default:			$severity = 'I'; break;
 	}
 
-	@fwrite( $stm, '<' . $severity . '>' . "\t" . $text . "\r\n" );
+	@fwrite( $stm, gmdate( 'd M Y H:i:s', time() ) . ' GMT <' . $severity . '>' . "\t" . $text . "\r\n" );
 	@fclose( $stm );
 }
 

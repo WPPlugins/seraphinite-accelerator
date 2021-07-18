@@ -157,9 +157,7 @@ function _SettingsPage()
 {
 
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5.1' );
-
-	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.6' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -209,7 +207,10 @@ function _SettingsPage()
 
 					echo( Ui::SettBlock_Item_Begin( esc_html_x( 'Lbl', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ) . Ui::AdminBtnsBlock( array( array( 'type' => Ui::AdminBtn_Help, 'href' => Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Settings_Cache_Revalidate' ) ) ), Ui::AdminHelpBtnModeText ) ) );
 					{
-						echo( Ui::SettBlock_ItemSubTbl_Begin() );
+						$idBlock = 'cacheRevalidate';
+
+						echo( Ui::ToggleButton( $idBlock, array( 'style' => array( 'min-width' => '7em' ) ), array( 'class' => 'ctlSpaceVAfter' ) ) );
+						echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'id' => $idBlock, 'class' => 'block ctlMaxSizeX', 'style' => array( 'display' => 'none' ) ) ) );
 						{
 							echo( Ui::TagOpen( 'tr' ) );
 							{
@@ -217,6 +218,39 @@ function _SettingsPage()
 								{
 									$fldId = 'cache/updPost';
 									echo( Ui::CheckBox( esc_html_x( 'UpdPostChk', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, false, '/' ), true ) );
+								}
+								echo( Ui::TagClose( 'td' ) );
+							}
+							echo( Ui::TagClose( 'tr' ) );
+
+							echo( Ui::TagOpen( 'tr' ) );
+							{
+								echo( Ui::TagOpen( 'td' ) );
+								{
+									$fldId = 'cache/autoProc';
+									echo( Ui::CheckBox( esc_html_x( 'AutoProcChk', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, false, '/' ), true ) );
+								}
+								echo( Ui::TagClose( 'td' ) );
+							}
+							echo( Ui::TagClose( 'tr' ) );
+
+							echo( Ui::TagOpen( 'tr' ) );
+							{
+								echo( Ui::TagOpen( 'td' ) );
+								{
+									$fldId = 'cache/maxProc';
+									echo( Ui::Label( sprintf( esc_html_x( 'MaxProc_%1$s', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), Ui::NumberBox( 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, 1, '/' ), array( 'min' => 1, 'placeholder' => '1', 'style' => array( 'width' => '4em' ) ), true ) ) ) );
+								}
+								echo( Ui::TagClose( 'td' ) );
+							}
+							echo( Ui::TagClose( 'tr' ) );
+
+							echo( Ui::TagOpen( 'tr' ) );
+							{
+								echo( Ui::TagOpen( 'td' ) );
+								{
+									$fldId = 'cache/procInterval';
+									echo( Ui::Label( sprintf( esc_html_x( 'ProcInterval_%1$s', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), Ui::NumberBox( 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, 1, '/' ), array( 'min' => 0, 'placeholder' => '0', 'style' => array( 'width' => '4em' ) ), true ) ) ) );
 								}
 								echo( Ui::TagClose( 'td' ) );
 							}
@@ -239,6 +273,17 @@ function _SettingsPage()
 								{
 									$fldId = 'cache/timeoutCln';
 									_SettTimeoutEditor( $fldId, Gen::GetArrField( $sett, $fldId, 0, '/' ), esc_html_x( 'TimeoutCln_%1$s%2$s%3$s', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ) );
+								}
+								echo( Ui::TagClose( 'td' ) );
+							}
+							echo( Ui::TagClose( 'tr' ) );
+
+							echo( Ui::TagOpen( 'tr' ) );
+							{
+								echo( Ui::TagOpen( 'td' ) );
+								{
+									$fldId = 'cache/autoClnPeriod';
+									_SettTimeoutEditor( $fldId, Gen::GetArrField( $sett, $fldId, 0, '/' ), esc_html_x( 'AutoClnPeriod_%1$s%2$s%3$s', 'admin.Settings_Cache_Common', 'seraphinite-accelerator' ) );
 								}
 								echo( Ui::TagClose( 'td' ) );
 							}
@@ -579,6 +624,12 @@ function _SettingsPage()
 
 									echo( Ui::SettBlock_Begin( array( 'class' => 'compact', 'style' => array( 'margin-top' => 0 ) ) ) );
 									{
+										{
+											$fldId = 'id';
+											$id = @$item[ $fldId ];
+											echo( Ui::InputBox( 'hidden', $idItems . '/' . $itemKey . '/' . $fldId, $id, null, true ) );
+										}
+
 										echo( Ui::SettBlock_Item_Begin( esc_html_x( 'EnabledLbl', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ) );
 										{
 											$fldId = 'enable';
@@ -589,7 +640,13 @@ function _SettingsPage()
 										echo( Ui::SettBlock_Item_Begin( esc_html_x( 'NameLbl', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ) );
 										{
 											$fldId = 'name';
-											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => _x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' ) ), true ) );
+											$name = @$item[ $fldId ];
+
+											$plchldr = GetViewDisplayNameById( $id );
+											if( !$plchldr )
+												$plchldr = _x( 'NamePhlr', 'admin.Settings_Views_Devices_Item', 'seraphinite-accelerator' );
+
+											echo( Ui::TextBox( $idItems . '/' . $itemKey . '/' . $fldId, Gen::GetArrField( $item, $fldId, '', '/' ), array( 'style' => array( 'width' => '100%' ), 'placeholder' => $plchldr ), true ) );
 										}
 										echo( Ui::SettBlock_Item_End() );
 
@@ -1959,10 +2016,14 @@ function _OnSaveSettings( $args )
 
 	{ $fldId = 'cache/lazyInv';							Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'cache/updPost';							Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
+	{ $fldId = 'cache/maxProc';							Gen::SetArrField( $sett, $fldId, @intval( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
+	{ $fldId = 'cache/procInterval';					Gen::SetArrField( $sett, $fldId, @intval( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
+	{ $fldId = 'cache/autoProc';						Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 
 	{ $fldId = 'cache/timeout';							Gen::SetArrField( $sett, $fldId, _GetTimeoutVal( $fldId, $args ), '/' ); }
 	{ $fldId = 'cache/timeoutCln';						Gen::SetArrField( $sett, $fldId, _GetTimeoutVal( $fldId, $args ), '/' ); }
 	{ $fldId = 'cache/ctxTimeoutCln';					Gen::SetArrField( $sett, $fldId, _GetTimeoutVal( $fldId, $args ), '/' ); }
+	{ $fldId = 'cache/autoClnPeriod';					Gen::SetArrField( $sett, $fldId, _GetTimeoutVal( $fldId, $args ), '/' ); }
 
 	{ $fldId = 'cache/chunks/enable';					Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 
@@ -2030,7 +2091,10 @@ function _OnSaveSettings( $args )
 				$item = array();
 
 				$name = @trim( Wp::SanitizeText( @$args[ $idItems . '/' . $itemKey . '/name' ] ) );
-				$id = @str_replace( '-', '', @sanitize_title( $name ) );
+
+				$id = @trim( Wp::SanitizeId( @$args[ $idItems . '/' . $itemKey . '/id' ] ) );
+				if( !$id || !GetViewDisplayNameById( $id ) )
+					$id = @str_replace( '-', '', @sanitize_title( $name ) );
 				if( !$id )
 					$id = '' . time();
 

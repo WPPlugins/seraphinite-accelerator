@@ -22,10 +22,14 @@ function OnOptGetDef_Sett()
 			'lazyInv' => true,
 
 			'updPost' => true,
+			'maxProc' => 2,
+			'procInterval' => 5,
+			'autoProc' => true,
 
 			'timeout' => 12 * 60,
 			'timeoutCln' => 30 * 24 * 60,
 			'ctxTimeoutCln' => 15 * 24 * 60,
+			'autoClnPeriod' => 24 * 60,
 
 			'encs' => array( '', 'gzip', 'deflate', 'compress' ),
 			'dataCompr' => array( 'deflate' ),
@@ -63,21 +67,21 @@ function OnOptGetDef_Sett()
 			'viewsDeviceGrps' => array(
 				array(
 					'enable' => false,
-					'name' => 'Mobile High Res',
+					'name' => '',
 					'id' => 'mobilehighres',
 					'agents' => array( 'android', 'bada', 'incognito', 'kindle', 'maemo', 'mobi', 'opera mini', 's8000', 'series60', 'ucbrowser', 'ucweb', 'webmate', 'webos', ),
 				),
 
 				array(
 					'enable' => false,
-					'name' => 'Mobile Low Res',
+					'name' => '',
 					'id' => 'mobilelowres',
 					'agents' => array( '240x320', '2.0 mmp', '\bppc\b', 'alcatel', 'amoi', 'asus', 'au-mic', 'audiovox', 'avantgo', 'benq', 'bird', 'blackberry', 'blazer', 'cdm', 'cellphone', 'danger', 'ddipocket', 'docomo', 'dopod', 'elaine/3.0', 'ericsson', 'eudoraweb', 'fly', 'haier', 'hiptop', 'hp.ipaq', 'htc', 'huawei', 'i-mobile', 'iemobile', 'iemobile/7', 'iemobile/9', 'j-phone', 'kddi', 'konka', 'kwc', 'kyocera/wx310k', 'lenovo', 'lg', 'lg/u990', 'lge vx', 'midp', 'midp-2.0', 'mmef20', 'mmp', 'mobilephone', 'mot-v', 'motorola', 'msie 10.0', 'netfront', 'newgen', 'newt', 'nintendo ds', 'nintendo wii', 'nitro', 'nokia', 'novarra', 'o2', 'openweb', 'opera mobi', 'opera.mobi', 'p160u', 'palm', 'panasonic', 'pantech', 'pdxgw', 'pg', 'philips', 'phone', 'playbook', 'playstation portable', 'portalmmm', 'proxinet', 'psp', 'qtek', 'sagem', 'samsung', 'sanyo', 'sch', 'sch-i800', 'sec', 'sendo', 'sgh', 'sharp', 'sharp-tq-gx10', 'small', 'smartphone', 'softbank', 'sonyericsson', 'sph', 'symbian', 'symbian os', 'symbianos', 'toshiba', 'treo', 'ts21i-10', 'up.browser', 'up.link', 'uts', 'vertu', 'vodafone', 'wap', 'willcome', 'windows ce', 'windows.ce', 'winwap', 'xda', 'xoom', 'zte', ),
 				),
 
 				array(
 					'enable' => true,
-					'name' => 'Mobile',
+					'name' => '',
 					'id' => 'mobile',
 					'agents' => array( 'mobile', 'android', 'silk/', 'kindle', 'blackberry', 'opera mini', 'opera mobi', ),
 				),
@@ -314,6 +318,11 @@ function OnDeactivate()
 	CacheInitEnv( null, false );
 }
 
+function OnChangeVer( $verPrev, $pkPrev )
+{
+
+}
+
 function OnInitAdminMode()
 {
 	add_action( 'admin_init',
@@ -340,7 +349,7 @@ function OnInitAdminMode()
 		function()
 		{
 			add_options_page( Plugin::GetSettingsTitle(), Plugin::GetNavMenuTitle(), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.5.1', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.6', __FILE__ ) );
 		}
 	);
 
@@ -411,8 +420,12 @@ function OnInit( $isAdminMode )
 
 	$cacheEnable = Gen::GetArrField( $sett, array( 'cache', 'enable' ), false, '/' );
 
+	CacheInitQueueTable();
+
 	if( $cacheEnable )
 	{
+		CacheInitQueueProcessor();
+		CacheInitClearProcessor();
 
 		add_action( 'set_logged_in_cookie',
 			function( $logged_in_cookie, $expire, $expiration, $user_id, $action, $token )
@@ -549,9 +562,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.5.1' );
-
-	echo( Ui::TagOpen( 'input', array( 'type' => 'hidden', 'id' => 'seraph_accel_helperRequestUrl', 'value' => Plugin::GetAdminApiUri() ), true ) );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.6' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -569,12 +580,14 @@ function _ManagePage()
 				echo( Ui::Tag( 'p', Plugin::SwitchToExt(), null, false, array( 'noTagsIfNoContent' => true, 'afterContent' => Ui::SepLine( 'p' ) ) ) );
 
 				echo( Ui::Tag( 'p',
-					Ui::Spinner( true, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle' ) ) ) .
-					Ui::Tag( 'div', null, array( 'class' => array( 'content' ), 'style' => array( 'display' => 'none' ) ) ),
+					Ui::Tag( 'div', GetStatusContent(), array( 'class' => array( 'content' ) ) ),
 					array( 'data-oninit' => 'seraph_accel.Manager._int.OnStatusRefresh( this );' )
 				) );
 
-				echo( Ui::Tag( 'p', Ui::Button( esc_html_x( 'Refresh', 'admin.Manage_Status', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnStatusRefresh( this );return false;' ) ) ) );
+				echo( Ui::Tag( 'p',
+					Ui::Button( esc_html_x( 'Refresh', 'admin.Manage_Status', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnStatusRefresh( this );return false;' ) ) .
+					Ui::Spinner( false, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle', 'display' => 'none' ) ) )
+				) );
 			},
 			get_defined_vars()
 		);
@@ -585,10 +598,6 @@ function _ManagePage()
 				extract( $box[ 'args' ] );
 
 				echo( Ui::Tag( 'p', Plugin::SwitchToExt(), null, false, array( 'noTagsIfNoContent' => true, 'afterContent' => Ui::SepLine( 'p' ) ) ) );
-
-				echo( Ui::Tag( 'p',
-					Ui::Spinner( true, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle', 'display' => 'none' ) ) )
-				) );
 
 				echo( Ui::Tag( 'p', Ui::ComboBox(
 					null,
@@ -601,9 +610,34 @@ function _ManagePage()
 				echo( Ui::Tag( 'p', Ui::TextBox( 'seraph_accel_opUrl', '', array( 'class' => 'uri ns-uri ctlSpaceAfter', 'style' => array( 'width' => '100%', 'display' => 'none' ), 'placeholder' => _x( 'UriPhlr', 'admin.Manage_Operate', 'seraphinite-accelerator' ) ), true ) ) );
 
 				echo( Ui::Tag( 'p',
-					Ui::Button( esc_html_x( 'Invalidate', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 0 );return false;' ) ) .
-					Ui::Button( esc_html_x( 'Clean', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 1 );return false;' ) ) .
-					Ui::Button( esc_html_x( 'Delete', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp( this, 2 );return false;' ) )
+					Ui::Button( esc_html_x( 'Invalidate', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp(this,0);return false;' ) ) .
+					Ui::Button( esc_html_x( 'Clean', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp(this,1);return false;' ) ) .
+					Ui::Button( esc_html_x( 'Delete', 'admin.Manage_Operate', 'seraphinite-accelerator' ), false, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOp(this,2);return false;' ) ) .
+					Ui::Button( Wp::GetLocString( 'Cancel' ), false, null, null, 'button', array( 'class' => array( 'ctlSpaceAfter', 'cancel' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnCacheOpCancel(this);return false;' ) ) .
+					Ui::Spinner( false, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle', 'display' => 'none' ) ) ),
+					array( 'data-oninit' => 'seraph_accel.Manager._int.OnCacheOpInit( this, 3000 )' )
+				) );
+			},
+			get_defined_vars()
+		);
+
+		Ui::PostBoxes_MetaboxAdd( 'queue', esc_html_x( 'Title', 'admin.Manage_Queue', 'seraphinite-accelerator' ) . Ui::Tag( 'span', Ui::AdminHelpBtn( Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Help.Manage_Queue' ), Ui::AdminHelpBtnModeBlockHeader ) ), true,
+			function( $callbacks_args, $box )
+			{
+				extract( $box[ 'args' ] );
+
+				echo( Ui::Tag( 'p', Plugin::SwitchToExt(), null, false, array( 'noTagsIfNoContent' => true, 'afterContent' => Ui::SepLine( 'p' ) ) ) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Tag( 'div', GetQueueContent( 0 ), array( 'class' => 'content seraph_accel_textarea', 'style' => array( 'overflow' => 'scroll', 'min-height' => '7em', 'height' => '15em', 'max-height' => '30em', 'resize' => 'vertical' ) ) ),
+					array( 'data-oninit' => 'seraph_accel.Manager._int.OnQueueRefreshInit(this)' )
+				) );
+
+				echo( Ui::Tag( 'p',
+					Ui::Button( esc_html_x( 'Delete', 'admin.Manage_Operate', 'seraphinite-accelerator' ), true, null, null, 'button', array( 'class' => array( 'ns-all', 'ns-uri', 'ctlSpaceAfter' ), 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.Manager._int.OnQueueDel( this );return false;' ) ) .
+
+					Ui::NumberBox( null, 5, array( 'min' => 1, 'class' => 'tmRefresh', 'style' => array( 'width' => '4em', 'display' => 'none' ) ) ) .
+					Ui::Spinner( false, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'vertical-align' => 'middle', 'display' => 'none' ) ) )
 				) );
 			},
 			get_defined_vars()
@@ -663,61 +697,222 @@ function _ManagePage()
 	);
 }
 
+function CacheInitClearProcessor()
+{
+	if( wp_next_scheduled( 'seraph_accel_cacheClearPeriodically' ) )
+		return;
+
+	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+	if( @$settCache[ 'autoClnPeriod' ] )
+		wp_schedule_single_event( time() + @$settCache[ 'autoClnPeriod' ] * 60, 'seraph_accel_cacheClearPeriodically' );
+}
+
+add_action( 'seraph_accel_cacheClearPeriodically',
+	function()
+	{
+		CacheInitClearProcessor();
+		wp_remote_post( Plugin::GetApiUri( 'CacheCleanupAll', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ) ), null ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'cookies' => $_COOKIE ) );
+	}
+);
+
+function GetStatusContent( $info = null )
+{
+	$isPaidLockedContent = false;
+
+	$res = '';
+
+	$res .= Ui::SettBlock_Begin( array( 'class' => 'compact' ) );
+	{
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'ObjCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) );
+		{
+			$res .= Ui::Label( $info ? $info[ 'nObj' ] : '-' );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'JsCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) );
+		{
+			$res .= Ui::Label( $info ? $info[ 'nJs' ] : '-' );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'CssCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) );
+		{
+			$res .= Ui::Label( $info ? $info[ 'nCss' ] : '-' );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'UsedSpaceLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) );
+		{
+			$res .= Ui::Label( $info ? size_format( $info[ 'size' ], 1 ) : '-' );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'FragEffLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) );
+		{
+			$v = $info ? ( sprintf( '%01.0f', 100 * ( 1 - ( $info[ 'sizeObj' ] && $info[ 'sizeObjFrag' ] <= $info[ 'sizeObj' ] ? ( $info[ 'sizeObjFrag' ] / $info[ 'sizeObj' ] ) : 1 ) ) ) . '%' ) : '-';
+			$res .= Ui::Label( $v );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'ComprEffLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) );
+		{
+			$v = $info ? ( sprintf( '%01.0f', 100 * ( 1 - ( $info[ 'sizeUncompr' ] && $info[ 'size' ] <= $info[ 'sizeUncompr' ] ? ( $info[ 'size' ] / $info[ 'sizeUncompr' ] ) : 1 ) ) ) . '%' ) : '-';
+			$res .= Ui::Label( $v );
+		}
+		$res .= Ui::SettBlock_Item_End();
+
+	}
+	$res .= Ui::SettBlock_End();
+
+	return( $res );
+}
+
 function OnAdminApi_GetStatusContent( $args )
 {
 	set_time_limit( 1800 );
 
 	Plugin::ApiCall_EnableOutput();
 
-	$isPaidLockedContent = false;
-
 	$siteId = 'm';
 
 	$info = GetCacheStatusInfo( $siteId );
+	echo( GetStatusContent( $info ) );
+}
 
-	echo( Ui::SettBlock_Begin( array( 'class' => 'compact' ) ) );
+function GetViewDisplayNameById( $viewId )
+{
+	switch( $viewId )
 	{
-		echo( Ui::SettBlock_Item_Begin( esc_html_x( 'ObjCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) ) );
-		{
-			echo( Ui::Label( $info[ 'objCount' ] ) );
-		}
-		echo( Ui::SettBlock_Item_End() );
-
-		echo( Ui::SettBlock_Item_Begin( esc_html_x( 'JsCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) ) );
-		{
-			echo( Ui::Label( $info[ 'jsCount' ] ) );
-		}
-		echo( Ui::SettBlock_Item_End() );
-
-		echo( Ui::SettBlock_Item_Begin( esc_html_x( 'CssCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) .  Ui::AdminBtnsBlock( array( Plugin::AdminBtnsBlock_GetPaidContent( $isPaidLockedContent ) ), Ui::AdminHelpBtnModeText ), array( 'style' => array( 'display' => 'none' ) ) ) );
-		{
-			echo( Ui::Label( $info[ 'cssCount' ] ) );
-		}
-		echo( Ui::SettBlock_Item_End() );
-
-		echo( Ui::SettBlock_Item_Begin( esc_html_x( 'UsedSpaceLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) ) );
-		{
-			echo( Ui::Label( size_format( $info[ 'usedSpace' ] ) ) );
-		}
-		echo( Ui::SettBlock_Item_End() );
-
+	case 'mobilehighres':	return( esc_html_x( 'ViewMobileHighResTxt', 'admin.Manage_Queue', 'seraphinite-accelerator' ) );
+	case 'mobilelowres':	return( esc_html_x( 'ViewMobileLowResTxt', 'admin.Manage_Queue', 'seraphinite-accelerator' ) );
+	case 'mobile':			return( esc_html_x( 'ViewMobileTxt', 'admin.Manage_Queue', 'seraphinite-accelerator' ) );
 	}
-	echo( Ui::SettBlock_End() );
+
+	return( '' );
+}
+
+function GetViewDisplayName( $viewName )
+{
+	$viewId = strpos( $viewName, 'id:' );
+	if( $viewId === 0 )
+	{
+		$viewName = GetViewDisplayNameById( substr( $viewName, 3 ) );
+		if( !$viewName )
+			$viewName = esc_html_x( 'ViewOtherTxt', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+	}
+	else if( !$viewName )
+		$viewName = esc_html_x( 'ViewComonTxt', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+
+	return( $viewName );
+}
+
+function GetQueueContent( $nMaxItems )
+{
+	$res = '';
+
+	$res .= Ui::TagOpen( 'table' );
+
+	$res .= Ui::Tag( 'thead',
+		Ui::Tag( 'th', esc_html_x( 'Address', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		Ui::Tag( 'th', esc_html_x( 'View', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		Ui::Tag( 'th', esc_html_x( 'State', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) )
+	);
+
+	$res .= Ui::TagOpen( 'tbody' );
+
+	if( $nMaxItems )
+	{
+		$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, null, array( 'state' => 'DESC', 'prior' => 'ASC', 'tm' => 'ASC' ) );
+		foreach( $items as $item )
+		{
+			$data = Gen::GetArrField( Gen::Unserialize( @$item[ 'data' ] ), array( '' ), array() );
+
+			$iconClr = '';
+			$state = esc_html_x( 'StateInitial', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+			switch( $item[ 'state' ] )
+			{
+			case 1:
+				$state = esc_html_x( 'StateInProgress', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+				$iconClr = 'info';
+				break;
+			}
+
+			$res .= Ui::Tag( 'tr',
+				Ui::Tag( 'td', Ui::LogItem( $iconClr, $data[ 'u' ], false ) ) .
+				Ui::Tag( 'td', GetViewDisplayName( @$data[ 'v' ] ) ) .
+				Ui::Tag( 'td', $state )
+			, array( 'class' => 'ctlVaTop' ) );
+		}
+	}
+
+	$res .= Ui::TagClose( 'tbody' );
+
+	$res .= Ui::TagClose( 'table' );
+
+	return( $res );
+}
+
+function OnAdminApi_GetQueueContent( $args )
+{
+	Plugin::ApiCall_EnableOutput();
+
+	$siteId = 'm';
+
+	echo( GetQueueContent( @intval( @$args[ 'nMaxItems' ] ) ) );
+}
+
+function OnAdminApi_QueueDelete( $args )
+{
+	set_time_limit( 1800 );
+
+	$siteId = 'm';
+
+	CachePrepareQueueDelete();
+}
+
+function OnApi_CacheRevalidateAll( $args )
+{
+	if( hash_hmac( 'md5', '', NONCE_SALT ) != Gen::SanitizeTextData( @$args[ 'nonce' ] ) )
+		return;
+
+	ignore_user_abort( true );
+	set_time_limit( 1800 );
+
+	$siteId = 'm';
+
+	if( CacheOp( $siteId, 0 ) )
+		Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
+}
+
+function OnApi_CacheCleanupAll( $args )
+{
+	if( hash_hmac( 'md5', '', NONCE_SALT ) != Gen::SanitizeTextData( @$args[ 'nonce' ] ) )
+		return;
+
+	ignore_user_abort( true );
+	set_time_limit( 1800 );
+
+	$siteId = 'm';
+
+	CacheOp( $siteId, 1 );
+
 }
 
 function OnAdminApi_CacheOp( $args )
 {
+	ignore_user_abort( true );
 	set_time_limit( 1800 );
 
 	$siteId = 'm';
 
 	$op = @intval( @$args[ 'op' ] );
 
+	$res = false;
 	switch( Wp::SanitizeId( @$args[ 'type' ] ) )
 	{
 	case 'all':
-		CacheOp( $siteId, $op );
-		Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
+		if( $res = CacheOp( $siteId, $op ) )
+			Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 		break;
 	case 'uri':
 		$uri = Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true );
@@ -725,11 +920,23 @@ function OnAdminApi_CacheOp( $args )
 		if( $posAnch !== false )
 			$uri = substr( $uri, 0, $posAnch );
 		$uri = trim( $uri, '/' );
-		CacheOpUri( $siteId, $uri, $op );
+		$res = CacheOpUri( $siteId, $uri, $op );
 		break;
 	}
 
 	return( array() );
+}
+
+function OnAdminApi_CacheGetCurOp( $args )
+{
+	$siteId = 'm';
+	return( CacheGetCurOp( $siteId ) );
+}
+
+function OnAdminApi_CacheOpCancel( $args )
+{
+	$siteId = 'm';
+	CacheOpCancel( $siteId );
 }
 
 function OnAdminApi_HtmlCheck( $args )

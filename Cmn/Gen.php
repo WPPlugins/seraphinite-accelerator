@@ -155,6 +155,9 @@ class Gen
 			if( !is_array( $v ) )
 				return( $defVal );
 
+			if( $fld === '' )
+				continue;
+
 			$vNext = @$v[ $fld ];
 			if( $vNext === null && !isset( $v[ $fld ] ) )
 			{
@@ -547,20 +550,24 @@ class Gen
 
 		try
 		{
-			$iterator = $recurse ? new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $path ), \RecursiveIteratorIterator::CHILD_FIRST, \RecursiveIteratorIterator::CATCH_GET_CHILD ) : new \IteratorIterator( new \DirectoryIterator( $path ) );
+			$iterator = $recurse ? new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $path, \FilesystemIterator::KEY_AS_PATHNAME | \FilesystemIterator::CURRENT_AS_FILEINFO | \FilesystemIterator::SKIP_DOTS ), \RecursiveIteratorIterator::CHILD_FIRST, \RecursiveIteratorIterator::CATCH_GET_CHILD ) : new \IteratorIterator( new \DirectoryIterator( $path ) );
 		}
 		catch( \Exception $e )
 		{
-			return( false );
+			return( null );
 		}
 
-		foreach( $iterator as $file )
+		if( $recurse )
 		{
-			$item = $file -> getFilename();
-			if( $item === '.' || $item === '..' )
-				continue;
-
-			call_user_func_array( $cb, array( $file -> getPath(), $item, &$ctx ) );
+			foreach( $iterator as $file )
+				if( call_user_func_array( $cb, array( $file -> getPath(), $file -> getFilename(), &$ctx ) ) === false )
+					return( false );
+		}
+		else
+		{
+			foreach( $iterator as $file )
+				if( !$file -> isDot() && call_user_func_array( $cb, array( $file -> getPath(), $file -> getFilename(), &$ctx ) ) === false )
+					return( false );
 		}
 
 		return( true );
@@ -1980,6 +1987,41 @@ class WpFakePostContainer
 	public $post;
 }
 
+class WpOptionDropCache
+{
+	private $option;
+	private $timeout;
+	private $lastDropTime;
+
+	public function __construct( $option, $timeout = 0.1  )
+	{
+		$this -> option = $option;
+		$this -> timeout = $timeout;
+		$this -> lastDropTime = 0.0;
+		add_filter( 'pre_option_' . $this -> option, array( $this, '_flt_option' ), 99999, 1 );
+	}
+
+	function __destruct()
+	{
+		remove_filter( 'pre_option_' . $this -> option, array( $this, '_flt_option' ), 99999 );
+	}
+
+	function _flt_option( $value )
+	{
+		if( $value !== false )
+			return( $value );
+
+		$tmCur = microtime( true );
+		if( $tmCur - $this -> lastDropTime > $this -> timeout )
+		{
+			wp_cache_delete( $this -> option, 'options' );
+			$this -> lastDropTime = $tmCur;
+		}
+
+		return( $value );
+	}
+}
+
 class Wp
 {
 	static function SanitizeId( $id )
@@ -2521,6 +2563,7 @@ class Wp
 
 	static function AddInlineScript( $handle, $data, $position = 'after' )
 	{
+
 		if( Gen::DoesFuncExist( '\\wp_add_inline_script' ) )
 			return( \wp_add_inline_script( $handle, $data, $position ) );
 

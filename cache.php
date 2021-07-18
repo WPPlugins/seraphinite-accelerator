@@ -10,8 +10,8 @@ require( __DIR__ . '/common.php' );
 $hr = _Process( $seraph_accel_sites, $_GET );
 if( $hr == Gen::S_OK || Gen::HrFail( $hr ) )
 {
-	flush();
-	exit();
+	CacheDoCronAndEndRequest();
+	return;
 }
 
 if( $hr == Gen::S_IO_PENDING )
@@ -30,6 +30,12 @@ function _Process( $sites, $args )
 	global $seraph_accel_g_jkfjkexiydyved;
 
 	$prepPrms = CacheExtractPreparePageParams( $args );
+	if( $prepPrms )
+	{
+		ignore_user_abort( true );
+		set_time_limit( 300 );
+
+	}
 
 	if( GetContCacheEarlySkipData( $path, $args ) )
 		return( Gen::S_FALSE );
@@ -145,7 +151,7 @@ function _Process( $sites, $args )
 		{
 			if( $asyncRevalidate )
 			{
-				CacheSetCurRequestToPrepareAsync();
+
 				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'firstTime', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
@@ -167,6 +173,8 @@ function _Process( $sites, $args )
 
 		$httpCacheControl = strtolower( @$_SERVER[ 'HTTP_CACHE_CONTROL' ] );
 
+		$lazyInv = @$settCache[ 'lazyInv' ] && $sessId == '@';
+
 		$dscFileTmAge = $tmCur - $dscFileTm;
 		if( $dscFileTm === 0  || ( $timeout > 0 && $dscFileTmAge > $timeout ) || $tmCur > $sessExpiration || ( $sessId != '@' && $httpCacheControl == 'no-cache' && Gen::GetArrField( $settCache, array( 'ctxCliRefresh' ), false ) ) )
 		{
@@ -174,10 +182,14 @@ function _Process( $sites, $args )
 			if( $ccs === true )
 			{
 
+				if( $lazyInv )
+					$iiuhwehfdywdyxsqsiy = false;
+				else
+
 				{
 					if( $asyncRevalidate )
 					{
-						CacheSetCurRequestToPrepareAsync();
+
 						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) );
 						return( Gen::S_FALSE );
 					}
@@ -190,14 +202,14 @@ function _Process( $sites, $args )
 		}
 	}
 
-	$dsc = @unserialize( @file_get_contents( $seraph_accel_g_dscFile ) );
+	$dsc = CacheReadDsc( $seraph_accel_g_dscFile );
 	if( !$dsc )
 	{
 		if( !$iiuhwehfdywdyxsqsiy && CacheContentStart( $tmCur, $dscFileTm ) === true )
 		{
 			if( $asyncRevalidate )
 			{
-				CacheSetCurRequestToPrepareAsync();
+
 				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenDsc', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
@@ -220,7 +232,7 @@ function _Process( $sites, $args )
 		{
 			if( $asyncRevalidate )
 			{
-				CacheSetCurRequestToPrepareAsync();
+
 				$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'reason' => 'brokenData', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 				return( Gen::S_FALSE );
 			}
@@ -266,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.5.1;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.6;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -725,23 +737,39 @@ function CacheDscUpdate( $settCache, $content, $children, $dataPath )
 			@unlink( $dscFileNew );
 	}
 
-	@unlink( $seraph_accel_g_dscFilePending );
+	$ulr = @unlink( $seraph_accel_g_dscFilePending );
 
 	return( $writeOk ? $dsc : null );
 }
 
+function CacheSetCurRequestToPrepareAsyncEx()
+{
+	$serverArgsTmp = Gen::ArrCopy( $_SERVER ); CorrectRequestScheme( $serverArgsTmp, 'client' );
+	CachePostPreparePage( $serverArgsTmp[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $serverArgsTmp ) . $serverArgsTmp[ 'REQUEST_URI' ], Net::GetRequestHeaders(), true );
+}
+
 function CacheSetCurRequestToPrepareAsync( $endRequest = false )
 {
-	add_action( 'muplugins_loaded',
-		function()
-		{
-			$serverArgsTmp = Gen::ArrCopy( $_SERVER ); CorrectRequestScheme( $serverArgsTmp, 'client' );
-			CachePreparePageAsync( $serverArgsTmp[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $serverArgsTmp ) . $serverArgsTmp[ 'REQUEST_URI' ], true, Net::GetRequestHeaders() );
-		}
-	, 0 );
+	add_action( 'muplugins_loaded', function() { CacheSetCurRequestToPrepareAsyncEx(); } , 0 );
+	if( !$endRequest )
+		return;
 
-	if( $endRequest )
+	if( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
 		add_action( 'muplugins_loaded', function() { exit(); }, 1 );
+	else
+		add_action( 'wp_loaded', function() { exit(); }, 999999 );
+}
+
+function CacheDoCronAndEndRequest()
+{
+	if( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
+	{
+		flush();
+		exit();
+	}
+
+	Gen::CloseCurRequestSessionForContinueBgWork();
+	add_action( 'wp_loaded', function() { exit(); }, 999999 );
 }
 
 function CacheContentStart( $tmCur, &$dscFileTm )
@@ -783,6 +811,30 @@ function _CbContentFinishSkip( $content )
 {
 	global $seraph_accel_g_cacheSkipData;
 
+	if( $seraph_accel_g_cacheSkipData[ 0 ] === 'revalidating-begin' )
+	{
+		$beginPrepare = false;
+
+		$cacheSkipData = $seraph_accel_g_cacheSkipData;
+		$seraph_accel_g_cacheSkipData = null;
+		if( !GetContCacheEarlySkipData( $path, $args ) )
+		{
+			$skipStatus = ContProcGetSkipStatus( $content );
+			if( $skipStatus )
+				$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => $skipStatus ) );
+			else
+			{
+				$seraph_accel_g_cacheSkipData = $cacheSkipData;
+				$beginPrepare = true;
+			}
+		}
+
+		if( $beginPrepare )
+			CacheSetCurRequestToPrepareAsyncEx();
+		else
+			CacheDscWriteCancel();
+	}
+
 	$sett = Plugin::SettGet();
 	$settCache = Gen::GetArrField( $sett, array( 'cache' ), array() );
 
@@ -806,14 +858,7 @@ function _CbContentFinish( $content )
 	$sett = Plugin::SettGet();
 	$settCache = Gen::GetArrField( $sett, array( 'cache' ), array() );
 
-	$skipStatus = ContProcGetSkipStatus();
-	if( !$skipStatus )
-	{
-
-		if( Gen::StrPosArr( $content, array( '</body>', '</BODY>' ) ) === false )
-			$skipStatus = 'notBody';
-	}
-
+	$skipStatus = ContProcGetSkipStatus( $content );
 	if( $skipStatus )
 	{
 		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
@@ -826,9 +871,7 @@ function _CbContentFinish( $content )
 
 	$content = trim( apply_filters( 'seraph_accel_content', $content ) );
 
-	$iuaPrev = ignore_user_abort( true );
 	$dsc = CacheDscUpdate( $settCache, $content, $seraph_accel_g_cacheObjChildren, $seraph_accel_g_dataPath );
-	ignore_user_abort( $iuaPrev );
 
 	if( !$dsc )
 	{
@@ -906,30 +949,10 @@ function GetCacheViewId( $settCache, $userAgent, &$args )
 	$type = 'cmn';
 	$stateId = '';
 
-	if( Gen::GetArrField( $settCache, array( 'views' ), true ) )
+	if( @$settCache[ 'views' ] )
 	{
-		$viewsDeviceGrps = Gen::GetArrField( $settCache, array( 'viewsDeviceGrps' ), array() );
-		foreach( $viewsDeviceGrps as $viewsDeviceGrp )
-		{
-			if( !@$viewsDeviceGrp[ 'enable' ] )
-				continue;
-
-			$agentFound = false;
-			foreach( Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) as $a )
-			{
-				if( strpos( $userAgent, $a ) !== false )
-				{
-					$agentFound = true;
-					break;
-				}
-			}
-
-			if( $agentFound )
-			{
-				$type = @$viewsDeviceGrp[ 'id' ];
-				break;
-			}
-		}
+		if( $viewsDeviceGrp = GetCacheViewDeviceGrp( $settCache, $userAgent ) )
+			$type = @$viewsDeviceGrp[ 'id' ];
 
 		$viewsGrps = Gen::GetArrField( $settCache, array( 'viewsGrps' ), array() );
 		foreach( $viewsGrps as $viewsGrp )

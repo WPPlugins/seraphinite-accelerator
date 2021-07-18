@@ -3,9 +3,9 @@ Contributors: seraphinitesoft
 Donate link: https://www.s-sols.com/products/wordpress/accelerator#offer
 Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
-Requires at least: 4.4
+Requires at least: 4.5
 Tested up to: 5.7
-Stable tag: 1.5.1
+Stable tag: 1.6
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -66,7 +66,7 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 
 **Requirements**
 
-*	[WordPress](https://wordpress.org/download) 4.4 or higher.
+*	[WordPress](https://wordpress.org/download) 4.5 or higher.
 *	PHP 7.0 or higher.
 *	Browser (Google Chrome, Firefox, IE).
 
@@ -122,6 +122,24 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.6 =
+
+Improvements:
+
+* Auto-cleanup.
+* Automatic page preprocessing (warming up).
+* Clearing empty directories.
+* Display efficiency in status.
+* Minimum WordPress version is 4.5.
+* Pages processing queue.
+
+Fixes:
+
+* Inlined background images get lazy loaded.
+* Postpone processing might not work.
+* Status: size is shown without decimal.
+* When the page is in the cache then cron is not executed.
 
 = 1.5.1 =
 
