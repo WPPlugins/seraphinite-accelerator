@@ -556,6 +556,7 @@ function _ShouldProcessItemsNext( $remove = false )
 {
 	$tmRuns = Gen::GetArrfield( get_transient( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
 
+	$run = false;
 	$tmCur = Gen::GetCurRequestTime();
 	for( $i = 0; $i < count( $tmRuns ); $i++ )
 	{
