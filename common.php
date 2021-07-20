@@ -552,19 +552,51 @@ function CorrectRequestScheme( &$serverArgs, $target = null )
 		$serverArgs[ 'REQUEST_SCHEME' ] = 'http';
 }
 
+function _ShouldProcessItemsNext( $remove = false )
+{
+	$tmRuns = Gen::GetArrfield( get_transient( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
+
+	$tmCur = Gen::GetCurRequestTime();
+	for( $i = 0; $i < count( $tmRuns ); $i++ )
+	{
+		if( $tmCur < $tmRuns[ $i ] )
+			continue;
+
+		$run = true;
+		if( !$remove )
+			break;
+
+		array_splice( $tmRuns, $i--, 1 );
+	}
+
+	if( !$run )
+		return( false );
+
+	if( $remove )
+		set_transient( 'seraph_accel_queueProcessItemsNext', $tmRuns, 30 );
+	return( true );
+}
+
+add_filter( 'pre_get_ready_cron_jobs',
+	function( $pre )
+	{
+		if( defined( 'DOING_CRON' ) )
+		{
+
+			if( _ShouldProcessItemsNext( true ) )
+				_QueueProcessItems();
+		}
+
+		return( $pre );
+	}
+, 0, 1 );
+
 add_action( 'seraph_accel_queueProcessItemsPeriodically',
 	function()
 	{
-		CacheInitQueueProcessor();
+
 		_QueueProcessItems( true );
 	}
-);
-
-add_action( 'seraph_accel_queueProcessItemsNext',
-    function()
-    {
-        _QueueProcessItems();
-    }
 );
 
 function _QueueProcessItems( $per = false )
@@ -616,8 +648,8 @@ function _QueueProcessItems( $per = false )
 	{
 		$id = @$item[ 'id' ];
 
-		$urlApi = Plugin::GetApiUri( 'CacheProcessItem', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'id' => $id ), null );
-		$res = wp_remote_post( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'body' => @$item[ 'data' ], 'cookies' => $_COOKIE ) );
+		$urlApi = Plugin::GetApiUri( 'CacheProcessItem', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'id' => $id, '_' => microtime( true ) ), null );
+		$res = wp_remote_get( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'cookies' => $_COOKIE ) );
 
 	}
 
@@ -625,9 +657,13 @@ function _QueueProcessItems( $per = false )
 
 function CacheInitQueueProcessor()
 {
-	$time = time() + ( MINUTE_IN_SECONDS / 2 );
-	$time -= $time % ( MINUTE_IN_SECONDS / 2 );
+	$time = time() + ( 30 );
+	$time -= $time % ( 30 );
 	wp_schedule_single_event( $time, 'seraph_accel_queueProcessItemsPeriodically' );
+
+	if( _ShouldProcessItemsNext() )
+		wp_schedule_single_event( time(), 'seraph_accel_queueProcessItemsNextPulse' );
+
 }
 
 function CachePushQueueProcessor( $next = false )
@@ -640,13 +676,16 @@ function CachePushQueueProcessor( $next = false )
 	}
 
 	$time = time() + $procInterval;
-	wp_schedule_single_event( $time, 'seraph_accel_queueProcessItemsNext', array( $time ) );
+
+	$tmRuns = Gen::GetArrfield( get_transient( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
+	$tmRuns[] = $time;
+	set_transient( 'seraph_accel_queueProcessItemsNext', $tmRuns, 30 );
 
 	if( !$next && defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
 		return;
 
 	if( !$procInterval )
-		wp_remote_post( site_url( 'wp-cron.php' ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
+		wp_remote_get( add_query_arg( array( '_' => microtime( true ) ), site_url( 'wp-cron.php' ) ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => apply_filters( 'https_local_ssl_verify', false ) ) );
 
 }
 
@@ -666,7 +705,11 @@ function OnApi_CacheProcessItem( $args )
 	if( !$id )
 		return;
 
-	$data = Gen::GetArrField( Gen::Unserialize( @file_get_contents( 'php://input' ) ), array( '' ), array() );
+	$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'data' ), 1, array( 'id' => $id ) );
+	if( !$items )
+		return;
+
+	$data = Gen::GetArrField( Gen::Unserialize( $items[ 0 ][ 'data' ] ), array( '' ), array() );
 	if( !$data )
 		return;
 
