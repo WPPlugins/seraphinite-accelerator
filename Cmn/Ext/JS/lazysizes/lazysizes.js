@@ -179,6 +179,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 	};
 
 	var getCSS = function (elem, style){
+		if(!elem || elem.nodeType != 1) return;
 		return (getComputedStyle(elem, null) || {})[style];
 	};
 

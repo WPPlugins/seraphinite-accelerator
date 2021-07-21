@@ -170,6 +170,41 @@ function CacheGetInfo( $siteId )
 	return( $info );
 }
 
+class CacheUrlProcessor
+{
+	private $viewsHeaders;
+
+	public function __construct( $settCache )
+	{
+		$this -> viewsHeaders = CacheOpGetViewsHeaders( $settCache );
+	}
+
+	function __destruct()
+	{
+	}
+
+	function isAbort()
+	{
+		return( get_transient( 'seraph_accel_cacheOp' ) === false );
+	}
+
+	function op( $url )
+	{
+
+		foreach( $this -> viewsHeaders as $headers )
+		{
+			if( $this -> isAbort() )
+				return( false );
+
+			if( CachePostPreparePageEx( $url, $headers ) )
+			{
+
+			}
+			usleep( 1 );
+		}
+	}
+}
+
 function CacheOp( $siteId, $op )
 {
 	if( get_transient( 'seraph_accel_cacheOp' ) !== false )
@@ -326,29 +361,11 @@ function CacheOp( $siteId, $op )
 	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
 	if( ( $op == 0 || $op == 2 ) && @$settCache[ 'autoProc' ] )
 	{
-		$urls = array();
-		if( GetSiteUrls( $urls, $siteId, function(){ return( get_transient( 'seraph_accel_cacheOp' ) === false ); } ) === false )
+		$proc = new CacheUrlProcessor( $settCache );
+		if( EnumSiteUrls( $proc, $siteId ) === false )
 			return( false );
 
-		$pushQueueProcessor = false;
-		$viewsHeaders = CacheOpGetViewsHeaders( $settCache );
-
-		foreach( $urls as $url )
-		{
-			foreach( $viewsHeaders as $headers )
-			{
-				if( get_transient( 'seraph_accel_cacheOp' ) === false )
-					return( false );
-
-				if( CachePostPreparePageEx( $url, $headers ) )
-					$pushQueueProcessor = true;
-			}
-
-			usleep( 1 );
-		}
-
-		if( $pushQueueProcessor )
-			CachePushQueueProcessor();
+		CachePushQueueProcessor();
 	}
 
 	if( get_transient( 'seraph_accel_cacheOp' ) === false )
@@ -358,23 +375,25 @@ function CacheOp( $siteId, $op )
 	return( true );
 }
 
-function GetSiteUrls( &$urls, $siteId, $cbIsAbort )
+function EnumSiteUrls( $proc, $siteId )
 {
 
 	$siteUrl = get_site_url( null );
 
-	$urls[] = $siteUrl;
+	if( $proc -> op( $siteUrl ) === false )
+		return( false );
 
-	if( GetSitemapUrls( $urls, rtrim( $siteUrl, '/' ) . '/sitemap.xml', $cbIsAbort ) === false )
+	if( EnumSitemapUrls( $proc, rtrim( $siteUrl, '/' ) . '/sitemap.xml' ) === false )
 		return( false );
 
 	return( true );
 }
 
-function GetSitemapUrls( &$urls, $urlSitemap, $cbIsAbort, $tryLocal = true )
+function EnumSitemapUrls( $proc, $urlSitemap, $tryLocal = true )
 {
+
 	$data = @GetExtContents( $urlSitemap );
-	if( call_user_func( $cbIsAbort ) )
+	if( $proc -> isAbort() )
 		return( false );
 
 	if( !$data && $tryLocal )
@@ -383,7 +402,7 @@ function GetSitemapUrls( &$urls, $urlSitemap, $cbIsAbort, $tryLocal = true )
 	if( !$data )
 		return( null );
 
-	if( call_user_func( $cbIsAbort ) )
+	if( $proc -> isAbort() )
 		return( false );
 
 	$doc = new \DOMDocument();
@@ -393,28 +412,14 @@ function GetSitemapUrls( &$urls, $urlSitemap, $cbIsAbort, $tryLocal = true )
 		return( null );
 
 	foreach( $doc -> getElementsByTagName( 'sitemap' ) as $child )
-	{
 		foreach( $child -> getElementsByTagName( 'loc' ) as $loc )
-		{
-			if( call_user_func( $cbIsAbort ) )
+			if( EnumSitemapUrls( $proc, $loc -> nodeValue, false ) === false )
 				return( false );
-
-			if( GetSitemapUrls( $urls, $loc -> nodeValue, $cbIsAbort, false ) === false )
-				return( false );
-		}
-	}
 
 	foreach( $doc -> getElementsByTagName( 'url' ) as $child )
-	{
 		foreach( $child -> getElementsByTagName( 'loc' ) as $loc )
-		{
-			if( call_user_func( $cbIsAbort ) )
+			if( $loc -> tagName == 'loc' && $proc -> op( $loc -> nodeValue ) === false )
 				return( false );
-
-			if( $loc -> tagName == 'loc' && !in_array( $loc -> nodeValue, $urls ) )
-				$urls[] = $loc -> nodeValue;
-		}
-	}
 
 	return( true );
 }
@@ -503,21 +508,13 @@ function CacheOpUri( $siteId, $uri, $op )
 	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
 	if( @$settCache[ 'autoProc' ] )
 	{
-		$url = trim( get_site_url(), '/' ) . '/' . $uri;
+		$proc = new CacheUrlProcessor( $settCache );
 
-		$pushQueueProcessor = false;
+		$url = trim( get_site_url( null ), '/' ) . '/' . $uri;
+		if( $proc -> op( $url ) === false )
+			return( false );
 
-		foreach( CacheOpGetViewsHeaders( $settCache ) as $headers )
-		{
-			if( get_transient( 'seraph_accel_cacheOp' ) === false )
-				return( false );
-
-			if( CachePostPreparePageEx( $url, $headers ) )
-				$pushQueueProcessor = true;
-		}
-
-		if( $pushQueueProcessor )
-			CachePushQueueProcessor();
+		CachePushQueueProcessor();
 	}
 
 	delete_transient( 'seraph_accel_cacheOp' );
@@ -526,7 +523,7 @@ function CacheOpUri( $siteId, $uri, $op )
 
 function CacheOpGetViewsHeaders( $settCache )
 {
-	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.6.3' ) );
+	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.6.4' ) );
 
 	if( !@$settCache[ 'views' ] )
 		return( $res );
@@ -538,7 +535,7 @@ function CacheOpGetViewsHeaders( $settCache )
 			continue;
 
 		if( $agents = Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) )
-			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.6.3 (' . $agents[ 0 ] . ')' );
+			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.6.4 (' . $agents[ 0 ] . ')' );
 	}
 
 	return( $res );
@@ -626,7 +623,7 @@ function CacheInitEnv( $sett, $init = true )
 				'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP_ACCEPT} image\\/webp' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(jpe|jpg|jpeg|png|gif)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.webp -f' . "\n\t" . 'RewriteRule ^(.*)\\.(jpe|jpg|jpeg|png|gif)$ $1\\.$2\\.webp [QSA]' . "\n" .
 				'</IfModule>' . "\n" .
 				'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(jpe|jpg|jpeg|png|gif)\\.webp$>' . "\n\t\t" . 'Header merge Vary Accept' . "\n" .
-				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.3; state=preoptimized;"' . "\n" : '' ) .
+				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.4; state=preoptimized;"' . "\n" : '' ) .
 				"\t" . '</FilesMatch>' . "\n" .
 				'</IfModule>' . "\n" .
 
@@ -702,7 +699,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)br(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.br -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.br [QSA]' . "\n\t" . 'RewriteRule \\.css\\.br$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.br$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.br$>' . "\n\t\t" . 'Header set Content-Encoding br' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.3; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.4; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
@@ -714,7 +711,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)gzip(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.gz -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.gz [QSA]' . "\n\t" . 'RewriteRule \\.css\\.gz$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.gz$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.gz$>' . "\n\t\t" . 'Header set Content-Encoding gzip' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.3; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.6.4; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
