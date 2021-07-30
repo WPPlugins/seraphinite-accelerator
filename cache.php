@@ -278,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.6.5;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.6.6;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )

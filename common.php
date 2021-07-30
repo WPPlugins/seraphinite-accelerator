@@ -785,6 +785,23 @@ function CachePrepareQueueDelete()
 	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ) );
 }
 
+function GetExtContents( $url, $userAgentCmn = true, $timeout = 30 )
+{
+	$args = array( 'sslverify' => true, 'timeout' => $timeout );
+	if( $userAgentCmn )
+		$args[ 'user-agent' ] = 'Mozilla/99999.9 AppleWebKit/9999999.99 (KHTML, like Gecko) Chrome/999999.0.9999.99 Safari/9999999.99';
+
+	$res = Wp::RemoteGet( $url, $args );
+	if( is_wp_error( $res ) )
+		return( false );
+
+	$code = wp_remote_retrieve_response_code( $res );
+	if( !( $code >= 200 && $code < 400 ) )
+		return( false );
+
+	return( wp_remote_retrieve_body( $res ) );
+}
+
 function CacheExtractPreparePageParams( &$args )
 {
 	$prms = @$args[ 'seraph_accel_prep' ];
