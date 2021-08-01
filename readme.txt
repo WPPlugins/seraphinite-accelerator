@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.7
-Stable tag: 1.6.6
+Stable tag: 1.6.7
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -79,6 +79,7 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 *	[Yandex Metrica](https://wordpress.org/plugins/yandex-metrica) 1.8 or higher.
 *	[JivoChat Live Chat](https://wordpress.org/plugins/jivochat) 1.3 or higher.
 *	[EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer) 6.0 or higher.
+*	[Image optimization & Lazy Load by Optimole](https://wordpress.org/plugins/optimole-wp) 3.1 or higher.
 *	[]()[WooCommerce](https://wordpress.org/plugins/woocommerce) 3.5 or higher.
 *	[WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-subscriptions) 2.4 or higher.
 *	[LMS by LifterLMS](https://wordpress.org/plugins/lifterlms) 4.0 or higher.
@@ -122,6 +123,17 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.6.7 =
+
+Improvements:
+
+* Compatibility with Optimole.
+
+Fixes:
+
+* CSS selectors minify: space before ':' is removed.
+* On some sites, the error "WordPress database error: duplicate entries" appears.
 
 = 1.6.6 =
 

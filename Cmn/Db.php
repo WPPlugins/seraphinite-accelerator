@@ -139,7 +139,10 @@ class DbTbl
 	static function InsertRow( $id, $data )
 	{
 		global $wpdb;
-		return( $wpdb -> insert( $id, $data ) );
+		$suppress = $wpdb -> suppress_errors();
+		$res = $wpdb -> insert( $id, $data );
+		$wpdb -> suppress_errors( $suppress );
+		return( $res );
 	}
 
 	static function UpdateRows( $id, $data, $where )
