@@ -127,7 +127,7 @@ For background images, use data-bg attribute:
 				}
 
 				// handle data-bg
-				bg = target.getAttribute('data-bg');
+				bg = target.getAttribute('data-lzl-bg');
 				if (bg) {
 					e.detail.firesLoad = true;
 					load = function(){
