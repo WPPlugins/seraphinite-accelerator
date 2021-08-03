@@ -183,10 +183,10 @@ class PluginRmtCfg
 		if( !$lastCheckPackage && $lastCheckVer )
 			$lastCheckPackage = 'Base';
 
-		if( $lastCheckVer != '1.6.8' || $lastCheckPackage != 'Base' )
+		if( $lastCheckVer != '1.7' || $lastCheckPackage != 'Base' )
 		{
 			$state = Plugin::StateGet();
-			if( $lastCheckVer != '1.6.8' && !isset( $state[ 'changeVerCheck' ] ) )
+			if( $lastCheckVer != '1.7' && !isset( $state[ 'changeVerCheck' ] ) )
 			{
 				$state[ 'changeVerCheck' ] = $lastCheckVer ? $lastCheckVer : '';
 				Plugin::StateSet( $state );
@@ -203,7 +203,7 @@ class PluginRmtCfg
 
 		if( !$bForce )
 		{
-			if( $bFirstTimeOnly && $lastCheckVer == '1.6.8' )
+			if( $bFirstTimeOnly && $lastCheckVer == '1.7' )
 				return( Gen::S_FALSE );
 
 			$lastUpdTime = @$data[ 'updTime' ];
@@ -222,7 +222,7 @@ class PluginRmtCfg
 			$args[ 'epid' ] = Gen::GetSiteId();
 			$args[ 'id' ] = 'wordpress-accelerator';
 			$args[ 'name' ] = 'Accelerator';
-			$args[ 'v' ] = '1.6.8';
+			$args[ 'v' ] = '1.7';
 			$args[ 'pk' ] = 'Base';
 			$args[ 'cfg' ] = '';
 			$args[ 'loc' ] = Wp::GetLocale();
@@ -239,7 +239,7 @@ class PluginRmtCfg
 			if( $data[ 'mdfTime' ] >= $timeMdf )
 			{
 				$data[ 'updTime' ] = $curUpdTime;
-				$data[ 'plgVer' ] = '1.6.8';
+				$data[ 'plgVer' ] = '1.7';
 				$data[ 'plgPk' ] = 'Base';
 
 				$hr = PluginOptions::Set( self::STG_VER, self::STG_ID, $data, __CLASS__ . '::' );
@@ -256,7 +256,7 @@ class PluginRmtCfg
 
 		$data[ 'mdfTime' ] = $timeMdf;
 		$data[ 'updTime' ] = $curUpdTime;
-		$data[ 'plgVer' ] = '1.6.8';
+		$data[ 'plgVer' ] = '1.7';
 		$data[ 'plgPk' ] = 'Base';
 
 		if( $timeMdf )
@@ -608,8 +608,12 @@ class Plugin
 	static function _GetSwitchToContent( $rmtCfg, $switchBtnName, $mode, $text = null )
 	{
 		$res = Ui::TagOpen( 'p' );
-		if( !empty( $text ) )
+		if( $text )
 			$res .= $text;
+
+		if( $text )
+			$res .= ' ';
+		$res .= sprintf( _x( 'ContentNotInplaceInfo_%1$s', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ), esc_html_x( 'ExtLinkSmallBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ) );
 
 		$res .= Ui::TagClose( 'p' );
 
@@ -710,10 +714,10 @@ class Plugin
 		$rmtCfg = PluginRmtCfg::Get();
 
 		$urlProductInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductInfo' );
-		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.6.8' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
+		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.7' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
 		$urlAboutPluginDocs = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' );
 		$urlAboutPluginSupport = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' );
-		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.6.8' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
+		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.7' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
 
 		$urlEula = null;
 
@@ -722,7 +726,7 @@ class Plugin
 		$res .= Ui::Tag( 'p' );
 
 		{
-			$version = esc_html( '1.6.8' );
+			$version = esc_html( '1.7' );
 
 			$res .= Ui::TagOpen( 'div' );
 
@@ -771,7 +775,7 @@ class Plugin
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.6.8' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
+		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.7' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
 		$urlMorePlugins = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMorePlugins' );
 		$urlMoreInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMain' );
 
@@ -824,7 +828,7 @@ class Plugin
 
 		return( Plugin::_GetSwitchToContent( $rmtCfg,
 
-			esc_html_x( 'OrderBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
+			esc_html_x( 'ExtLinkSmallBtn', 'admin.Common_SwitchTo', 'seraphinite-accelerator' ),
 
 			'ext', $res ) );
 
@@ -1204,7 +1208,7 @@ class Plugin
 				return( null );
 
 			$verFrom = self::_PrevVer_GetInt( $plgVerPrev );
-			$verTo = self::_PrevVer_GetInt( '1.6.8' );
+			$verTo = self::_PrevVer_GetInt( '1.7' );
 			if( $verTo < $verFrom )
 				list( $verTo, $verFrom ) = array( $verFrom, $verTo );
 
@@ -1321,7 +1325,7 @@ class Plugin
 		$verLast = null;
 
 		if( !$verLast )
-			$verLast = '1.6.8';
+			$verLast = '1.7';
 
 		if( $plgVer == 'ext' )
 			$dwnldUrl = Gen::GetArrField( PluginRmtCfg::Get(), 'Links.UrlProductDownload' );
@@ -1330,9 +1334,9 @@ class Plugin
 			return;
 
 		if( $switch )
-			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.6.8.' . Gen::GetFileExt( $dwnldUrl );
+			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.7.' . Gen::GetFileExt( $dwnldUrl );
 
-		if( ( $switch || $verLast != '1.6.8' ) && !isset( $value -> response[ Plugin::BASENAME ] ) )
+		if( ( $switch || $verLast != '1.7' ) && !isset( $value -> response[ Plugin::BASENAME ] ) )
 		{
 			if( isset( $value -> no_update[ Plugin::BASENAME ] ) )
 			{
@@ -1345,7 +1349,7 @@ class Plugin
 		if( isset( $value -> response[ Plugin::BASENAME ] ) )
 		{
 			$obj = &$value -> response[ Plugin::BASENAME ];
-			if( !$switch && $verLast != '1.6.8' )
+			if( !$switch && $verLast != '1.7' )
 				$obj -> new_version	= $verLast;
 			$obj -> package = $dwnldUrl;
 		}
@@ -1370,7 +1374,7 @@ class Plugin
 			if( @self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] )
 				continue;
 
-			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.6.8', array( 'id' => Plugin::CmnScriptId( $id ) ) );
+			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.7', array( 'id' => Plugin::CmnScriptId( $id ) ) );
 
 			self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] = true;
 		}
@@ -1437,7 +1441,7 @@ class Plugin
 
 			$scrHndId = Plugin::CmnScriptId( $id );
 
-			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.6.8' );
+			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.7' );
 			if( $id == 'Gen' )
 				Plugin::Loc_ScriptLoad( $scrHndId );
 			wp_enqueue_script( $scrHndId );
@@ -1859,7 +1863,7 @@ class Plugin
 
 							var sendDataUrl = "<?php echo( Gen::GetArrField( $rmtCfg, 'Questionnaires.SendAnswerUrlTpl' ) ); ?>";
 							sendDataUrl = sendDataUrl.replace( "{EndPointId}",					encodeURI( "<?php echo( Gen::GetSiteId() ); ?>" ) );
-							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.6.8" ) );
+							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.7" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginMode}",					encodeURI( "base" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginPackage}",				encodeURI( "Base" ) );
 							sendDataUrl = sendDataUrl.replace( "{QuestionnaireId}",				encodeURI( "<?php echo( @$q[ 'id' ] ); ?>" ) );
