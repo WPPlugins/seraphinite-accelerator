@@ -1875,7 +1875,7 @@ class Php
 		{
 			$firstInsertPos++;
 
-			$firstInsertPos = Php::Tokens_Find( $tokens, array( 'e' => Php::Tokens_GetSpaceIds() ), null, $firstInsertPos );
+			$firstInsertPos = Php::Tokens_Find( $tokens, array( 'e' => array( T_WHITESPACE ) ), null, $firstInsertPos );
 			if( $firstInsertPos === false )
 				$firstInsertPos = count( $tokens );
 		}

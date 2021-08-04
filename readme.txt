@@ -4,8 +4,8 @@ Donate link: https://www.s-sols.com/products/wordpress/accelerator#offer
 Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
-Tested up to: 5.7
-Stable tag: 1.7
+Tested up to: 5.8
+Stable tag: 1.7.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -123,6 +123,18 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.7.1 =
+
+Improvements:
+
+* Lazy Load: Images for preview videos.
+
+Fixes:
+
+* 'WP_CACHE' define is placed inside comments on some sites.
+* LazyLoad: Video: YouTube: Preview is not always loaded.
+* When caching mode is disabled by other plugins, optimization is always processing.
 
 = 1.7 =
 
