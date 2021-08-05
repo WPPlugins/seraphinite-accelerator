@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.7.1\n"
+"Project-Id-Version: seraphinite-accelerator 1.7.2\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -92,7 +92,7 @@ msgctxt "admin.Common_SwitchTo"
 msgid "ExtLinkSmallBtn"
 msgstr ""
 
-# You need to <strong>download</strong> a special version of the plugin <strong>and replace</strong> the current one. After pressing the '%1$s' button the vendor's website will be opened, where you can download the plugin.
+# Please, press the '<strong>%1$s</strong>' button to open the vendor's website, then download such version and <strong>replace the existed one</strong>.
 #, php-format
 msgctxt "admin.Common_SwitchTo"
 msgid "ContentNotInplaceInfo_%1$s"
@@ -359,9 +359,9 @@ msgctxt "admin.Notice"
 msgid "WpCacheNotActive"
 msgstr ""
 
-# The settings have been changed. Please, don't forget to update the cache.
+#, php-format
 msgctxt "admin.Notice"
-msgid "SettChangedUpdateCache"
+msgid "SettChangedUpdateCache_%1$s%2$s"
 msgstr ""
 
 # '%2$s' function requres PHP '%1$s' extension to work correctly. But, <strong>if the site has wellformed HTML</strong> this function is not necessary and can be just turned off in the '%3$s' group. Otherwise, please, enable '%1$s' extension at hosting's PHP settings.
