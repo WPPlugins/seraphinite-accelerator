@@ -2689,6 +2689,30 @@ class Wp
 		return( $res );
 	}
 
+	static function InitScreenOption( string $plugin_page, string $option )
+	{
+		add_filter( 'set_screen_option_toplevel_page_' . $plugin_page . '_' . $option,
+			function( $screen_option, $option, $value )
+			{
+				return( $value );
+			}
+		, 10, 3 );
+	}
+
+	static function AddScreenOption( string $option )
+	{
+		add_screen_option( $option );
+	}
+
+	static function GetScreenOptionId( string $option )
+	{
+		$current_screen = get_current_screen();
+		if( !$current_screen )
+			return;
+
+		return( $current_screen -> id . '_' . $option );
+	}
+
 	const SETPOSTLANG_IDORIG_UNSET			= null;
 	const SETPOSTLANG_IDORIG_DONTCHANGE		= -1;
 

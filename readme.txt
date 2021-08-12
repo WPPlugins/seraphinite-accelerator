@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.7.2
+Stable tag: 1.7.3
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -123,6 +123,19 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.7.3 =
+
+Improvements:
+
+* Woodmart Theme: Favorites Support.
+
+Fixes:
+
+* Attributes with JSON values are broken while fixing HTML.
+* CSS auto-separation places non-critical styles as first while grouping.
+* Clicks are not processed until the scripts are loaded.
+* HTML fixing changes 'p' tag covering.
 
 = 1.7.2 =
 
