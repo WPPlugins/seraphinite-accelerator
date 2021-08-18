@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.7.3\n"
+"Project-Id-Version: seraphinite-accelerator 1.7.4\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -359,6 +359,7 @@ msgctxt "admin.Notice"
 msgid "WpCacheNotActive"
 msgstr ""
 
+# The settings have been changed. If the display of pages depends on the settings made and if you want the settings to be immediately applied to already optimized pages, please, don't forget to update the cache %1$shere%2$s.
 #, php-format
 msgctxt "admin.Notice"
 msgid "SettChangedUpdateCache_%1$s%2$s"
@@ -384,6 +385,29 @@ msgstr ""
 #, php-format
 msgctxt "admin.Notice"
 msgid "PhpBrotliNotActive_%1$s%2$s"
+msgstr ""
+
+# After the settings will been changed, please, don't forget to update the cache %1$shere%2$s.
+#, php-format
+msgctxt "admin.Notice"
+msgid "RemindRefreshCache_%1$s%2$s"
+msgstr ""
+
+# To avoid display pausing while loading pages, the option '%2$s' should be turned off in the theme customization settings. %1$s
+#, php-format
+msgctxt "admin.Notice"
+msgid "Theme_WooStroid2_PagePreloader_%1$s%2$s"
+msgstr ""
+
+# To avoid images display pausing while loading pages, the option '%2$s' should be turned off in the theme settings. %1$s
+#, php-format
+msgctxt "admin.Notice"
+msgid "Theme_WoodMart_LazyLoadImg_%1$s%2$s"
+msgstr ""
+
+#, php-format
+msgctxt "admin.Notice"
+msgid "Theme_WoodMart_Preloader_%1$s%2$s"
 msgstr ""
 
 # Status
