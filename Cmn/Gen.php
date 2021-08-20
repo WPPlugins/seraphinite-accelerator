@@ -1005,6 +1005,23 @@ class Net
 		return( substr( $url, strlen( $siteUrl ) ) );
 	}
 
+	static function GetRequestHost( $serverArgs = null )
+	{
+		if( $serverArgs === null )
+			$serverArgs = $_SERVER;
+
+		$host = @$serverArgs[ 'HTTP_HOST' ];
+		if( $host )
+			return( $host );
+
+		$host = @$serverArgs[ 'SERVER_NAME' ];
+		$port = @$serverArgs[ 'SERVER_PORT' ];
+		if( $port && $port != '443' && $port != '80' )
+			$host .= ':' . $port;
+
+		return( $host );
+	}
+
 	static function GetRequestHeaders( $serverArgs = null )
 	{
 		if( $serverArgs === null )

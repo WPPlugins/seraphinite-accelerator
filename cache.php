@@ -278,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.7.5;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.7.6;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -890,17 +890,7 @@ function _CbContentFinish( $content )
 
 function GetRequestHost( $serverArgs )
 {
-
-	$host = strtolower( @$serverArgs[ 'HTTP_HOST' ] );
-	if( $host )
-		return( $host );
-
-	$host = strtolower( @$serverArgs[ 'SERVER_NAME' ] );
-	$port = @$serverArgs[ 'SERVER_PORT' ];
-	if( $port && $port != '443' && $port != '80' )
-		$host .= ':' . $port;
-
-	return( $host );
+	return( strtolower( Net::GetRequestHost( $serverArgs ) ) );
 }
 
 function GetCacheSiteIdAdjustPath( $sites, $host, &$path )
