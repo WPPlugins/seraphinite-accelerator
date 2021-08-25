@@ -817,7 +817,7 @@ class Gen
 	{
 		if( gettype( $data ) != 'string' )
 			return( '' );
-		return( preg_replace( '@[^A-Za-z0-9_\\-:+=|/,]@', '', $data ) );
+		return( preg_replace( '@[^A-Za-z0-9_\\-:+=|/,\\.]@', '', $data ) );
 	}
 
 	static function CloseCurRequestSessionForContinueBgWork()
@@ -1049,7 +1049,12 @@ class Net
 
 	static function UrlBuildQuery( $args )
 	{
-		return( $args ? http_build_query( $args, '?', '&', PHP_QUERY_RFC3986 ) : '' );
+		if( !$args )
+			return( '' );
+		$res = http_build_query( $args, '', '&', PHP_QUERY_RFC3986 );
+		$res = rtrim( $res, '=' );
+		$res = str_replace( '=&', '&', $res );
+		return( $res );
 	}
 
 	static function UrlExtractArgs( &$url )
@@ -2190,6 +2195,11 @@ class Wp
 		}
 
 		return( apply_filters( 'preview_post_link', $preview_link, $post ) );
+	}
+
+	static function GetTransientOptionId( $transient )
+	{
+		return( '_transient_' . $transient );
 	}
 
 	static function CreateFakePostContainer( $postType = 'post' )

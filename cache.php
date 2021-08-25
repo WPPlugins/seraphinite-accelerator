@@ -28,9 +28,10 @@ function _Process( $sites, $args )
 		return( Gen::S_FALSE );
 
 	global $seraph_accel_g_jkfjkexiydyved;
+	global $seraph_accel_g_prepPrms;
 
-	$prepPrms = CacheExtractPreparePageParams( $args );
-	if( $prepPrms )
+	$seraph_accel_g_prepPrms = CacheExtractPreparePageParams( $args );
+	if( $seraph_accel_g_prepPrms )
 	{
 		ignore_user_abort( true );
 		set_time_limit( 300 );
@@ -126,10 +127,10 @@ function _Process( $sites, $args )
 
 	$seraph_accel_g_dscFilePending = $seraph_accel_g_dscFile . '.p';
 
-	if( $prepPrms !== null )
+	if( $seraph_accel_g_prepPrms !== null )
 	{
 		$dscFileTm = null;
-		if( @$prepPrms[ 'force' ] || CacheContentStart( $tmCur, $dscFileTm ) )
+		if( @$seraph_accel_g_prepPrms[ 'force' ] || CacheContentStart( $tmCur, $dscFileTm ) )
 		{
 			$seraph_accel_g_jkfjkexiydyved = true;
 			return( Gen::S_IO_PENDING );
@@ -278,7 +279,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.7.7;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -854,6 +855,7 @@ function _CbContentFinish( $content )
 	global $seraph_accel_g_dataPath;
 	global $seraph_accel_g_jkfjkexiydyved;
 	global $seraph_accel_g_cacheObjChildren;
+	global $seraph_accel_g_prepPrms;
 
 	$sett = Plugin::SettGet();
 	$settCache = Gen::GetArrField( $sett, array( 'cache' ), array() );
@@ -861,6 +863,14 @@ function _CbContentFinish( $content )
 	$skipStatus = ContProcGetSkipStatus( $content );
 	if( $skipStatus )
 	{
+		if( $seraph_accel_g_prepPrms )
+		{
+
+			$httpCode = http_response_code();
+			if( $httpCode >= 300 && $httpCode < 400 )
+				header( 'HTTP/1.1 200 OK' );
+		}
+
 		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
 			_ProcessOutHdrTrace( 'skipped', array( 'reason' => $skipStatus ) );
 

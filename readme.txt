@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.7.7
+Stable tag: 1.8
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -16,9 +16,7 @@ Turns on site high speed to be attractive for people and search engines.
 
 Turns on site high speed to be attractive for people and search engines. See more [how to use it](https://www.s-sols.com/docs/wordpress/accelerator/getting-started-accel).
 
-**SPECIAL ACTION TO WP.ORG! FREE LICENSE FOR 1 SITE.**
-
-There is a chance till 2021-07-31 to get free license for 1 site. Use the coupon **WPORG-ACCEL-FREE-FH2MC2RX** to [place order](https://www.s-sols.com/products/wordpress/accelerator#offer) on our site. 
+**THERE IS A FREE 2-WEEK TRIAL PERIOD FOR THE PREMIUM VERSION!**
 
 We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphinite-accelerator/reviews?rate=5#new-post) to share experience about your site speed - it helps improving the plugin.
 
@@ -79,8 +77,10 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 *	[Yandex Metrica](https://wordpress.org/plugins/yandex-metrica) 1.8 or higher.
 *	[JivoChat Live Chat](https://wordpress.org/plugins/jivochat) 1.3 or higher.
 *	[EWWW Image Optimizer](https://wordpress.org/plugins/ewww-image-optimizer) 6.0 or higher.
+*	[Smush - Lazy Load Images, Optimize & Compress Images](https://wordpress.org/plugins/wp-smushit) 3.8 or higher.
+*	[reSmush.it : the only free Image Optimizer & compress plugin](https://wordpress.org/plugins/resmushit-image-optimizer) 0.4 or higher.
 *	[Image optimization & Lazy Load by Optimole](https://wordpress.org/plugins/optimole-wp) 3.1 or higher.
-*	[]()[WooCommerce](https://wordpress.org/plugins/woocommerce) 3.5 or higher.
+*	[WooCommerce](https://wordpress.org/plugins/woocommerce) 3.5 or higher.
 *	[WooCommerce Subscriptions](https://woocommerce.com/products/woocommerce-subscriptions) 2.4 or higher.
 *	[LMS by LifterLMS](https://wordpress.org/plugins/lifterlms) 4.0 or higher.
 *	[WordPress Social Login](https://wordpress.org/plugins/wordpress-social-login) 3.0 or higher.
@@ -123,6 +123,25 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.8 =
+
+Behavior changes:
+
+* Updating statistics in the status now is only in manual mode to avoid high server load.
+
+Improvements:
+
+* Asynchronous operations.
+* Stopping the calculation of statistics.
+* Warning about conflict settings with 'EWWW Image Optimizer'.
+* Warning about conflict settings with 'Optimole'.
+* Warning about conflict settings with 'Smush'.
+
+Fixes:
+
+* Redirect while page optimizing.
+* Wrong query parsing with numbers as parameters.
 
 = 1.7.7 =
 

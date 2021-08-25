@@ -15,6 +15,7 @@ const PLUGIN_SETT_VER								= 4;
 const PLUGIN_DATA_VER								= 1;
 const PLUGIN_EULA_VER								= 1;
 const QUEUE_DB_VER									= 2;
+const PLUGIN_STAT_VER								= 1;
 
 function GetCacheDir()
 {
@@ -554,7 +555,7 @@ function CorrectRequestScheme( &$serverArgs, $target = null )
 
 function _ShouldProcessItemsNext( $remove = false )
 {
-	$tmRuns = Gen::GetArrfield( get_transient( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
+	$tmRuns = Gen::GetArrfield( get_option( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
 
 	$run = false;
 	$tmCur = Gen::GetCurRequestTime();
@@ -574,7 +575,7 @@ function _ShouldProcessItemsNext( $remove = false )
 		return( false );
 
 	if( $remove )
-		set_transient( 'seraph_accel_queueProcessItemsNext', $tmRuns, 30 );
+		update_option( 'seraph_accel_queueProcessItemsNext', $tmRuns );
 	return( true );
 }
 
@@ -633,7 +634,7 @@ function _QueueProcessItems( $per = false )
 		if( $nMaxItems < $nMaxItemsTotal )
 			return;
 
-		$procEndLastTime = intval( get_transient( 'seraph_accel_procEndLastTime' ) );
+		$procEndLastTime = intval( get_option( 'seraph_accel_procEndLastTime' ) );
 		if( $tmCur - $procEndLastTime < $procInterval )
 			return;
 	}
@@ -678,9 +679,9 @@ function CachePushQueueProcessor( $next = false )
 
 	$time = time() + $procInterval;
 
-	$tmRuns = Gen::GetArrfield( get_transient( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
+	$tmRuns = Gen::GetArrfield( get_option( 'seraph_accel_queueProcessItemsNext' ), array( '' ), array() );
 	$tmRuns[] = $time;
-	set_transient( 'seraph_accel_queueProcessItemsNext', $tmRuns, 30 );
+	update_option( 'seraph_accel_queueProcessItemsNext', $tmRuns );
 
 	if( !$next && defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON )
 		return;
@@ -715,7 +716,7 @@ function OnApi_CacheProcessItem( $args )
 		return;
 
 	ignore_user_abort( true );
-	set_time_limit( 300 );
+	set_time_limit( 300 + 30 );
 
 	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => microtime( true ) ), array( 'id' => $id, 'state' => 0 ) ) )
 		return;
@@ -729,7 +730,7 @@ function OnApi_CacheProcessItem( $args )
 	}
 
 	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id ) );
-	set_transient( 'seraph_accel_procEndLastTime', time() );
+	update_option( 'seraph_accel_procEndLastTime', time() );
 	CachePushQueueProcessor( true );
 }
 

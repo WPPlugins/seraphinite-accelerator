@@ -110,13 +110,16 @@ function _CacheDirWalk( $siteId, &$ctxWalk, $spec = null, $cbObj = null, $cbData
 	return( true );
 }
 
-function CacheGetInfo( $siteId )
+function CacheGetInfo( $siteId, $cbCancel )
 {
-	$info = array( 'nObj' => 0, 'nJs' => 0, 'nCss' => 0, 'size' => 0, 'sizeUncompr' => 0, 'sizeObjFrag' => 0, 'sizeObj' => 0 );
+	$info = array( 'cbCancel' => $cbCancel, 'nObj' => 0, 'nJs' => 0, 'nCss' => 0, 'size' => 0, 'sizeUncompr' => 0, 'sizeObjFrag' => 0, 'sizeObj' => 0 );
 
-	_CacheDirWalk( $siteId, $info, null,
+	if( _CacheDirWalk( $siteId, $info, null,
 		function( &$info, $isUserCtx, $objFile )
 		{
+			if( $info[ 'cbCancel' ]() )
+				return( false );
+
 			$info[ 'nObj' ] += 1;
 			$sz = @filesize( $objFile );
 			$info[ 'size' ] += $sz;
@@ -124,6 +127,9 @@ function CacheGetInfo( $siteId )
 
 			foreach( Gen::GetArrField( CacheReadDsc( $objFile ), array( 'p' ), array() ) as $tyadkxs )
 			{
+				if( $info[ 'cbCancel' ]() )
+					return( false );
+
 				$sz = upyiwyheadkxsuxsqsjuw( $tyadkxs );
 
 				$info[ 'sizeObj' ] += $sz;
@@ -133,6 +139,9 @@ function CacheGetInfo( $siteId )
 
 		function( &$info, $dataType, $dataId, $dataFile )
 		{
+			if( $info[ 'cbCancel' ]() )
+				return( false );
+
 			$sz = @filesize( $dataFile );
 			$info[ 'size' ] += $sz;
 
@@ -165,8 +174,12 @@ function CacheGetInfo( $siteId )
 					$info[ 'sizeObjFrag' ] += upyiwyheadkxsuxsqsjuw( Gen::GetFileName( $fileNameCount, true ) );
 			}
 		}
-	);
+	) === false )
+	{
+		return( null );
+	}
 
+	unset( $info[ 'cbCancel' ] );
 	return( $info );
 }
 
@@ -185,7 +198,7 @@ class CacheUrlProcessor
 
 	function isAbort()
 	{
-		return( get_transient( 'seraph_accel_cacheOp' ) === false );
+		return( get_option( 'seraph_accel_cacheOp' ) === false );
 	}
 
 	function op( $url )
@@ -207,12 +220,12 @@ class CacheUrlProcessor
 
 function CacheOp( $siteId, $op )
 {
-	if( get_transient( 'seraph_accel_cacheOp' ) !== false )
+	if( get_option( 'seraph_accel_cacheOp' ) !== false )
 		return( false );
 
-	set_transient( 'seraph_accel_cacheOp', $op, 1800 );
+	update_option( 'seraph_accel_cacheOp', $op );
 
-	$optDropCache = new WpOptionDropCache( '_transient_seraph_accel_cacheOp', 0.5 );
+	$optDropCache = new WpOptionDropCache( 'seraph_accel_cacheOp', 0.5 );
 
 	$ctx = array( 'op' => $op, 'datasDel' => array() );
 
@@ -228,7 +241,7 @@ function CacheOp( $siteId, $op )
 			null,
 			function( &$ctx, $dataType, $dataId, $dataFile )
 			{
-				if( get_transient( 'seraph_accel_cacheOp' ) === false )
+				if( get_option( 'seraph_accel_cacheOp' ) === false )
 					return( false );
 
 				$ctx[ 'datasDel' ][ $dataType ][ $dataId ] = true;
@@ -242,7 +255,7 @@ function CacheOp( $siteId, $op )
 	if( _CacheDirWalk( $siteId, $ctx, null,
 		function( &$ctx, $isUserCtx, $objFile )
 		{
-			if( get_transient( 'seraph_accel_cacheOp' ) === false )
+			if( get_option( 'seraph_accel_cacheOp' ) === false )
 				return( false );
 
 			if( $ctx[ 'op' ] == 0 )
@@ -306,7 +319,7 @@ function CacheOp( $siteId, $op )
 
 		$op != 2 ? null : function( &$ctx, $dataType, $dataId, $dataFile )
 		{
-			if( get_transient( 'seraph_accel_cacheOp' ) === false )
+			if( get_option( 'seraph_accel_cacheOp' ) === false )
 				return( false );
 
 			@unlink( $dataFile );
@@ -327,7 +340,7 @@ function CacheOp( $siteId, $op )
 				null,
 				function( &$ctx, $dataType, $dataId, $dataFile )
 				{
-					if( get_transient( 'seraph_accel_cacheOp' ) === false )
+					if( get_option( 'seraph_accel_cacheOp' ) === false )
 						return( false );
 
 					if( $ctx[ 'datasDel' ][ $dataType ][ $dataId ] )
@@ -344,7 +357,7 @@ function CacheOp( $siteId, $op )
 		if( Gen::DirEnum( GetCacheViewsDir( GetCacheDir() . '/s/' . $siteId ), $ctx,
 			function( $path, $item, &$ctx )
 			{
-				if( get_transient( 'seraph_accel_cacheOp' ) === false )
+				if( get_option( 'seraph_accel_cacheOp' ) === false )
 					return( false );
 
 				$path = $path . '/' . $item;
@@ -370,10 +383,10 @@ function CacheOp( $siteId, $op )
 		CachePushQueueProcessor();
 	}
 
-	if( get_transient( 'seraph_accel_cacheOp' ) === false )
+	if( get_option( 'seraph_accel_cacheOp' ) === false )
 		return( false );
 
-	delete_transient( 'seraph_accel_cacheOp' );
+	delete_option( 'seraph_accel_cacheOp' );
 	return( true );
 }
 
@@ -465,29 +478,29 @@ function CacheOpPost( $postId, $op )
 
 function CacheOpCancel( $siteId )
 {
-	delete_transient( 'seraph_accel_cacheOp' );
+	delete_option( 'seraph_accel_cacheOp' );
 }
 
 function CacheGetCurOp( $siteId )
 {
-	return( get_transient( 'seraph_accel_cacheOp' ) );
+	return( get_option( 'seraph_accel_cacheOp' ) );
 }
 
 function CacheOpUri( $siteId, $uri, $op )
 {
-	if( get_transient( 'seraph_accel_cacheOp' ) !== false )
+	if( get_option( 'seraph_accel_cacheOp' ) !== false )
 		return( false );
 
-	set_transient( 'seraph_accel_cacheOp', $op, 1800 );
+	update_option( 'seraph_accel_cacheOp', $op );
 
-	$optDropCache = new WpOptionDropCache( '_transient_seraph_accel_cacheOp', 0.5 );
+	$optDropCache = new WpOptionDropCache( 'seraph_accel_cacheOp', 0.5 );
 
 	$ctx = array( 'op' => $op );
 
 	if( _CacheDirWalk( $siteId, $ctx, array( 'objPath' => $uri ),
 		function( &$ctx, $isUserCtx, $objFile )
 		{
-			if( get_transient( 'seraph_accel_cacheOp' ) === false )
+			if( get_option( 'seraph_accel_cacheOp' ) === false )
 				return( false );
 
 			if( $ctx[ 'op' ] == 0 )
@@ -519,13 +532,13 @@ function CacheOpUri( $siteId, $uri, $op )
 		CachePushQueueProcessor();
 	}
 
-	delete_transient( 'seraph_accel_cacheOp' );
+	delete_option( 'seraph_accel_cacheOp' );
 	return( true );
 }
 
 function CacheOpGetViewsHeaders( $settCache )
 {
-	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.7.7' ) );
+	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.8' ) );
 
 	if( !@$settCache[ 'views' ] )
 		return( $res );
@@ -537,7 +550,7 @@ function CacheOpGetViewsHeaders( $settCache )
 			continue;
 
 		if( $agents = Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) )
-			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.7.7 (' . $agents[ 0 ] . ')' );
+			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.8 (' . $agents[ 0 ] . ')' );
 	}
 
 	return( $res );
@@ -625,7 +638,7 @@ function CacheInitEnv( $sett, $init = true )
 				'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP_ACCEPT} image\\/webp' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(jpe|jpg|jpeg|png|gif)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.webp -f' . "\n\t" . 'RewriteRule ^(.*)\\.(jpe|jpg|jpeg|png|gif)$ $1\\.$2\\.webp [QSA]' . "\n" .
 				'</IfModule>' . "\n" .
 				'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(jpe|jpg|jpeg|png|gif)\\.webp$>' . "\n\t\t" . 'Header merge Vary Accept' . "\n" .
-				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.7.7; state=preoptimized;"' . "\n" : '' ) .
+				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8; state=preoptimized;"' . "\n" : '' ) .
 				"\t" . '</FilesMatch>' . "\n" .
 				'</IfModule>' . "\n" .
 
@@ -701,7 +714,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)br(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.br -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.br [QSA]' . "\n\t" . 'RewriteRule \\.css\\.br$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.br$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.br$>' . "\n\t\t" . 'Header set Content-Encoding br' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.7.7; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
@@ -713,7 +726,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)gzip(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.gz -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.gz [QSA]' . "\n\t" . 'RewriteRule \\.css\\.gz$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.gz$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.gz$>' . "\n\t\t" . 'Header set Content-Encoding gzip' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.7.7; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
@@ -729,9 +742,11 @@ function CacheInitEnv( $sett, $init = true )
 	return( $hr );
 }
 
-function GetCacheStatusInfo( $siteId )
+function GetCacheStatusInfo( $siteId, $cbCancel )
 {
-	$info = CacheGetInfo( $siteId );
+	$info = CacheGetInfo( $siteId, $cbCancel );
+	if( !$info )
+		return( null );
 
 	return( $info );
 }
