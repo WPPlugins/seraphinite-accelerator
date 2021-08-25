@@ -596,6 +596,8 @@ add_filter( 'pre_get_ready_cron_jobs',
 add_action( 'seraph_accel_queueProcessItemsPeriodically',
 	function()
 	{
+		_DelExpiredOption( 'seraph_accel_statusUpdating' );
+		_DelExpiredOption( 'seraph_accel_cacheOp' );
 
 		_QueueProcessItems( true );
 	}
@@ -852,6 +854,25 @@ function GetCacheViewDeviceGrp( $settCache, $userAgent )
 	}
 
 	return( null );
+}
+
+function _SetExpirableOption( $option, $value, $timeout )
+{
+	update_option( $option, $value );
+	update_option( $option . '_tmMax', time() + $timeout );
+}
+
+function _DelExpirableOption( $option )
+{
+	delete_option( $option );
+	delete_option( $option . '_tmMax' );
+}
+
+function _DelExpiredOption( $option )
+{
+	$tmMax = get_option( $option . '_tmMax' );
+	if( $tmMax && $tmMax < time() )
+		_DelExpirableOption( $option );
 }
 
 function LogWrite( $text, $severity = Ui::MsgInfo )

@@ -265,8 +265,8 @@ function OnOptGetDef_Sett()
 			),
 
 			'css' => array(
-				'group' => false,
-				'groupNonCrit' => false,
+				'group' => true,
+				'groupNonCrit' => true,
 				'min' => true,
 				'optLoad' => true,
 				'inlAsSrc' => false,
@@ -366,7 +366,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.1', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -634,7 +634,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.1' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -855,7 +855,8 @@ function OnApi_UpdateStatus( $args )
 	if( get_option( 'seraph_accel_statusUpdating' ) )
 		return;
 
-	update_option( 'seraph_accel_statusUpdating', true );
+	_SetExpirableOption( 'seraph_accel_statusUpdating', true, 1800 );
+
 	$optDropCache = new WpOptionDropCache( 'seraph_accel_statusUpdating', 0.5 );
 	$info = GetCacheStatusInfo( $siteId,
 		function()
@@ -870,8 +871,9 @@ function OnApi_UpdateStatus( $args )
 	if( $info )
 	{
 		$info[ 'v' ] = PLUGIN_STAT_VER;
-		delete_option( 'seraph_accel_statusUpdating' );
 		update_option( 'seraph_accel_status', $info );
+
+		_DelExpirableOption( 'seraph_accel_statusUpdating' );
 	}
 }
 
