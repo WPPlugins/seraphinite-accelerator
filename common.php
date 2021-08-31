@@ -398,8 +398,10 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 			$skipArgs = Gen::GetArrField( $settCache, array( 'skipArgs' ), array() );
 			foreach( $args as $argKey => $argVal )
 			{
+				$argKeyCmp = strtolower( $argKey );
+
 				foreach( $exclArgs as $a )
-					if( strpos( $argKey, $a ) === 0 )
+					if( strpos( $argKeyCmp, $a ) === 0 )
 					{
 						$seraph_accel_g_contProcGetExclStatus = 'exclArgs:' . $a;
 						return( $seraph_accel_g_contProcGetExclStatus );
@@ -412,7 +414,7 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 
 					$ctxArgs = Gen::GetArrField( $ctxGrp, array( 'args' ), array() );
 					foreach( $ctxArgs as $a )
-						if( strpos( $argKey, $a ) === 0 )
+						if( strpos( $argKeyCmp, $a ) === 0 )
 						{
 							$seraph_accel_g_contProcGetExclStatus = 'userCtxArgs:' . $a;
 							return( $seraph_accel_g_contProcGetExclStatus );
@@ -421,7 +423,7 @@ function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $
 
 				if( $adjustArgs )
 					foreach( $skipArgs as $a )
-						if( strpos( $argKey, $a ) === 0 )
+						if( strpos( $argKeyCmp, $a ) === 0 )
 							unset( $args[ $argKey ] );
 			}
 		}
