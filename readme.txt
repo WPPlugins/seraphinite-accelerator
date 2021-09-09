@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -123,6 +123,20 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.8.3 =
+
+Improvements:
+
+* Showing an error when using caching of other plugins.
+
+Fixes:
+
+* Bing's crawler gives a warning about large page size.
+* Cached https version is given by http.
+* Lazy load for iframe: non pixel size is used.
+* Sometimes Ext, Full versions are updated to Base version.
+* Updating to full version is not always working.
 
 = 1.8.2 =
 

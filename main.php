@@ -333,11 +333,11 @@ function OnChangeVer( $verPrev, $pkPrev )
 
 function _3rdParty_to_boolean( $value )
 {
-	if ( in_array( $value, [ 'yes', 'enabled', 'true', '1' ], true ) )
-		return true;
-	if ( in_array( $value, [ 'no', 'disabled', 'false', '0' ], true ) )
-		return false;
-	return boolval( $value );
+	if( in_array( $value, [ 'yes', 'enabled', 'true', '1', 'on' ], true ) )
+		return( true );
+	if( in_array( $value, [ 'no', 'disabled', 'false', '0', 'off' ], true ) )
+		return( false );
+	return( boolval( $value ) );
 }
 
 function OnInitAdminMode()
@@ -366,7 +366,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.2', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.3', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -382,24 +382,24 @@ function OnInitAdminMode()
 				{
 					$dir = GetCacheDir();
 					if( ( !@is_dir( $dir ) && Gen::HrFail( Gen::MakeDir( $dir, true ) ) ) || !@is_writable( $dir ) )
-						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( esc_html_x( 'CacheDirNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $dir ) ) ) );
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'CacheDirNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $dir ) ) ) );
 				}
 
 				if( !CacheVerifyEnvDropin( $sett ) )
 				{
 					if( !@file_exists( WP_CONTENT_DIR . '/advanced-cache.php' ) && !@is_writable( WP_CONTENT_DIR ) )
-						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( esc_html_x( 'ContentDirNotWrittable_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ContentDirNotWrittable_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
 					else
-						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( esc_html_x( 'ContentDropinNotMatch_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ContentDropinNotMatch_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), Gen::GetFileName( WP_CONTENT_DIR ), 'advanced-cache.php' ) ) ) );
 				}
 
 				if( !IsWpCacheActive() )
 				{
 					$cfgFile = Wp::GetConfigFilePath();
 					if( !@is_writable( $cfgFile ) )
-						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( esc_html_x( 'ConfigFileNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $cfgFile ) ) ) );
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( 'ConfigFileNotWrittable_%1$s', 'admin.Notice', 'seraphinite-accelerator' ), $cfgFile ) ) ) );
 					else
-						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', esc_html_x( 'WpCacheNotActive', 'admin.Notice', 'seraphinite-accelerator' ) ) ) );
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', _x( 'WpCacheNotActive', 'admin.Notice', 'seraphinite-accelerator' ) ) ) );
 				}
 
 				if( Gen::GetArrField( Plugin::StateGet(), array( 'settChangedUpdateCache' ), false ) )
@@ -467,6 +467,41 @@ function OnInitAdminMode()
 					$plgOpts = wp_parse_args( get_option( 'optml_settings' ) );
 					if( $isScriptsDelayLoadEnabled && _3rdParty_to_boolean( Gen::GetArrField( $plgOpts, 'lazyload', null, '/' ) ) )
 						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_DisplayConflict_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), $contRemindRefreshCache, $plg[ 'Name' ], Wp::GetLocString( 'Lazyload', null, 'optimole-wp' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'wp-optimize' ];
+				if( $plg )
+				{
+					$plgOpts = get_option( 'wpo_cache_config' );
+					if( Gen::GetArrField( $plgOpts, 'enable_page_caching' ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Enable page caching', null, 'wp-optimize' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'wp-rocket' ];
+				if( $plg )
+				{
+					if( apply_filters( 'do_rocket_generate_caching_files', true ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Cache', null, 'wp-rocket' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'w3-total-cache' ];
+				if( $plg )
+				{
+					echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Page Cache', null, 'w3-total-cache' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'nitropack' ];
+				if( $plg )
+				{
+					echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Cache', null, 'nitropack' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'wp-fastest-cache' ];
+				if( $plg )
+				{
+					$plgOpts = @json_decode( get_option( 'WpFastestCache' ), true );
+					if( _3rdParty_to_boolean( Gen::GetArrField( $plgOpts, 'wpFastestCacheStatus' ) ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Cache System', null, 'wp-fastest-cache' ) ) ) ) );
 				}
 			}
 		}
@@ -634,7 +669,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.2' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.3' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 

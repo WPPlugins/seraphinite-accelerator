@@ -279,7 +279,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.8.2;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8.3;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -983,6 +983,12 @@ function GetCacheViewId( $settCache, $userAgent, &$args )
 				}
 			}
 		}
+	}
+
+	{
+		$serverArgsTmp = Gen::ArrCopy( $_SERVER ); CorrectRequestScheme( $serverArgsTmp, 'client' );
+		if( @$serverArgsTmp[ 'REQUEST_SCHEME' ] == 'http' )
+			$type .= '-ns';
 	}
 
 	if( ContProcIsCompatView( $userAgent ) )
