@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.8.3\n"
+"Project-Id-Version: seraphinite-accelerator 1.8.4\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -342,7 +342,7 @@ msgctxt "admin.Notice"
 msgid "ContentDirNotWrittable_%1$s%2$s"
 msgstr ""
 
-# The file '%2$s' in '%1$s' folder has wrong state. Please, save the plugin settings to correct it.
+# The file '%2$s' in '%1$s' folder has wrong state. Please, <strong>save the plugin settings</strong> to correct it.
 #, php-format
 msgctxt "admin.Notice"
 msgid "ContentDropinNotMatch_%1$s%2$s"
@@ -354,7 +354,7 @@ msgctxt "admin.Notice"
 msgid "ConfigFileNotWrittable_%1$s"
 msgstr ""
 
-# The WordPress cache system is not active. Please, save the plugin settings to activate it.
+# The WordPress cache system is not active. Please, <strong>save the plugin settings</strong> to activate it.
 msgctxt "admin.Notice"
 msgid "WpCacheNotActive"
 msgstr ""
@@ -399,6 +399,7 @@ msgctxt "admin.Notice"
 msgid "3rdSett_DisplayConflict_%1$s%2$s%3$s"
 msgstr ""
 
+# A conflicting setting has been detected that is preventing correct working. The <strong>'%1$s' should be disabled</strong> or <strong>'%2$s' should be turned off</strong> in it's settings.
 #, php-format
 msgctxt "admin.Notice"
 msgid "3rdSett_Conflict_%1$s%2$s"
@@ -539,6 +540,11 @@ msgctxt "admin.Manage_Queue"
 msgid "Address"
 msgstr ""
 
+# Initiator
+msgctxt "admin.Manage_Queue"
+msgid "Initiator"
+msgstr ""
+
 # View
 msgctxt "admin.Manage_Queue"
 msgid "View"
@@ -549,14 +555,60 @@ msgctxt "admin.Manage_Queue"
 msgid "State"
 msgstr ""
 
-# Pending
+# Duration
 msgctxt "admin.Manage_Queue"
-msgid "StateInitial"
+msgid "Duration"
+msgstr ""
+
+msgctxt "admin.Manage_Queue"
+msgid "Time"
 msgstr ""
 
 # Optimizing
 msgctxt "admin.Manage_Queue"
 msgid "StateInProgress"
+msgstr ""
+
+# Completed
+msgctxt "admin.Manage_Queue"
+msgid "StateOk"
+msgstr ""
+
+# Skipped: %1$s
+#, php-format
+msgctxt "admin.Manage_Queue"
+msgid "StateSkip_%1$s"
+msgstr ""
+
+# Failed: %1$s
+#, php-format
+msgctxt "admin.Manage_Queue"
+msgid "StateErr_%1$s"
+msgstr ""
+
+# Pending
+msgctxt "admin.Manage_Queue"
+msgid "StateInitial"
+msgstr ""
+
+# Manual particular update
+msgctxt "admin.Manage_Queue"
+msgid "InitiatorSpec"
+msgstr ""
+
+# Auto particular update
+msgctxt "admin.Manage_Queue"
+msgid "InitiatorSpecAuto"
+msgstr ""
+
+# External request
+msgctxt "admin.Manage_Queue"
+msgid "InitiatorSpecByRequest"
+msgstr ""
+
+# All apdate
+msgctxt "admin.Manage_Queue"
+msgid "InitiatorAll"
 msgstr ""
 
 # HTML code is well formatted

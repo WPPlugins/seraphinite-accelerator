@@ -617,13 +617,29 @@ function _QueueProcessItems( $per = false )
 
 	$tmCur = microtime( true );
 
-	$itemsInProgress = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, array( 'state' => 1 ) );
-	foreach( $itemsInProgress as $itemInProgress )
 	{
-		if( $tmCur - $itemInProgress[ 'tm' ] <= 300 )
-			$nMaxItems --;
-		else
-			DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $itemInProgress[ 'id' ], 'state' => 1 ) );
+		$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, array( 'state' => 1 ) );
+		foreach( $items as $item )
+		{
+			$tmDur = $tmCur - $item[ 'tm' ];
+			if( $tmDur <= 300 )
+				$nMaxItems --;
+			else
+			{
+				$data = Gen::GetArrField( Gen::Unserialize( @$item[ 'data' ] ), array( '' ), array() );
+				$data[ 'p' ] = $item[ 'prior' ];
+				$data[ 'td' ] = $tmDur;
+				$data[ 'hr' ] = Gen::E_TIMEOUT;
+				DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 2, 'tm' => $tmCur, 'prior' => 0, 'data' => Gen::Serialize( $item[ 'data' ] ) ), array( 'id' => $item[ 'id' ], 'state' => 1 ) );
+			}
+		}
+	}
+
+	if( $per )
+	{
+		$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' ), null, array( 'state' => 2 ), array( 'tm' => 'DESC' ) );
+		for( $i = 10; $i < count( $items ); $i++ )
+			DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $items[ $i ][ 'id' ], 'state' => 2 ) );
 	}
 
 	if( !$nMaxItems )
@@ -711,37 +727,44 @@ function OnApi_CacheProcessItem( $args )
 	if( !$id )
 		return;
 
-	$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'data' ), 1, array( 'id' => $id ) );
-	if( !$items )
+	$item = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'prior', 'data' ), 1, array( 'id' => $id ) );
+	if( !$item )
 		return;
 
-	$data = Gen::GetArrField( Gen::Unserialize( $items[ 0 ][ 'data' ] ), array( '' ), array() );
+	$item = $item[ 0 ];
+
+	$data = Gen::GetArrField( Gen::Unserialize( $item[ 'data' ] ), array( '' ), array() );
 	if( !$data )
 		return;
 
 	ignore_user_abort( true );
 	set_time_limit( 300 + 30 );
 
-	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => microtime( true ) ), array( 'id' => $id, 'state' => 0 ) ) )
+	$tmCur = microtime( true );
+
+	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => $tmCur ), array( 'id' => $id, 'state' => 0 ) ) )
 		return;
 
-	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => microtime( true ) ) ) ) ) ), @$data[ 'u' ] );
+	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => $tmCur ) ) ) ) ), @$data[ 'u' ] );
 
 	$requestRes = Wp::RemoteGet( $url, array( 'timeout' => 300, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
-	if( !$requestRes || is_wp_error( $requestRes ) )
-	{
+	$tmFinish = microtime( true );
+	$data[ 'td' ] = $tmFinish - $tmCur;
+	$data[ 'p' ] = $item[ 'prior' ];
 
-	}
+	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
+	if( $hr != Gen::S_OK )
+		$data[ 'hr' ] = $hr;
 
-	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id ) );
-	update_option( 'seraph_accel_procEndLastTime', time() );
+	DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 2, 'tm' => $tmFinish, 'prior' => 0, 'data' => Gen::Serialize( $data ) ), array( 'id' => $id, 'state' => 1 ) );
+	update_option( 'seraph_accel_procEndLastTime', ( int )$tmFinish );
 	CachePushQueueProcessor( true );
 }
 
-function CacheInitQueueTable()
+function CacheInitQueueTable( $force = false )
 {
 	$data = Plugin::DataGet();
-	if( Gen::GetArrField( $data, 'queueDbVer', 0 ) == QUEUE_DB_VER )
+	if( !$force && Gen::GetArrField( $data, 'queueDbVer', 0 ) == QUEUE_DB_VER )
 		return;
 
 	DbTbl::CreateUpdate( Db::GetTblPrefix( 'seraph_accel_queue' ), array(
@@ -756,14 +779,14 @@ function CacheInitQueueTable()
 	Plugin::DataSet( $data );
 }
 
-function CachePostPreparePageEx( $url, $headers = null, $force = false )
+function CachePostPreparePageEx( $url, $priority, $headers = null, $force = false )
 {
 	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
 
 	if( !is_array( $headers ) )
 		$headers = array();
 
-	$id = $url . ( $force ? 'f' : '' );
+	$id = $url . $priority;
 	foreach( $headers as $header => $headerVal )
 		$id .= $header . $headerVal;
 	$id = md5( $id );
@@ -776,18 +799,21 @@ function CachePostPreparePageEx( $url, $headers = null, $force = false )
 			$viewName = 'id:' . @$viewsDeviceGrp[ 'id' ];
 	}
 
-	return( !!DbTbl::InsertRow( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 0, 'prior' => $force ? 0 : 100, 'tm' => microtime( true ), 'data' => Gen::Serialize( array( 'u' => $url, 'f' => $force, 'h' => $headers, 'v' => $viewName ) ) ) ) );
+	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 2 ) );
+	$res = !!DbTbl::InsertRow( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 0, 'prior' => $priority, 'tm' => microtime( true ), 'data' => Gen::Serialize( array( 'u' => $url, 'f' => $force, 'h' => $headers, 'v' => $viewName ) ) ) );
+
+	return( $res );
 }
 
-function CachePostPreparePage( $url, $headers = null, $force = false )
+function CachePostPreparePage( $url, $priority, $headers = null, $force = false )
 {
-	if( CachePostPreparePageEx( $url, $headers, $force ) )
+	if( CachePostPreparePageEx( $url, $priority, $headers, $force ) )
 		CachePushQueueProcessor();
 }
 
 function CachePrepareQueueDelete()
 {
-	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ) );
+	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 0 ) );
 }
 
 function GetExtContents( $url, $userAgentCmn = true, $timeout = 30 )

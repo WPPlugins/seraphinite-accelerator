@@ -217,6 +217,7 @@ class Ui
 		switch( $severity )
 		{
 		case "info":		$icon = array( 'name' => "dashicons-info",			'color' => "clrWpInfo" ); break;
+		case "normal":		$icon = array( 'name' => "dashicons-info",			'color' => "clrWpNormal" ); break;
 		case "success":		$icon = array( 'name' => "dashicons-info",			'color' => "clrWpSucc" ); break;
 		case "warning":		$icon = array( 'name' => "dashicons-warning",		'color' => "clrWpWarn" ); break;
 		case "error":		$icon = array( 'name' => "dashicons-warning",		'color' => "clrWpErr" ); break;

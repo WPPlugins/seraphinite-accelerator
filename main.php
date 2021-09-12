@@ -319,6 +319,7 @@ function OnActivate()
 	$sett = Plugin::SettGet();
 	if( Gen::GetArrField( $sett, 'cache/enable', true, '/' ) )
 		CacheInitEnv( $sett, true );
+	CacheInitQueueTable( true );
 }
 
 function OnDeactivate()
@@ -366,7 +367,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.3', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.4', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -669,7 +670,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.3' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.4' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -819,7 +820,7 @@ add_action( 'seraph_accel_cacheClearPeriodically',
 	function()
 	{
 		CacheInitClearProcessor();
-		wp_remote_get( Plugin::GetApiUri( 'CacheCleanupAll', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), '_' => microtime( true ) ), null ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'cookies' => $_COOKIE ) );
+		wp_remote_get( Plugin::GetApiUri( 'CacheCleanupAll', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), '_' => microtime( true ) ), null ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false ) );
 	}
 );
 
@@ -967,8 +968,12 @@ function GetQueueContent( $nMaxItems )
 
 	$res .= Ui::Tag( 'thead',
 		Ui::Tag( 'th', esc_html_x( 'Address', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		Ui::Tag( 'th', esc_html_x( 'Initiator', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
 		Ui::Tag( 'th', esc_html_x( 'View', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
-		Ui::Tag( 'th', esc_html_x( 'State', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) )
+		Ui::Tag( 'th', esc_html_x( 'State', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		Ui::Tag( 'th', esc_html_x( 'Duration', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		Ui::Tag( 'th', esc_html_x( 'Time', 'admin.Manage_Queue', 'seraphinite-accelerator' ), array( 'style' => array( 'text-align' => 'left' ) ) ) .
+		''
 	);
 
 	$res .= Ui::TagOpen( 'tbody' );
@@ -976,24 +981,73 @@ function GetQueueContent( $nMaxItems )
 	if( $nMaxItems )
 	{
 		$items = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), null, $nMaxItems, null, array( 'state' => 'DESC', 'prior' => 'ASC', 'tm' => 'ASC' ) );
+		$tmCur = microtime( true );
 		foreach( $items as $item )
 		{
 			$data = Gen::GetArrField( Gen::Unserialize( @$item[ 'data' ] ), array( '' ), array() );
 
 			$iconClr = '';
-			$state = esc_html_x( 'StateInitial', 'admin.Manage_Queue', 'seraphinite-accelerator' );
 			switch( $item[ 'state' ] )
 			{
 			case 1:
 				$state = esc_html_x( 'StateInProgress', 'admin.Manage_Queue', 'seraphinite-accelerator' );
 				$iconClr = 'info';
+				$initiatorPrior = $item[ 'prior' ];
+				$duration = human_time_diff( 0, $tmCur - $item[ 'tm' ] );
+				break;
+
+			case 2:
+				$hr = @$data[ 'hr' ];
+				$httpCode = Net::GetResponseCodeFromHr( $hr );
+				if( $httpCode )
+					$error = $httpCode;
+				else
+					$error = sprintf( '0x%08X', $hr );
+
+				if( $hr == Gen::S_OK )
+				{
+					$state = esc_html_x( 'StateOk', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+					$iconClr = 'success';
+				}
+				else if( Gen::HrSucc( $hr ) )
+				{
+					$state = sprintf( esc_html_x( 'StateSkip_%1$s', 'admin.Manage_Queue', 'seraphinite-accelerator' ), $error );
+					$iconClr = 'normal';
+				}
+				else
+				{
+					$state = sprintf( esc_html_x( 'StateErr_%1$s', 'admin.Manage_Queue', 'seraphinite-accelerator' ), $error );
+					$iconClr = 'error';
+				}
+
+				$initiatorPrior = $data[ 'p' ];
+				$duration = human_time_diff( 0, $data[ 'td' ] );
+				break;
+
+			default:
+				$initiatorPrior = $item[ 'prior' ];
+				$state = esc_html_x( 'StateInitial', 'admin.Manage_Queue', 'seraphinite-accelerator' );
+				$duration = '';
 				break;
 			}
 
+			$initiator = '';
+			switch( $initiatorPrior )
+			{
+			case 0:				$initiator = _x( 'InitiatorSpec', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
+			case 5:			$initiator = _x( 'InitiatorSpecAuto', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
+			case 10:	$initiator = _x( 'InitiatorSpecByRequest', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
+			case 100:				$initiator = _x( 'InitiatorAll', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
+			}
+
 			$res .= Ui::Tag( 'tr',
-				Ui::Tag( 'td', Ui::LogItem( $iconClr, $data[ 'u' ], false ) ) .
-				Ui::Tag( 'td', GetViewDisplayName( @$data[ 'v' ] ) ) .
-				Ui::Tag( 'td', $state )
+				Ui::Tag( 'td', Ui::LogItem( $iconClr, $data[ 'u' ], false ), array( 'class' => 'cellSpaceAfter' ) ) .
+				Ui::Tag( 'td', $initiator, array( 'class' => 'ctlNoWrap cellSpaceAfter' ) ) .
+				Ui::Tag( 'td', GetViewDisplayName( @$data[ 'v' ] ), array( 'class' => 'ctlNoWrap cellSpaceAfter' ) ) .
+				Ui::Tag( 'td', $state, array( 'class' => 'ctlNoWrap cellSpaceAfter' ) ) .
+				Ui::Tag( 'td', $duration, array( 'class' => 'ctlNoWrap cellSpaceAfter' ) ) .
+				Ui::Tag( 'td', gmdate( 'D, d M Y H:i:s', ( int )$item[ 'tm' ] ) . ' GMT', array( 'class' => 'ctlNoWrap cellSpaceAfter' ) ) .
+				''
 			, array( 'class' => 'ctlVaTop' ) );
 		}
 	}
@@ -1033,7 +1087,7 @@ function OnApi_CacheRevalidateAll( $args )
 
 	$siteId = 'm';
 
-	if( CacheOp( $siteId, 0 ) )
+	if( CacheOp( $siteId, 0, 100 ) )
 		Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 }
 
@@ -1067,7 +1121,7 @@ function OnApi_CacheOp( $args )
 	switch( Wp::SanitizeId( @$args[ 'type' ] ) )
 	{
 	case 'all':
-		if( $res = CacheOp( $siteId, $op ) )
+		if( $res = CacheOp( $siteId, $op, 100 ) )
 			Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 		break;
 	case 'uri':
@@ -1076,7 +1130,7 @@ function OnApi_CacheOp( $args )
 		if( $posAnch !== false )
 			$uri = substr( $uri, 0, $posAnch );
 		$uri = trim( $uri, '/' );
-		$res = CacheOpUri( $siteId, $uri, $op );
+		$res = CacheOpUri( $siteId, $uri, $op, 0 );
 		break;
 	}
 

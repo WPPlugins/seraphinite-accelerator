@@ -31,6 +31,7 @@ class Gen
 	const E_ABORTED									= 0x800704C7;
 	const E_SYNTAX									= 0x800401E4;
 	const E_ALREADY_EXISTS							= 0x800700B7;
+	const E_TIMEOUT									= 0x800705B4;
 
 	static function HrCorrect( $hr )
 	{
@@ -939,12 +940,22 @@ class Net
 	const E_HTTP_STATUS_BEGIN						= 0x100;
 	const E_HTTP_STATUS_END							= 0x300;
 
-	static function GetHrFromResponseCode( $code )
+	static function GetHrFromResponseCode( $code, $soft = false )
 	{
-		return( Gen::HrMake( $code < 400 ? Gen::SEVERITY_SUCCESS : Gen::SEVERITY_ERROR, Gen::FACILITY_HTTP, Net::E_HTTP_STATUS_BEGIN + $code ) );
+		return( Gen::HrMake( $code < ( $soft ? 500 : 400 ) ? Gen::SEVERITY_SUCCESS : Gen::SEVERITY_ERROR, Gen::FACILITY_HTTP, Net::E_HTTP_STATUS_BEGIN + $code ) );
 	}
 
-	static function GetHrFromWpRemoteGet( $requestRes )
+	static function GetResponseCodeFromHr( $hr )
+	{
+		if( Gen::HrFacility( $hr ) != Gen::FACILITY_HTTP )
+			return( null );
+		$hr = Gen::HrCode( $hr );
+		if( $hr < Net::E_HTTP_STATUS_BEGIN || $hr > Net::E_HTTP_STATUS_END )
+			return( null );
+		return( $hr - Net::E_HTTP_STATUS_BEGIN );
+	}
+
+	static function GetHrFromWpRemoteGet( $requestRes, $soft = false )
 	{
 		if( !$requestRes )
 			return( Gen::E_FAIL );
@@ -954,7 +965,7 @@ class Net
 			$httpStatus = wp_remote_retrieve_response_code( $requestRes );
 			if( $httpStatus == 200 )
 				return( Gen::S_OK );
-			return( Net::GetHrFromResponseCode( $httpStatus ) );
+			return( Net::GetHrFromResponseCode( $httpStatus, $soft ) );
 		}
 
 		$errCode = $requestRes -> get_error_code();

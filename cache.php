@@ -279,7 +279,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.8.3;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8.4;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -746,7 +746,7 @@ function CacheDscUpdate( $settCache, $content, $children, $dataPath )
 function CacheSetCurRequestToPrepareAsyncEx()
 {
 	$serverArgsTmp = Gen::ArrCopy( $_SERVER ); CorrectRequestScheme( $serverArgsTmp, 'client' );
-	CachePostPreparePage( $serverArgsTmp[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $serverArgsTmp ) . $serverArgsTmp[ 'REQUEST_URI' ], Net::GetRequestHeaders(), true );
+	CachePostPreparePage( $serverArgsTmp[ 'REQUEST_SCHEME' ] . '://' . GetRequestHost( $serverArgsTmp ) . $serverArgsTmp[ 'REQUEST_URI' ], 10, Net::GetRequestHeaders(), true );
 }
 
 function CacheSetCurRequestToPrepareAsync( $endRequest = false )
