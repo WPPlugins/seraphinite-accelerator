@@ -22,7 +22,7 @@ function OnOptGetDef_Sett()
 			'lazyInv' => true,
 
 			'updPost' => true,
-			'maxProc' => 2,
+			'maxProc' => 1,
 			'procInterval' => 5,
 			'autoProc' => true,
 
@@ -367,7 +367,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.4', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.5', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -670,7 +670,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.4' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.5' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -993,7 +993,7 @@ function GetQueueContent( $nMaxItems )
 				$state = esc_html_x( 'StateInProgress', 'admin.Manage_Queue', 'seraphinite-accelerator' );
 				$iconClr = 'info';
 				$initiatorPrior = $item[ 'prior' ];
-				$duration = human_time_diff( 0, $tmCur - $item[ 'tm' ] );
+				$duration = $tmCur - $item[ 'tm' ];
 				break;
 
 			case 2:
@@ -1021,13 +1021,13 @@ function GetQueueContent( $nMaxItems )
 				}
 
 				$initiatorPrior = $data[ 'p' ];
-				$duration = human_time_diff( 0, $data[ 'td' ] );
+				$duration = $data[ 'td' ];
 				break;
 
 			default:
 				$initiatorPrior = $item[ 'prior' ];
 				$state = esc_html_x( 'StateInitial', 'admin.Manage_Queue', 'seraphinite-accelerator' );
-				$duration = '';
+				$duration = null;
 				break;
 			}
 
@@ -1039,6 +1039,14 @@ function GetQueueContent( $nMaxItems )
 			case 10:	$initiator = _x( 'InitiatorSpecByRequest', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
 			case 100:				$initiator = _x( 'InitiatorAll', 'admin.Manage_Queue', 'seraphinite-accelerator' ); break;
 			}
+
+			if( $duration !== null )
+			{
+				$duration = gmdate( 'H:i:s', $duration );
+
+			}
+			else
+				$duration = '';
 
 			$res .= Ui::Tag( 'tr',
 				Ui::Tag( 'td', Ui::LogItem( $iconClr, $data[ 'u' ], false ), array( 'class' => 'cellSpaceAfter' ) ) .

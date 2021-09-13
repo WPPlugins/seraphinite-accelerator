@@ -537,9 +537,9 @@ function ContProcIsCompatView( $userAgent  )
 	if( $seraph_accel_g_contProcCompatView !== null )
 		return( $seraph_accel_g_contProcCompatView );
 
-	$found = false;
+	$compatView = false;
 
-	return( $seraph_accel_g_contProcCompatView = $found );
+	return( $seraph_accel_g_contProcCompatView = $compatView );
 }
 
 function CorrectRequestScheme( &$serverArgs, $target = null )

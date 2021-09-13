@@ -279,7 +279,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.8.4;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8.5;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -991,8 +991,9 @@ function GetCacheViewId( $settCache, $userAgent, &$args )
 			$type .= '-ns';
 	}
 
-	if( ContProcIsCompatView( $userAgent ) )
-		$type .= '-c';
+	$compatView = ContProcIsCompatView( $userAgent );
+	if( $compatView )
+		$type .= '-' . $compatView;
 
 	if( $stateId )
 		$type .= '-' . md5( $stateId );
