@@ -194,6 +194,12 @@ class Gen
 			return;
 
 		$fld = array_shift( $fieldPath );
+		if( $fld === '' )
+		{
+			self::_SetArrField( $arr, $fieldPath, $val );
+			return;
+		}
+
 		if( !count( $fieldPath ) )
 		{
 			if( $fld == '+' )

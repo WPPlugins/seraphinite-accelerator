@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.8.5
+Stable tag: 1.8.6
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -123,6 +123,18 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 1.8.6 =
+
+Improvements:
+
+* Excludes for automatic non-critical CSS.
+* List of additional pages to update when a post is changed.
+
+Fixes:
+
+* 'source' from 'picture' tag is processed incorrectly.
+* After restoring the settings, advanced-cache.php is not updated.
 
 = 1.8.5 =
 

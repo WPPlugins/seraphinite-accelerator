@@ -466,16 +466,30 @@ function CacheOpUser( $userId, $op )
 
 }
 
-function CacheOpPost( $postId, $op )
+function CacheOpPost( $postId, $op, $priority = 0 )
 {
     $post = get_post( $postId );
 	if( !$post )
 		return;
 
+	if( !in_array( $post -> post_status, array( 'publish' ) ) )
+		return;
+
 	$siteId = 'm';
 
-	$link = trim( Net::Url2Uri( get_permalink( $postId ), true ), '/' );
-	CacheOpUri( $siteId, $link, $op, 5 );
+	$uris = array( trim( Net::Url2Uri( get_permalink( $postId ), true ), '/' ) );
+
+	$dependUrls = Gen::GetArrField( Plugin::SettGet(), array( 'cache', 'updPostDeps' ), array() );
+	foreach( $dependUrls as $dependUrl )
+		$uris[] = trim( Net::Url2Uri( $dependUrl, true ), '/' );
+
+	if( $op !== 0 )
+	{
+		CacheOpUris( $siteId, $uris[ 0 ], $op, $priority );
+		array_splice( $uris, 0, 1 );
+	}
+
+	CacheOpUris( $siteId, $uris, 0, $priority );
 }
 
 function CacheOpCancel( $siteId )
@@ -488,10 +502,13 @@ function CacheGetCurOp( $siteId )
 	return( get_option( 'seraph_accel_cacheOp' ) );
 }
 
-function CacheOpUri( $siteId, $uri, $op, $priority = 0 )
+function CacheOpUris( $siteId, $uris, $op, $priority = 0 )
 {
 	if( get_option( 'seraph_accel_cacheOp' ) !== false )
 		return( false );
+
+	if( !is_array( $uris ) )
+		$uris = array( $uris );
 
 	_SetExpirableOption( 'seraph_accel_cacheOp', $op, 1800 );
 
@@ -499,27 +516,30 @@ function CacheOpUri( $siteId, $uri, $op, $priority = 0 )
 
 	$ctx = array( 'op' => $op );
 
-	if( _CacheDirWalk( $siteId, $ctx, array( 'objPath' => $uri ),
-		function( &$ctx, $isUserCtx, $objFile )
-		{
-			if( get_option( 'seraph_accel_cacheOp' ) === false )
-				return( false );
-
-			if( $ctx[ 'op' ] == 0 )
-			{
-				@touch( $objFile, 0 );
-				return;
-			}
-
-			if( $ctx[ 'op' ] == 2 )
-			{
-				@unlink( $objFile );
-				return;
-			}
-		}
-	) === false )
+	foreach( $uris as $uri )
 	{
-		return( false );
+		if( _CacheDirWalk( $siteId, $ctx, array( 'objPath' => $uri ),
+			function( &$ctx, $isUserCtx, $objFile )
+			{
+				if( get_option( 'seraph_accel_cacheOp' ) === false )
+					return( false );
+
+				if( $ctx[ 'op' ] == 0 )
+				{
+					@touch( $objFile, 0 );
+					return;
+				}
+
+				if( $ctx[ 'op' ] == 2 )
+				{
+					@unlink( $objFile );
+					return;
+				}
+			}
+		) === false )
+		{
+			return( false );
+		}
 	}
 
 	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
@@ -527,9 +547,16 @@ function CacheOpUri( $siteId, $uri, $op, $priority = 0 )
 	{
 		$proc = new CacheUrlProcessor( $settCache, $priority );
 
-		$url = trim( get_site_url( null ), '/' ) . '/' . $uri;
-		if( $proc -> op( $url ) === false )
-			return( false );
+		$siteAddr = trim( get_site_url( null ), '/' );
+		foreach( $uris as $uri )
+		{
+			if( get_option( 'seraph_accel_cacheOp' ) === false )
+				return( false );
+
+			$url = $siteAddr . '/' . $uri;
+			if( $proc -> op( $url ) === false )
+				return( false );
+		}
 
 		CachePushQueueProcessor();
 	}
@@ -540,7 +567,7 @@ function CacheOpUri( $siteId, $uri, $op, $priority = 0 )
 
 function CacheOpGetViewsHeaders( $settCache )
 {
-	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.8.5' ) );
+	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.8.6' ) );
 
 	if( !@$settCache[ 'views' ] )
 		return( $res );
@@ -552,7 +579,7 @@ function CacheOpGetViewsHeaders( $settCache )
 			continue;
 
 		if( $agents = Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) )
-			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.8.5 (' . $agents[ 0 ] . ')' );
+			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.8.6 (' . $agents[ 0 ] . ')' );
 	}
 
 	return( $res );
@@ -640,7 +667,7 @@ function CacheInitEnv( $sett, $init = true )
 				'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP_ACCEPT} image\\/webp' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(jpe|jpg|jpeg|png|gif)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.webp -f' . "\n\t" . 'RewriteRule ^(.*)\\.(jpe|jpg|jpeg|png|gif)$ $1\\.$2\\.webp [QSA]' . "\n" .
 				'</IfModule>' . "\n" .
 				'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(jpe|jpg|jpeg|png|gif)\\.webp$>' . "\n\t\t" . 'Header merge Vary Accept' . "\n" .
-				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.5; state=preoptimized;"' . "\n" : '' ) .
+				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=preoptimized;"' . "\n" : '' ) .
 				"\t" . '</FilesMatch>' . "\n" .
 				'</IfModule>' . "\n" .
 
@@ -716,7 +743,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)br(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.br -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.br [QSA]' . "\n\t" . 'RewriteRule \\.css\\.br$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.br$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.br$>' . "\n\t\t" . 'Header set Content-Encoding br' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.5; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
@@ -728,7 +755,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)gzip(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.gz -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.gz [QSA]' . "\n\t" . 'RewriteRule \\.css\\.gz$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.gz$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.gz$>' . "\n\t\t" . 'Header set Content-Encoding gzip' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.5; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';

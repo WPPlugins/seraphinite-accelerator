@@ -11,7 +11,7 @@ require_once( __DIR__ . '/Cmn/Fs.php' );
 require_once( __DIR__ . '/Cmn/Db.php' );
 require_once( __DIR__ . '/Cmn/Plugin.php' );
 
-const PLUGIN_SETT_VER								= 4;
+const PLUGIN_SETT_VER								= 5;
 const PLUGIN_DATA_VER								= 1;
 const PLUGIN_EULA_VER								= 1;
 const QUEUE_DB_VER									= 2;

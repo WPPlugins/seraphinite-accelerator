@@ -105,18 +105,6 @@ function _SettOutputScriptsEditor( $fldId, $v, $placeholder, $ns, $sep = ',', $h
 	echo( _SettOutputTokensEditor( $fldId, $v, $placeholder, $ns, $sep, $height ) );
 }
 
-function _SettOutputTokensEditor( $fldId, $v, $placeholder, $ns, $sep = ',', $height = 5 )
-{
-	echo( Ui::TokensList( $v, $ns . '/' . $fldId, array( 'class' => 'vals ctlSpaceVAfter', 'style' => array( 'min-height' => '3em', 'height' => '' . $height . 'em', 'max-height' => '20em' ), 'data-oninit' => 'seraph_accel.Ui.TokensList.InitItems( this, true )' ), true ) );
-
-	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
-	{
-		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => $placeholder, 'style' => array( 'width' => '100%' ) ) ) ) );
-		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this, "' . $sep . '" ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
-	}
-	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
-}
-
 function _SettOutputStylesEditor( $fldId, $v, $ns )
 {
 	echo( Ui::TokensList( $v, $ns . '/' . $fldId, array( 'class' => 'vals ctlSpaceVAfter', 'style' => array( 'min-height' => '3em', 'height' => '5em', 'max-height' => '20em' ), 'data-oninit' => 'seraph_accel.Ui.TokensList.InitItems( this, true )' ), true ) );
@@ -153,11 +141,23 @@ function _SettOutputCdnExlsEditor( $fldId, $v, $ns )
 	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
 }
 
+function _SettOutputTokensEditor( $fldId, $v, $placeholder, $ns, $sep = ',', $height = 5 )
+{
+	echo( Ui::TokensList( $v, $ns . '/' . $fldId, array( 'class' => 'vals ctlSpaceVAfter', 'style' => array( 'min-height' => '3em', 'height' => '' . $height . 'em', 'max-height' => '20em' ), 'data-oninit' => 'seraph_accel.Ui.TokensList.InitItems( this, true )' ), true ) );
+
+	echo( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
+	{
+		echo( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => $placeholder, 'style' => array( 'width' => '100%' ) ) ) ) );
+		echo( Ui::Tag( 'td', Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.Settings._int.StrItem_OnAdd( this, "' . $sep . '" ); return false;' ) ), array( 'style' => array( 'width' => '1px' ) ) ) );
+	}
+	echo( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
+}
+
 function _SettingsPage()
 {
 
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.5' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.6' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -218,6 +218,9 @@ function _SettingsPage()
 								{
 									$fldId = 'cache/updPost';
 									echo( Ui::CheckBox( esc_html_x( 'UpdPostChk', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, false, '/' ), true ) );
+
+									$fldId = 'cache/updPostDeps';
+									_SettOutputTokensEditor( $fldId, Gen::GetArrField( $sett, $fldId, array(), '/' ), _x( 'UpdPostDepsPhlr', 'admin.Settings_Cache_Revalidate', 'seraphinite-accelerator' ), 'seraph_accel' );
 								}
 								echo( Ui::TagClose( 'td' ) );
 							}
@@ -1633,14 +1636,21 @@ function _SettingsPage()
 								{
 									{
 										$fldId = 'contPr/css/nonCrit/auto';
-										echo( Ui::CheckBox( esc_html_x( 'AutoChk', 'admin.Settings_NonCritScope', 'seraphinite-accelerator' ), 'seraph_accel/' . $fldId, Gen::GetArrField( $sett, $fldId, false, '/' ), true, array( 'class' => 'ctlSpaceAfter' ) ) );
+
+										echo( Ui::ComboBox(
+											'seraph_accel/' . $fldId,
+											array(
+												'auto'		=> esc_html_x( 'Auto', 'admin.Settings_Styles_NotCrit', 'seraphinite-accelerator' ),
+												'manual'	=> esc_html_x( 'Manual', 'admin.Settings_Styles_NotCrit', 'seraphinite-accelerator' ),
+											),
+											Gen::GetArrField( $sett, $fldId, false, '/' ) ? 'auto' : 'manual', true, array( 'class' => 'ctlSpaceVAfter', 'data-oninit' => 'seraph_accel.Settings._int.OnUpdateCssAuto(this)', 'onchange' => 'seraph_accel.Settings._int.OnUpdateCssAuto(this)' ) ) );
 									}
 								}
 								echo( Ui::TagClose( 'td' ) );
 							}
 							echo( Ui::TagClose( 'tr' ) );
 
-							echo( Ui::TagOpen( 'tr' ) );
+							echo( Ui::TagOpen( 'tr', array( 'class' => 'ns-manual' ) ) );
 							{
 								echo( Ui::TagOpen( 'td' ) );
 								{
@@ -1663,7 +1673,7 @@ function _SettingsPage()
 							}
 							echo( Ui::TagClose( 'tr' ) );
 
-							echo( Ui::TagOpen( 'tr' ) );
+							echo( Ui::TagOpen( 'tr', array( 'class' => 'ns-manual block' ) ) );
 							{
 								echo( Ui::TagOpen( 'td' ) );
 								{
@@ -1682,6 +1692,17 @@ function _SettingsPage()
 										$fldId = 'contPr/css/nonCrit/items';
 										_SettOutputStylesEditor( $fldId, Gen::GetArrField( $sett, $fldId, array(), '/' ), 'seraph_accel' );
 									}
+								}
+								echo( Ui::TagClose( 'td' ) );
+							}
+							echo( Ui::TagClose( 'tr' ) );
+
+							echo( Ui::TagOpen( 'tr', array( 'class' => 'ns-auto block' ) ) );
+							{
+								echo( Ui::TagOpen( 'td' ) );
+								{
+									$fldId = 'contPr/css/nonCrit/autoExcls';
+									_SettOutputTokensEditor( $fldId, Gen::GetArrField( $sett, $fldId, array(), '/' ), _x( 'AutoExclPhlr', 'admin.Settings_Styles_NotCrit', 'seraphinite-accelerator' ), 'seraph_accel', '' );
 								}
 								echo( Ui::TagClose( 'td' ) );
 							}
@@ -2016,6 +2037,7 @@ function _OnSaveSettings( $args )
 
 	{ $fldId = 'cache/lazyInv';							Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'cache/updPost';							Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
+	{ $fldId = 'cache/updPostDeps';						Gen::SetArrField( $sett, $fldId, Ui::TokensList_GetVal( @$args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'cache/maxProc';							Gen::SetArrField( $sett, $fldId, @intval( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'cache/procInterval';					Gen::SetArrField( $sett, $fldId, @intval( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'cache/autoProc';						Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
@@ -2229,7 +2251,8 @@ function _OnSaveSettings( $args )
 	{ $fldId = 'contPr/css/group';						Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'contPr/css/groupNonCrit';				Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'contPr/css/min';						Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
-	{ $fldId = 'contPr/css/nonCrit/auto';				Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
+	{ $fldId = 'contPr/css/nonCrit/auto';				Gen::SetArrField( $sett, $fldId, $args[ 'seraph_accel/' . $fldId ] == 'auto', '/' ); }
+	{ $fldId = 'contPr/css/nonCrit/autoExcls';			Gen::SetArrField( $sett, $fldId, Ui::TokensList_GetVal( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'contPr/css/nonCrit/inl';				Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'contPr/css/nonCrit/int';				Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
 	{ $fldId = 'contPr/css/nonCrit/ext';				Gen::SetArrField( $sett, $fldId, isset( $args[ 'seraph_accel/' . $fldId ] ), '/' ); }
