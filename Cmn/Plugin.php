@@ -194,10 +194,10 @@ class PluginRmtCfg
 		if( !$lastCheckPackage && $lastCheckVer )
 			$lastCheckPackage = 'Base';
 
-		if( $lastCheckVer != '1.8.6' || $lastCheckPackage != 'Base' )
+		if( $lastCheckVer != '1.8.7' || $lastCheckPackage != 'Base' )
 		{
 			$state = Plugin::StateGet();
-			if( $lastCheckVer != '1.8.6' && !isset( $state[ 'changeVerCheck' ] ) )
+			if( $lastCheckVer != '1.8.7' && !isset( $state[ 'changeVerCheck' ] ) )
 			{
 				$state[ 'changeVerCheck' ] = $lastCheckVer ? $lastCheckVer : '';
 				Plugin::StateSet( $state );
@@ -214,7 +214,7 @@ class PluginRmtCfg
 
 		if( !$bForce )
 		{
-			if( $bFirstTimeOnly && $lastCheckVer == '1.8.6' )
+			if( $bFirstTimeOnly && $lastCheckVer == '1.8.7' )
 				return( Gen::S_FALSE );
 
 			$lastUpdTime = @$data[ 'updTime' ];
@@ -233,7 +233,7 @@ class PluginRmtCfg
 			$args[ 'epid' ] = Gen::GetSiteId();
 			$args[ 'id' ] = 'wordpress-accelerator';
 			$args[ 'name' ] = 'Accelerator';
-			$args[ 'v' ] = '1.8.6';
+			$args[ 'v' ] = '1.8.7';
 			$args[ 'pk' ] = 'Base';
 			$args[ 'cfg' ] = '';
 			$args[ 'loc' ] = Wp::GetLocale();
@@ -250,7 +250,7 @@ class PluginRmtCfg
 			if( $data[ 'mdfTime' ] >= $timeMdf )
 			{
 				$data[ 'updTime' ] = $curUpdTime;
-				$data[ 'plgVer' ] = '1.8.6';
+				$data[ 'plgVer' ] = '1.8.7';
 				$data[ 'plgPk' ] = 'Base';
 
 				$hr = PluginOptions::Set( self::STG_VER, self::STG_ID, $data, __CLASS__ . '::' );
@@ -267,7 +267,7 @@ class PluginRmtCfg
 
 		$data[ 'mdfTime' ] = $timeMdf;
 		$data[ 'updTime' ] = $curUpdTime;
-		$data[ 'plgVer' ] = '1.8.6';
+		$data[ 'plgVer' ] = '1.8.7';
 		$data[ 'plgPk' ] = 'Base';
 
 		if( $timeMdf )
@@ -741,10 +741,10 @@ class Plugin
 		$rmtCfg = PluginRmtCfg::Get();
 
 		$urlProductInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductInfo' );
-		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.8.6' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
+		$urlAboutPluginImg = file_exists( __DIR__ . '/../Images/ProductLogo.png' ) ? add_query_arg( array( 'v' => '1.8.7' ), Plugin::FileUri( '../Images/ProductLogo.png', __FILE__ ) ) : null;
 		$urlAboutPluginDocs = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductDocs' );
 		$urlAboutPluginSupport = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlProductSupport' );
-		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.8.6' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
+		$url3rdPartySoft = file_exists( __DIR__ . '/../third-party-software.html' ) ? add_query_arg( array( 'v' => '1.8.7' ), Plugin::FileUri( '../third-party-software.html', __FILE__ ) ) : null;
 
 		$urlEula = null;
 
@@ -753,7 +753,7 @@ class Plugin
 		$res .= Ui::Tag( 'p' );
 
 		{
-			$version = esc_html( '1.8.6' );
+			$version = esc_html( '1.8.7' );
 
 			$res .= Ui::TagOpen( 'div' );
 
@@ -802,7 +802,7 @@ class Plugin
 	{
 		$rmtCfg = PluginRmtCfg::Get();
 
-		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.8.6' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
+		$urlAboutUsLogoImg = file_exists( __DIR__ . '/../Images/VendorLogo.png' ) ? add_query_arg( array( 'v' => '1.8.7' ), Plugin::FileUri( '../Images/VendorLogo.png', __FILE__ ) ) : null;
 		$urlMorePlugins = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMorePlugins' );
 		$urlMoreInfo = Plugin::RmtCfgFld_GetLoc( $rmtCfg, 'Links.UrlMain' );
 
@@ -915,12 +915,23 @@ class Plugin
 		return( $res );
 	}
 
-	static function Sett_SaveBtn( $name )
+	static function Sett_SaveBtn( $name, $full = true )
 	{
-		return(
-			Ui::Button( esc_html( Wp::GetLocString( 'Save Changes' ) ), true, $name, null, 'submit', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ) ) ) .
-			Ui::Button( esc_html( Wp::GetLocString( 'Restore' ) ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'window.location.href="' . add_query_arg( array( 'seraph_accel_settingsOp' => 'reset', '_' => time()  ), $_SERVER[ 'REQUEST_URI' ] ) . '"' ) )
-		);
+		$res = Ui::Button( esc_html( Wp::GetLocString( 'Save Changes' ) ), true, $name, null, 'submit', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em', 'vertical-align' => 'middle' ) ) );
+		if( !$full )
+			return( $res );
+
+		$urlAct = add_query_arg( array( 'action' => 'seraph_accel_act', 'fn' => '' ), get_admin_url( NULL, 'admin.php' ) );
+
+		$res .=
+			Ui::Button( esc_html( Wp::GetLocString( 'Restore' ) ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'window.location.href="' . add_query_arg( array( 'seraph_accel_settingsOp' => 'reset', '_' => time()  ), $_SERVER[ 'REQUEST_URI' ] ) . '"' ) ) .
+			Ui::Button( esc_html( Wp::GetLocString( 'Import' ) ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'jQuery("#seraph_accel_settings_import_file").trigger("click")' ) ) .
+			Ui::Button( esc_html( Wp::GetLocString( 'Export' ) ), false, null, null, 'button', array( 'class' => 'ctlSpaceAfter ctlSpaceVAfter', 'style' => array( 'min-width' => '7em' ), 'onclick' => 'seraph_accel.PluginAdmin.SettExport(this,"' . $urlAct . '")' ) ) .
+			Ui::Spinner( false, array( 'class' => 'ctlSpaceAfter', 'style' => array( 'display' => 'none' ) ) ) .
+			Ui::InputBox( 'file', 'seraph_accel_settings_import_file', null, array( 'style' => array( 'display' => 'none' ), 'accept' => '.json', 'onchange' => 'seraph_accel.PluginAdmin.SettImport(this,"' . $urlAct . '",this.files.length?this.files[0]:null)' ) ) .
+			'';
+
+		return( $res );
 	}
 
 	static function Sett_SaveResultBannerMsg( $hr, $opts = 0, $attrs = null, $errorCtxAlt = null )
@@ -1155,6 +1166,33 @@ class Plugin
 		Plugin::StateUpdateFlds( array( 'rateItRemind' => $v ) );
 	}
 
+	static private function _Sett_Import()
+	{
+		$data = file_get_contents( 'php://input' );
+		$data = @json_decode( $data, true );
+		if( !$data || @$data[ 't' ] != 'mdl:seraph_accel' )
+			return( false );
+
+		unset( $data[ 't' ] );
+
+		Plugin::SettCacheClear();
+		$sett = Plugin::SettGet( $data );
+
+		if( !isset( $sett[ PluginOptions::VERPREV ] ) )
+			$sett[ PluginOptions::VERPREV ] = PLUGIN_SETT_VER;
+
+		Plugin::SettSet( $sett );
+		return( true );
+	}
+
+	static private function _Sett_Export()
+	{
+		$sett = Plugin::SettGet();
+		unset( $sett[ PluginOptions::VERPREV ] );
+		$sett[ 't' ] = 'mdl:seraph_accel';
+		echo( @json_encode( $sett ) );
+	}
+
 	static private $_RateIt_ShouldShow = null;
 
 	static function _RateIt_ShouldShow()
@@ -1235,7 +1273,7 @@ class Plugin
 				return( null );
 
 			$verFrom = self::_PrevVer_GetInt( $plgVerPrev );
-			$verTo = self::_PrevVer_GetInt( '1.8.6' );
+			$verTo = self::_PrevVer_GetInt( '1.8.7' );
 			if( $verTo < $verFrom )
 				list( $verTo, $verFrom ) = array( $verFrom, $verTo );
 
@@ -1352,7 +1390,7 @@ class Plugin
 		$verLast = null;
 
 		if( !$verLast )
-			$verLast = '1.8.6';
+			$verLast = '1.8.7';
 
 		if( $plgVer == 'ext' )
 			$dwnldUrl = Gen::GetArrField( PluginRmtCfg::Get(), 'Links.UrlProductDownload' );
@@ -1361,9 +1399,9 @@ class Plugin
 			return;
 
 		if( $switch )
-			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.8.6.' . Gen::GetFileExt( $dwnldUrl );
+			$dwnldUrl = Gen::GetFileName( $dwnldUrl, true, true ) . '.1.8.7.' . Gen::GetFileExt( $dwnldUrl );
 
-		if( ( $switch || version_compare( $verLast, '1.8.6' ) > 0 ) && !isset( $value -> response[ Plugin::BASENAME ] ) )
+		if( ( $switch || version_compare( $verLast, '1.8.7' ) > 0 ) && !isset( $value -> response[ Plugin::BASENAME ] ) )
 		{
 			if( !isset( $value -> response ) )
 				$value -> response = array();
@@ -1379,7 +1417,7 @@ class Plugin
 		if( isset( $value -> response[ Plugin::BASENAME ] ) )
 		{
 			$obj = &$value -> response[ Plugin::BASENAME ];
-			if( !$switch && version_compare( $verLast, '1.8.6' ) > 0 )
+			if( !$switch && version_compare( $verLast, '1.8.7' ) > 0 )
 				$obj -> new_version	= $verLast;
 			$obj -> package = $dwnldUrl;
 
@@ -1408,7 +1446,7 @@ class Plugin
 			if( @self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] )
 				continue;
 
-			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.8.6', array( 'id' => Plugin::CmnScriptId( $id ) ) );
+			$res .= Ui::StyleInline( $filePath . '/' . $id . '.css', '1.8.7', array( 'id' => Plugin::CmnScriptId( $id ) ) );
 
 			self::$g_aAlreadyIncludedObj[ 'css' ][ $id ] = true;
 		}
@@ -1475,7 +1513,7 @@ class Plugin
 
 			$scrHndId = Plugin::CmnScriptId( $id );
 
-			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.8.6' );
+			wp_register_script( $scrHndId, add_query_arg( Plugin::GetFileUrlPackageParams(), $fileUrl . '/' . $id . '.js' ), $deps, '1.8.7' );
 			if( $id == 'Gen' )
 				Plugin::Loc_ScriptLoad( $scrHndId );
 			wp_enqueue_script( $scrHndId );
@@ -1620,6 +1658,15 @@ class Plugin
 
 		case 'rateItPostpone':
 			self::_RateIt_Set( true );
+			break;
+
+		case 'settImport':
+			if( !self::_Sett_Import() )
+				wp_die( '', 400 );
+			break;
+
+		case 'settExport':
+			self::_Sett_Export();
 			break;
 
 		default:
@@ -1897,7 +1944,7 @@ class Plugin
 
 							var sendDataUrl = "<?php echo( Gen::GetArrField( $rmtCfg, 'Questionnaires.SendAnswerUrlTpl' ) ); ?>";
 							sendDataUrl = sendDataUrl.replace( "{EndPointId}",					encodeURI( "<?php echo( Gen::GetSiteId() ); ?>" ) );
-							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.8.6" ) );
+							sendDataUrl = sendDataUrl.replace( "{PluginVersion}",				encodeURI( "1.8.7" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginMode}",					encodeURI( "base" ) );
 							sendDataUrl = sendDataUrl.replace( "{PluginPackage}",				encodeURI( "Base" ) );
 							sendDataUrl = sendDataUrl.replace( "{QuestionnaireId}",				encodeURI( "<?php echo( @$q[ 'id' ] ); ?>" ) );

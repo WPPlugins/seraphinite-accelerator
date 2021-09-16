@@ -567,7 +567,7 @@ function CacheOpUris( $siteId, $uris, $op, $priority = 0 )
 
 function CacheOpGetViewsHeaders( $settCache )
 {
-	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.8.6' ) );
+	$res = array( array( 'User-Agent' => 'seraph-accel-Agent/1.8.7' ) );
 
 	if( !@$settCache[ 'views' ] )
 		return( $res );
@@ -579,7 +579,7 @@ function CacheOpGetViewsHeaders( $settCache )
 			continue;
 
 		if( $agents = Gen::GetArrField( $viewsDeviceGrp, array( 'agents' ), array() ) )
-			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.8.6 (' . $agents[ 0 ] . ')' );
+			$res[] = array( 'User-Agent' => 'seraph-accel-Agent/1.8.7 (' . $agents[ 0 ] . ')' );
 	}
 
 	return( $res );
@@ -667,7 +667,7 @@ function CacheInitEnv( $sett, $init = true )
 				'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP_ACCEPT} image\\/webp' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(jpe|jpg|jpeg|png|gif)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.webp -f' . "\n\t" . 'RewriteRule ^(.*)\\.(jpe|jpg|jpeg|png|gif)$ $1\\.$2\\.webp [QSA]' . "\n" .
 				'</IfModule>' . "\n" .
 				'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(jpe|jpg|jpeg|png|gif)\\.webp$>' . "\n\t\t" . 'Header merge Vary Accept' . "\n" .
-				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=preoptimized;"' . "\n" : '' ) .
+				( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.7; state=preoptimized;"' . "\n" : '' ) .
 				"\t" . '</FilesMatch>' . "\n" .
 				'</IfModule>' . "\n" .
 
@@ -743,7 +743,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)br(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.br -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.br [QSA]' . "\n\t" . 'RewriteRule \\.css\\.br$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.br$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.br$>' . "\n\t\t" . 'Header set Content-Encoding br' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.7; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
@@ -755,7 +755,7 @@ function CacheInitEnv( $sett, $init = true )
 					'<IfModule mod_rewrite.c>' . "\n\t" . 'RewriteEngine On' . "\n\t" . 'RewriteCond %{HTTP:Accept-Encoding} (^|\\W)gzip(\\W|$)' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME} \\.(css|js)$' . "\n\t" . 'RewriteCond %{REQUEST_FILENAME}.gz -f' . "\n\t" . 'RewriteRule ^(.*)\\.(css|js)$ $1\\.$2\\.gz [QSA]' . "\n\t" . 'RewriteRule \\.css\\.gz$ - [T=text/css,E=no-gzip:1,E=no-brotli:1]' . "\n\t" . 'RewriteRule \\.js\\.gz$ - [T=application/javascript,E=no-gzip:1,E=no-brotli:1]' . "\n" .
 					'</IfModule>' . "\n" .
 					'<IfModule mod_headers.c>' . "\n\t" . '<FilesMatch \\.(js|css)\\.gz$>' . "\n\t\t" . 'Header set Content-Encoding gzip' . "\n\t\t" . 'Header merge Vary Accept-Encoding' . "\n" .
-					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.6; state=precompressed;"' . "\n" : '' ) .
+					( Gen::GetArrField( $sett, array( 'hdrTrace' ), false ) ? "\t\t" . 'Header set X-seraph-accel-Cache "1.8.7; state=precompressed;"' . "\n" : '' ) .
 					"\t" . '</FilesMatch>' . "\n" .
 					'</IfModule>' . "\n" .
 					'';
