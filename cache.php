@@ -38,7 +38,7 @@ function _Process( $sites, $args )
 
 	}
 
-	if( GetContCacheEarlySkipData( $path, $args ) )
+	if( GetContCacheEarlySkipData( $path, $pathIsDir, $args ) )
 		return( Gen::S_FALSE );
 
 	global $seraph_accel_g_cacheSkipData;
@@ -70,11 +70,7 @@ function _Process( $sites, $args )
 		$exclStatus = ContProcGetExclStatus( $siteId, $settCache, $path, $args, $varsOut );
 		if( $exclStatus )
 		{
-			if( @$sett[ 'hdrTrace' ] )
-				_ProcessOutHdrTrace( 'skipped', array_merge( array( 'reason' => $exclStatus ),
-					@$sett[ 'debugInfo' ] ? array( '_SERVER' => $_SERVER ) : array()
-				) );
-
+			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => $exclStatus ) );
 			return( Gen::S_FALSE );
 		}
 
@@ -104,6 +100,8 @@ function _Process( $sites, $args )
 	}
 
 	$objectId = '@';
+	if( $pathIsDir )
+		$objectId .= 'd';
 	if( !empty( $args ) )
 	{
 		$argsCumulative = '';
@@ -136,6 +134,7 @@ function _Process( $sites, $args )
 			return( Gen::S_IO_PENDING );
 		}
 
+		header( 'X-seraph-accel-prepskip: alreadyProcessing' );
 		return( Gen::S_OK );
 	}
 
@@ -191,7 +190,7 @@ function _Process( $sites, $args )
 					if( $asyncRevalidate )
 					{
 
-						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) );
+						$seraph_accel_g_cacheSkipData = array( 'revalidating-begin', array( 'dscFile' => substr( $seraph_accel_g_dscFile, strlen( $cacheRootPath ) ) ) );
 						return( Gen::S_FALSE );
 					}
 
@@ -279,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.8.7;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8.8;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -811,6 +810,17 @@ function CacheContentStart( $tmCur, &$dscFileTm )
 function _CbContentFinishSkip( $content )
 {
 	global $seraph_accel_g_cacheSkipData;
+	global $seraph_accel_g_prepPrms;
+
+	if( $seraph_accel_g_prepPrms )
+	{
+
+		$httpCode = http_response_code();
+		if( $httpCode >= 300 && $httpCode < 400 )
+			http_response_code( 200 );
+	}
+
+	$skipStatus = Gen::GetArrField( @$seraph_accel_g_cacheSkipData[ 1 ], array( 'reason' ), '' );
 
 	if( $seraph_accel_g_cacheSkipData[ 0 ] === 'revalidating-begin' )
 	{
@@ -818,7 +828,7 @@ function _CbContentFinishSkip( $content )
 
 		$cacheSkipData = $seraph_accel_g_cacheSkipData;
 		$seraph_accel_g_cacheSkipData = null;
-		if( !GetContCacheEarlySkipData( $path, $args ) )
+		if( !GetContCacheEarlySkipData( $path, $pathIsDir, $args ) )
 		{
 			$skipStatus = ContProcGetSkipStatus( $content );
 			if( $skipStatus )
@@ -844,6 +854,9 @@ function _CbContentFinishSkip( $content )
 	if( @$sett[ 'hdrTrace' ] )
 		_ProcessOutHdrTrace( $seraph_accel_g_cacheSkipData[ 0 ], @$seraph_accel_g_cacheSkipData[ 1 ] );
 
+	if( $seraph_accel_g_prepPrms )
+		header( 'X-seraph-accel-prepskip: ' . $skipStatus );
+
 	return( $content );
 }
 
@@ -868,13 +881,16 @@ function _CbContentFinish( $content )
 
 			$httpCode = http_response_code();
 			if( $httpCode >= 300 && $httpCode < 400 )
-				header( 'HTTP/1.1 200 OK' );
+				http_response_code( 200 );
 		}
 
 		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
 			_ProcessOutHdrTrace( 'skipped', array( 'reason' => $skipStatus ) );
 
 		CacheDscWriteCancel();
+
+		if( $seraph_accel_g_prepPrms )
+			header( 'X-seraph-accel-prepskip: ' . $skipStatus );
 
 		return( $content );
 	}
@@ -885,8 +901,13 @@ function _CbContentFinish( $content )
 
 	if( !$dsc )
 	{
+		$skipStatus = 'dscFileUpdateError';
 		if( !$seraph_accel_g_jkfjkexiydyved && @$sett[ 'hdrTrace' ] )
-			_ProcessOutHdrTrace( 'skipped', array( 'reason' => 'dscFileUpdateError' ), $seraph_accel_g_dscFile );
+			_ProcessOutHdrTrace( 'skipped', array( 'reason' => $skipStatus ), $seraph_accel_g_dscFile );
+
+		if( $seraph_accel_g_prepPrms )
+			header( 'X-seraph-accel-prepskip: ' . $skipStatus );
+
 		return( $content );
 	}
 

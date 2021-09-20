@@ -370,7 +370,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.7', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.8', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -690,7 +690,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.7' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.8' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -846,6 +846,7 @@ add_action( 'seraph_accel_cacheClearPeriodically',
 
 function GetStatusContent( $info = null )
 {
+
 	$isPaidLockedContent = false;
 
 	$res = '';
@@ -1018,11 +1019,20 @@ function GetQueueContent( $nMaxItems )
 
 			case 2:
 				$hr = @$data[ 'hr' ];
-				$httpCode = Net::GetResponseCodeFromHr( $hr );
-				if( $httpCode )
-					$error = $httpCode;
+				$error = @$data[ 'r' ];
+				if( !$error )
+				{
+					$httpCode = Net::GetResponseCodeFromHr( $hr );
+					if( $httpCode )
+						$error = $httpCode;
+					else
+						$error = sprintf( '0x%08X', $hr );
+				}
 				else
-					$error = sprintf( '0x%08X', $hr );
+				{
+					if( strpos( $error, 'httpCode:' ) === 0 )
+						$error = substr( $error, 9 );
+				}
 
 				if( $hr == Gen::S_OK )
 				{
@@ -1157,7 +1167,6 @@ function OnApi_CacheOp( $args )
 		$posAnch = strpos( $uri, '#' );
 		if( $posAnch !== false )
 			$uri = substr( $uri, 0, $posAnch );
-		$uri = trim( $uri, '/' );
 		$res = CacheOpUris( $siteId, $uri, $op, 0 );
 		break;
 	}
@@ -1166,6 +1175,9 @@ function OnApi_CacheOp( $args )
 
 function OnAdminApi_CacheOpBegin( $args )
 {
+	if( isset( $args[ 'uri' ] ) )
+		$args[ 'uri' ] = rawurlencode( $args[ 'uri' ] );
+
 	$ts = '' . microtime( true );
 	$urlApi = Plugin::GetApiUri( 'CacheOp', array_merge( $args, array( '_nonce' => hash_hmac( 'md5', $ts, NONCE_SALT ), '_' => $ts ) ), null );
 	$res = wp_remote_get( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false ) );

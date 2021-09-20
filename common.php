@@ -314,7 +314,7 @@ function SetCacheSessionSrvState( $dirSesss, $stateId )
 	return( Gen::S_OK );
 }
 
-function GetContCacheEarlySkipData( &$path, &$args )
+function GetContCacheEarlySkipData( &$path, &$pathIsDir, &$args )
 {
 	global $seraph_accel_g_cacheSkipData;
 
@@ -350,7 +350,12 @@ function GetContCacheEarlySkipData( &$path, &$args )
 		else
 			$args = array();
 
-		$path = strtolower( trim( $path, '/' ) );
+		$path = strtolower( ltrim( $path, '/' ) );
+		if( substr( $path, -1 ) == '/' )
+		{
+			$pathIsDir = true;
+			$path = rtrim( $path, '/' );
+		}
 
 		if( strpos( $path, 'robots.txt' ) !== false )
 			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'robots' ) );
@@ -671,7 +676,7 @@ function _QueueProcessItems( $per = false )
 		$id = @$item[ 'id' ];
 
 		$urlApi = Plugin::GetApiUri( 'CacheProcessItem', array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'id' => $id, '_' => microtime( true ) ), null );
-		$res = wp_remote_get( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false, 'cookies' => $_COOKIE ) );
+		$res = wp_remote_get( $urlApi, array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false ) );
 
 	}
 
@@ -688,10 +693,11 @@ function CacheInitQueueProcessor()
 
 }
 
-function CachePushQueueProcessor( $next = false )
+function CachePushQueueProcessor( $next = false, $immediately = false )
 {
+
 	$procInterval = 0;
-	if( $next )
+	if( $next && !$immediately )
 	{
 		$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
 		$procInterval = @$settCache[ 'procInterval' ];
@@ -727,7 +733,7 @@ function OnApi_CacheProcessItem( $args )
 	if( !$id )
 		return;
 
-	$item = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'prior', 'data' ), 1, array( 'id' => $id ) );
+	$item = DbTbl::GetRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'prior', 'tm', 'data' ), 1, array( 'id' => $id ) );
 	if( !$item )
 		return;
 
@@ -747,18 +753,38 @@ function OnApi_CacheProcessItem( $args )
 
 	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => $tmCur ) ) ) ) ), @$data[ 'u' ] );
 
-	$requestRes = Wp::RemoteGet( $url, array( 'timeout' => 300, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
+	$requestRes = Wp::RemoteGet( $url, array( 'redirection' => 0, 'timeout' => 300, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
 	$tmFinish = microtime( true );
+
+	$redir = false;
+	if( !@$data[ 'f' ] && ( $urlRedir = trim( wp_remote_retrieve_header( $requestRes, 'location' ) ) ) )
+	{
+		$redirIdx = isset( $data[ 'rdr' ] ) ? $data[ 'rdr' ] : 0;
+		if( $redirIdx <= 4 )
+			if( CachePostPreparePageEx( remove_query_arg( array( 'seraph_accel_prep' ), $urlRedir ), $item[ 'prior' ], @$data[ 'h' ], false, $item[ 'tm' ], $redirIdx + 1 ) )
+				$redir = true;
+	}
+
 	$data[ 'td' ] = $tmFinish - $tmCur;
 	$data[ 'p' ] = $item[ 'prior' ];
 
 	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
 	if( $hr != Gen::S_OK )
 		$data[ 'hr' ] = $hr;
+	else
+	{
+		$skipStatus = trim( wp_remote_retrieve_header( $requestRes, 'X-seraph-accel-prepskip' ) );
+		if( $skipStatus )
+		{
+			$data[ 'hr' ] = Gen::S_FALSE;
+			$data[ 'r' ] = $skipStatus;
+		}
+	}
 
 	DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 2, 'tm' => $tmFinish, 'prior' => 0, 'data' => Gen::Serialize( $data ) ), array( 'id' => $id, 'state' => 1 ) );
 	update_option( 'seraph_accel_procEndLastTime', ( int )$tmFinish );
-	CachePushQueueProcessor( true );
+	CachePushQueueProcessor( true, $redir );
+
 }
 
 function CacheInitQueueTable( $force = false )
@@ -779,9 +805,12 @@ function CacheInitQueueTable( $force = false )
 	Plugin::DataSet( $data );
 }
 
-function CachePostPreparePageEx( $url, $priority, $headers = null, $force = false )
+function CachePostPreparePageEx( $url, $priority, $headers = null, $force = false, $time = null, $redirIdx = null )
 {
 	$settCache = Gen::GetArrField( Plugin::SettGet(), array( 'cache' ), array() );
+
+	if( $time === null )
+		$time = microtime( true );
 
 	if( !is_array( $headers ) )
 		$headers = array();
@@ -800,7 +829,12 @@ function CachePostPreparePageEx( $url, $priority, $headers = null, $force = fals
 	}
 
 	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 2 ) );
-	$res = !!DbTbl::InsertRow( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 0, 'prior' => $priority, 'tm' => microtime( true ), 'data' => Gen::Serialize( array( 'u' => $url, 'f' => $force, 'h' => $headers, 'v' => $viewName ) ) ) );
+
+	$data = array( 'u' => $url, 'f' => $force, 'h' => $headers, 'v' => $viewName );
+	if( $redirIdx )
+		$data[ 'rdr' ] = $redirIdx;
+
+	$res = !!DbTbl::InsertRow( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'id' => $id, 'state' => 0, 'prior' => $priority, 'tm' => $time, 'data' => Gen::Serialize( $data ) ) );
 
 	return( $res );
 }
@@ -814,6 +848,7 @@ function CachePostPreparePage( $url, $priority, $headers = null, $force = false 
 function CachePrepareQueueDelete()
 {
 	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 0 ) );
+	DbTbl::DeleteRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 2 ) );
 }
 
 function GetExtContents( $url, $userAgentCmn = true, $timeout = 30 )

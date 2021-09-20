@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: seraphinite-accelerator 1.8.7\n"
+"Project-Id-Version: seraphinite-accelerator 1.8.8\n"
 "Report-Msgid-Bugs-To: support@s-sols.com\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1316,14 +1316,17 @@ msgctxt "admin.Settings_Styles_NotCrit"
 msgid "Lbl"
 msgstr ""
 
+# Automatically, excluding specified CSS selectors
 msgctxt "admin.Settings_Styles_NotCrit"
 msgid "Auto"
 msgstr ""
 
+# Manual
 msgctxt "admin.Settings_Styles_NotCrit"
 msgid "Manual"
 msgstr ""
 
+# Regular expression for CSS selector
 msgctxt "admin.Settings_Styles_NotCrit"
 msgid "AutoExclPhlr"
 msgstr ""

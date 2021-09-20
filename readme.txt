@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.8.7
+Stable tag: 1.8.8
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -124,11 +124,20 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 
 == Changelog ==
 
+= 1.8.8 =
+
+Fixes:
+
+* HTML's UTF-8 symbols are encoded incorrectly under some hostings.
+* Styles that contain %7B%7Bid%7D%7D or similar are parsed incorrectly.
+* URLs are ended and not ended with slash are interpreted as the same.
+* Unable to upgrade Extended and Premium version.
+
 = 1.8.7 =
 
 Improvements:
 
-* Import/export settings.
+* Import/export of settings.
 
 = 1.8.6 =
 
