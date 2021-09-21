@@ -370,7 +370,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.8', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=1.8.9', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -690,7 +690,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.8' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '1.8.9' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 
@@ -851,11 +851,14 @@ function GetStatusContent( $info = null )
 
 	$res = '';
 
+	$siteId = 'm';
+
 	if( !is_array( $info ) || @$info[ 'v' ] != PLUGIN_STAT_VER )
 		$info = null;
 
 	$res .= Ui::SettBlock_Begin( array( 'class' => 'compact' ) );
 	{
+
 		$res .= Ui::SettBlock_Item_Begin( esc_html_x( 'ObjCountLbl', 'admin.Manage_Status', 'seraphinite-accelerator' ) );
 		{
 			$res .= Ui::Label( $info ? $info[ 'nObj' ] : '-' );
@@ -1163,7 +1166,11 @@ function OnApi_CacheOp( $args )
 			Plugin::StateUpdateFlds( array( 'settChangedUpdateCache' => null ) );
 		break;
 	case 'uri':
-		$uri = Net::Url2Uri( Wp::SanitizeUrl( @$args[ 'uri' ] ), true );
+		$uri = Wp::SanitizeUrl( @$args[ 'uri' ] );
+		if( !$uri )
+			$uri = get_site_url( null );
+
+		$uri = Net::Url2Uri( $uri, true );
 		$posAnch = strpos( $uri, '#' );
 		if( $posAnch !== false )
 			$uri = substr( $uri, 0, $posAnch );

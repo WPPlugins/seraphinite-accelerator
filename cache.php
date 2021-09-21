@@ -67,7 +67,7 @@ function _Process( $sites, $args )
 	}
 
 	{
-		$exclStatus = ContProcGetExclStatus( $siteId, $settCache, $path, $args, $varsOut );
+		$exclStatus = ContProcGetExclStatus( $siteId, $settCache, $path, $args, $varsOut, true, !$seraph_accel_g_prepPrms );
 		if( $exclStatus )
 		{
 			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => $exclStatus ) );
@@ -278,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 1.8.8;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 1.8.9;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )

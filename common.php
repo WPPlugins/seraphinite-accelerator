@@ -314,6 +314,39 @@ function SetCacheSessionSrvState( $dirSesss, $stateId )
 	return( Gen::S_OK );
 }
 
+function Tof_GetFileData( $dir, $id )
+{
+	$data = @unserialize( @file_get_contents( $dir . '/' . $id ) );
+	if( !is_array( $data ) )
+		$data = array();
+	return( $data );
+}
+
+function Tof_SetFileData( $dir, $id, $data )
+{
+	$hr = Gen::MakeDir( $dir, true );
+	if( Gen::HrFail( $hr ) )
+		return( $hr );
+
+	$fileTmp = tempnam( $dir, $id );
+	if( !$fileTmp )
+		return( Gen::E_FAIL );
+
+	if( @file_put_contents( $fileTmp, @serialize( $data ) ) === false )
+	{
+		@unlink( $fileTmp );
+		return( Gen::E_FAIL );
+	}
+
+	if( !@rename( $fileTmp, $dir . '/' . $id ) )
+	{
+		@unlink( $fileTmp );
+		return( Gen::E_FAIL );
+	}
+
+	return( Gen::S_OK );
+}
+
 function GetContCacheEarlySkipData( &$path, &$pathIsDir, &$args )
 {
 	global $seraph_accel_g_cacheSkipData;
@@ -368,17 +401,18 @@ function GetContCacheEarlySkipData( &$path, &$pathIsDir, &$args )
 	return( $seraph_accel_g_cacheSkipData );
 }
 
-function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $adjustArgs = true )
+function ContProcGetExclStatus( $siteId, $settCache, $path, &$args, &$varsOut, $adjustArgs = true, $adjustStat = true )
 {
 	global $seraph_accel_g_contProcGetExclStatus;
 
 	if( $seraph_accel_g_contProcGetExclStatus !== null )
 		return( $seraph_accel_g_contProcGetExclStatus );
 
+	$tmCur = Gen::GetCurRequestTime();
+
 	$seraph_accel_g_contProcGetExclStatus = false;
 	$varsOut = array();
 
-	$tmCur = Gen::GetCurRequestTime();
 	$userAgent = strtolower( @$_SERVER[ 'HTTP_USER_AGENT' ] );
 
 	$varsOut[ 'tmCur' ] = $tmCur;
