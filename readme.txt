@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 1.8.9
+Stable tag: 2.0
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -16,6 +16,7 @@ Turns on site high speed to be attractive for people and search engines.
 
 Turns on site high speed to be attractive for people and search engines. See more [how to use it](https://www.s-sols.com/docs/wordpress/accelerator/getting-started-accel).
 
+**TO USE FREE ADDITIONAL FEATURES PLEASE INSTALL THE FREE EXTENDED PLUGIN VERSION BY FOLLOWING ONSCREEN PLUGIN'S INSTRUCTIONS.**
 **THERE IS A FREE 2-WEEK TRIAL PERIOD FOR THE PREMIUM VERSION!**
 
 We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphinite-accelerator/reviews?rate=5#new-post) to share experience about your site speed - it helps improving the plugin.
@@ -41,7 +42,7 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 *	**No site registration and quoting**
 	There is no any site registration and no time or page count quota.
 
-**Premium features**
+**Free additional features**
 
 *	**Multiple CDN**
 	Rearrange balance on multiple [CDN](https://www.s-sols.com/docs/wordpress/accelerator/settings-cdn-accel)s to be faster and decrease costs.
@@ -59,6 +60,17 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 	Lazy loading of [images](https://www.s-sols.com/docs/wordpress/accelerator/settings-images-accel#lazy_load), [video](https://www.s-sols.com/docs/wordpress/accelerator/settings-frames-accel#lazy_load), [frames](https://www.s-sols.com/docs/wordpress/accelerator/settings-frames-accel#lazy_load), [fonts](https://www.s-sols.com/docs/wordpress/accelerator/settings-styles-accel#fonts).
 *	**Scripts load optimization**
 	[Java-scripts](https://www.s-sols.com/docs/wordpress/accelerator/settings-scripts-accel#general) and [styles (CSS)](https://www.s-sols.com/docs/wordpress/accelerator/settings-styles-accel#general) lazy loading, inlining, and deferring.
+
+**Premium features**
+
+*	**No page views limits**
+	There is no limit of 5000 page views per month.
+*	**No banner**
+	There is no banner at the bottom of the site.
+*	**No promotions**
+	No promotions of other related plugins.
+*	**Support**
+	Personal prioritized [support](https://www.s-sols.com/support).
 
 [More details](https://www.s-sols.com/products/wordpress/accelerator).
 
@@ -123,6 +135,17 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 2.0 =
+
+Behavior changes:
+
+* Now free version is full with limits to page visits and product's banner on each page.
+
+Improvements:
+
+* LazyLoad image exclusions now apply to iframe.
+* The support button now opens the site page instead of the email client.
 
 = 1.8.9 =
 

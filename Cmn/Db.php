@@ -64,7 +64,10 @@ class DbTbl
 		$query .= "\n" . ') ' . $charset_collate . ';';
 
 		require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
+
+		$suppress = $wpdb -> suppress_errors();
 		dbDelta( $query );
+		$wpdb -> suppress_errors( $suppress );
 	}
 
 	static function Delete( $id )
