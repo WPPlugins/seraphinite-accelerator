@@ -661,7 +661,7 @@ function _QueueProcessItems( $per = false )
 		foreach( $items as $item )
 		{
 			$tmDur = $tmCur - $item[ 'tm' ];
-			if( $tmDur <= 300 )
+			if( $tmDur <= 600 )
 				$nMaxItems --;
 			else
 			{
@@ -778,7 +778,7 @@ function OnApi_CacheProcessItem( $args )
 		return;
 
 	ignore_user_abort( true );
-	set_time_limit( 300 + 30 );
+	set_time_limit( 600 + 30 );
 
 	$tmCur = microtime( true );
 
@@ -787,7 +787,7 @@ function OnApi_CacheProcessItem( $args )
 
 	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => $tmCur ) ) ) ) ), @$data[ 'u' ] );
 
-	$requestRes = Wp::RemoteGet( $url, array( 'redirection' => 0, 'timeout' => 300, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
+	$requestRes = Wp::RemoteGet( $url, array( 'redirection' => 0, 'timeout' => 600, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
 	$tmFinish = microtime( true );
 
 	$redir = false;
@@ -804,7 +804,11 @@ function OnApi_CacheProcessItem( $args )
 
 	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
 	if( $hr != Gen::S_OK )
+	{
 		$data[ 'hr' ] = $hr;
+		if( is_wp_error( $requestRes ) )
+			$data[ 'r' ] = $requestRes -> get_error_message();
+	}
 	else
 	{
 		$skipStatus = trim( wp_remote_retrieve_header( $requestRes, 'X-seraph-accel-prepskip' ) );

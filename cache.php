@@ -34,7 +34,7 @@ function _Process( $sites, $args )
 	if( $seraph_accel_g_prepPrms )
 	{
 		ignore_user_abort( true );
-		set_time_limit( 300 );
+		set_time_limit( 600 );
 
 	}
 
@@ -278,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 2.0;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 2.0.1;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -791,7 +791,7 @@ function CacheContentStart( $tmCur, &$dscFileTm )
 			return( false );
 
 		$dscFilePendingTm = @filemtime( $seraph_accel_g_dscFilePending );
-		if( $dscFilePendingTm !== false && ( $tmCur - $dscFilePendingTm < 300 ) )
+		if( $dscFilePendingTm !== false && ( $tmCur - $dscFilePendingTm < 600 ) )
 			return( false );
 
 		@unlink( $seraph_accel_g_dscFilePending );

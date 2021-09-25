@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 2.0
+Stable tag: 2.0.1
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -135,6 +135,16 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 2.0.1 =
+
+Improvements:
+
+* Processing timeout has been increased to 10 minutes for heavy pages.
+
+Fixes:
+
+* Pageview statistics counts REST API calls.
 
 = 2.0 =
 
