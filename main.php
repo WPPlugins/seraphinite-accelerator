@@ -370,7 +370,7 @@ function OnInitAdminMode()
 		function()
 		{
 
-			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=2.0.1', __FILE__ ) );
+			add_menu_page( Plugin::GetPluginString( 'TitleLong' ), Plugin::GetNavMenuTitle(), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage', Plugin::FileUri( 'icon.png?v=2.0.2', __FILE__ ) );
 			add_submenu_page( 'seraph_accel_manage', _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), _x( 'Title', 'admin.Manage', 'seraphinite-accelerator' ), 'publish_posts', 'seraph_accel_manage', 'seraph_accel\\_ManagePage' );
 			add_submenu_page( 'seraph_accel_manage', Wp::GetLocString( 'Settings' ), Wp::GetLocString( 'Settings' ), 'manage_options', 'seraph_accel_settings', 'seraph_accel\\_SettingsPage' );
 		}
@@ -465,6 +465,21 @@ function OnInitAdminMode()
 						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_DisplayConflict_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), $contRemindRefreshCache, $plg[ 'Name' ], Wp::GetLocString( 'JS WebP Rewriting', null, 'ewww-image-optimizer' ) ) ) ) );
 				}
 
+				$plg = @$availablePlugins[ 'rocket-lazy-load' ];
+				if( $plg )
+				{
+					if( $isScriptsDelayLoadEnabled )
+						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_DisplayConflict_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), $contRemindRefreshCache, $plg[ 'Name' ], $plg[ 'Name' ] ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'a3-lazy-load' ];
+				if( $plg )
+				{
+					$plgOpts = get_option( 'a3_lazy_load_global_settings' );
+					if( $isScriptsDelayLoadEnabled && Gen::GetArrField( $plgOpts, 'a3l_apply_lazyloadxt' ) )
+						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_DisplayConflict_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), $contRemindRefreshCache, $plg[ 'Name' ], Wp::GetLocString( 'Enable Lazy Load', null, 'a3-lazy-load' ) ) ) ) );
+				}
+
 				$plg = @$availablePlugins[ 'optimole-wp' ];
 				if( $plg )
 				{
@@ -514,6 +529,16 @@ function OnInitAdminMode()
 					$plgOpts = get_option( 'wphb_settings' );
 					if( Gen::GetArrField( $plgOpts, 'page_cache/enabled', null, '/' ) )
 						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Page Caching', null, 'hummingbird-performance' ) ) ) ) );
+				}
+
+				$plg = @$availablePlugins[ 'jetpack' ];
+				if( $plg )
+				{
+					$plgOpts = Gen::GetArrField( get_option( 'jetpack_active_modules' ), array( '' ), array() );
+					if( in_array( 'photon', $plgOpts ) )
+						echo( Ui::BannerMsg( Ui::MsgErr, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_Conflict_%1$s%2$s', 'admin.Notice', 'seraphinite-accelerator' ), $plg[ 'Name' ], Wp::GetLocString( 'Enable site accelerator', null, 'jetpack' ) ) ) ) );
+					if( $isScriptsDelayLoadEnabled && in_array( 'lazy-images', $plgOpts ) )
+						echo( Ui::BannerMsg( Ui::MsgWarn, Ui::Tag( 'strong', Plugin::GetPluginString( 'TitleFull' ) ) . Ui::Tag( 'p', sprintf( _x( '3rdSett_DisplayConflict_%1$s%2$s%3$s', 'admin.Notice', 'seraphinite-accelerator' ), $contRemindRefreshCache, $plg[ 'Name' ], Wp::GetLocString( 'Enable Lazy Loading for images', null, 'jetpack' ) ) ) ) );
 				}
 			}
 		}
@@ -698,7 +723,7 @@ function _OnContentTest( $buffer )
 function _ManagePage()
 {
 	Plugin::CmnScripts( array( 'Cmn', 'Gen', 'Ui', 'Net', 'AdminUi' ) );
-	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '2.0.1' );
+	wp_enqueue_script( Plugin::ScriptId( 'Admin' ), add_query_arg( Plugin::GetFileUrlPackageParams(), Plugin::FileUri( 'Admin.js', __FILE__, true ) ), array_merge( array( 'jquery' ), Plugin::CmnScriptId( array( 'Cmn', 'Gen', 'Ui', 'Net' ) ) ), '2.0.2' );
 
 	Plugin::DisplayAdminFooterRateItContent();
 

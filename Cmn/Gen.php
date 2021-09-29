@@ -33,6 +33,11 @@ class Gen
 	const E_ALREADY_EXISTS							= 0x800700B7;
 	const E_TIMEOUT									= 0x800705B4;
 
+	const SevInfo					= 0;
+	const SevSucc					= 1;
+	const SevWarn					= 2;
+	const SevErr					= 3;
+
 	static function HrCorrect( $hr )
 	{
 		if( $hr < 0 )
@@ -580,6 +585,57 @@ class Gen
 		return( true );
 	}
 
+	static function CopyDir( $path, $pathNew )
+	{
+		if( Gen::HrFail( Gen::MakeDir( $pathNew, true ) ) )
+			return( false );
+
+		$ctx = array( 'pathNew' => $pathNew );
+		Gen::DirEnum( $path, $ctx,
+			function( $path, $file, &$ctx )
+			{
+				$path = $path . '/' . $file;
+				$pathNew = $ctx[ 'pathNew' ] . '/' . $file;
+				if( @is_dir( $path ) )
+				{
+					if( !Gen::CopyDir( $path, $pathNew ) )
+						$ctx[ 'notAll' ] = true;
+				}
+				else if( !@copy( $path, $pathNew ) )
+					$ctx[ 'notAll' ] = true;
+
+				return( true );
+			}
+		);
+
+		return( !@$ctx[ 'notAll' ] );
+	}
+
+	static function DelDir( $path )
+	{
+		$notAll = array();
+		Gen::DirEnum( $path, $notAll,
+			function( $path, $file, &$notAll )
+			{
+				$path = $path . '/' . $file;
+				if( @is_dir( $path ) )
+				{
+					if( !Gen::DelDir( $path ) )
+						$notAll = true;
+				}
+				else if( !@unlink( $path ) )
+					$notAll = true;
+
+				return( true );
+			}
+		);
+
+		if( $notAll )
+			return( false );
+
+		return( @rmdir( $path ) );
+	}
+
 	static function FileOpenWithMakeDir( &$h, $filename, $mode, $use_include_path = false )
 	{
 		$h = @fopen( $filename, $mode, $use_include_path );
@@ -844,6 +900,40 @@ class Gen
 		Gen::CallFunc( 'fastcgi_finish_request' );
 	}
 
+	static function LogWrite( $file, $text, $severity = Gen::SevInfo )
+	{
+		switch( $severity )
+		{
+		case Gen::SevSucc:	$severity = 'S'; break;
+		case Gen::SevWarn:	$severity = 'W'; break;
+		case Gen::SevErr:	$severity = 'E'; break;
+		default:			$severity = 'I'; break;
+		}
+
+		$text = gmdate( 'd M Y H:i:s', time() ) . ' GMT <' . $severity . '>' . "\t" . $text . "\r\n";
+
+		Gen::FileOpenWithMakeDir( $stm, $file, 'a' );
+		if( !$stm )
+			return;
+
+		@fwrite( $stm, $text );
+		@fclose( $stm );
+	}
+}
+
+class AnyObj
+{
+	public function __construct( array $args = array() )
+	{
+		foreach( $args as $argId => $arg )
+			$this -> { $argId } = $arg;
+	}
+
+	public function __call( $method, $args )
+	{
+		array_splice( $args, 0, 0, array( $this ) );
+		return( call_user_func_array( $this -> { $method }, $args ) );
+	}
 }
 
 class Lang
@@ -944,7 +1034,7 @@ class Net
 	const E_TIMEOUT									= 0x800C2EE2;
 
 	const E_HTTP_STATUS_BEGIN						= 0x100;
-	const E_HTTP_STATUS_END							= 0x300;
+	const E_HTTP_STATUS_END							= 0x400;
 
 	static function GetHrFromResponseCode( $code, $soft = false )
 	{
@@ -993,12 +1083,20 @@ class Net
 		return( ( ( $withScheme && @$siteUrlParts[ 'scheme' ] ) ? ( $siteUrlParts[ 'scheme' ] . '://' ) : '' ) . @$siteUrlParts[ 'host' ] . ( empty( $port ) ? '' : ( ':' . $port ) ) );
 	}
 
-	static function GetUrlWithoutProto( $url )
+	static function GetUrlWithoutProtoEx( $url, &$proto )
 	{
 		$pos = strpos( $url, '://' );
 		if( $pos === false )
 			return( $url );
+
+		$proto = substr( $url, 0, $pos );
 		return( substr( $url, $pos + 3 ) );
+	}
+
+	static function GetUrlWithoutProto( $url )
+	{
+		$proto = '';
+		return( Net::GetUrlWithoutProtoEx( $url, $proto ) );
 	}
 
 	static function Url2Uri( $url, $siteUrlRelative = false )

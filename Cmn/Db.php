@@ -82,7 +82,7 @@ class DbTbl
 
 		if( $where )
 		{
-			$where = self::_process_fields( $id, $where, self::_GetFormat( $where ) );
+			$where = self::_process_fields( $where, self::_GetFormat( $where ) );
 			if( false === $where )
 				return( false );
 		}
@@ -154,6 +154,71 @@ class DbTbl
 		return( $wpdb -> update( $id, $data, $where, self::_GetFormat( $data ), self::_GetFormat( $where ) ) );
 	}
 
+	static function InsertUpdateRow( $id, $key, $data, $dataEx )
+	{
+
+		global $wpdb;
+
+		{
+			$key = self::_process_fields( $key, self::_GetFormat( $key ) );
+			if( false === $key )
+				return( false );
+		}
+
+		{
+			$data = self::_process_fields( $data, self::_GetFormat( $data ) );
+			if( false === $data )
+				return( false );
+		}
+
+		{
+			$dataEx = self::_process_fields( $dataEx, self::_GetFormat( $dataEx ) );
+			if( false === $dataEx )
+				return( false );
+		}
+
+		$fields = array();
+		$formats = array();
+		$fieldsUpdate = array();
+		$values = array();
+
+		foreach( $key as $field => $value )
+		{
+			$fields[] = $field;
+			$formats[] = $value[ 'format' ];
+			$values[] = $value[ 'value' ];
+		}
+
+		foreach( $data as $field => $value )
+		{
+			$fields[] = $field;
+			$formats[] = $value[ 'format' ];
+			$values[] = $value[ 'value' ];
+		}
+
+		foreach( $dataEx as $field => $value )
+		{
+			$fields[] = $field;
+			$formats[] = $value[ 'format' ];
+			$values[] = $value[ 'value' ];
+		}
+
+		foreach( $dataEx as $field => $value )
+		{
+			$fieldsUpdate[] = "`$field` = " . $value[ 'format' ];
+			$values[] = $value[ 'value' ];
+		}
+
+		$fields = '`' . implode( '`, `', $fields ) . '`';
+		$formats = implode( ', ', $formats );
+		$fieldsUpdate = implode( ', ', $fieldsUpdate );
+
+		$sql = "INSERT INTO `$id` ($fields) VALUES ($formats) ON DUPLICATE KEY UPDATE $fieldsUpdate";
+
+		return( $wpdb -> query( $wpdb -> prepare( $sql, $values ) ) );
+
+	}
+
 	static function DeleteRows( $id, $where = null )
 	{
 		global $wpdb;
@@ -193,11 +258,11 @@ class DbTbl
 		return( $formats );
 	}
 
-	protected static function _process_fields( $table, $data, $format )
+	protected static function _process_fields( $data, $format )
 	{
 		global $wpdb;
 
-		$formats          = (array) $format;
+		$formats          = ( array )$format;
 		$original_formats = $formats;
 
 		foreach( $data as $field => $value )
@@ -219,7 +284,7 @@ class DbTbl
 			$data[ $field ] = $value;
 		}
 
-		return $data;
+		return( $data );
 	}
 }
 

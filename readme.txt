@@ -5,7 +5,7 @@ Tags: optimize,pagespeed,performance,speed up,cache
 Requires PHP: 7.0
 Requires at least: 4.5
 Tested up to: 5.8
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later (if another license is not provided)
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Privacy policy: https://www.s-sols.com/privacy-policy
@@ -135,6 +135,20 @@ We kindly ask you to [post reviews](https://wordpress.org/support/plugin/seraphi
 14. Settings - Advanced.
 
 == Changelog ==
+
+= 2.0.2 =
+
+Improvements:
+
+* Warning about conflict lazy loading settings with 'a3 Lazy Load' and 'Lazy Load - Optimize Images'.
+* Warning about conflict settings with 'Jetpack'.
+* When the page display limit is reached, switch to simple caching mode.
+
+Fixes:
+
+* CSS colors with variables are parsed incorrectly.
+* HTML's UTF-8 symbols are encoded incorrectly under some hostings.
+* Showing 0x8019030C error code instead of HTTP 524.
 
 = 2.0.1 =
 

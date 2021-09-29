@@ -394,7 +394,7 @@ function GetContCacheEarlySkipData( &$path, &$pathIsDir, &$args )
 			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'robots' ) );
 		else if( strpos( $path, '.htaccess' ) !== false )
 			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'htaccess' ) );
-		else if( strpos( $path, '/wp-' ) !== false )
+		else if( strpos( '/' . $path, '/wp-' ) !== false )
 			$seraph_accel_g_cacheSkipData = array( 'skipped', array( 'reason' => 'wpUrl' ) );
 	}
 
@@ -978,19 +978,6 @@ function _DelExpiredOption( $option )
 
 function LogWrite( $text, $severity = Ui::MsgInfo )
 {
-	Gen::FileOpenWithMakeDir( $stm, GetCacheDir() . '/logs/log.txt', 'a' );
-	if( !$stm )
-		return;
-
-	switch( $severity )
-	{
-	case Ui::MsgSucc:	$severity = 'S'; break;
-	case Ui::MsgWarn:	$severity = 'W'; break;
-	case Ui::MsgErr:	$severity = 'E'; break;
-	default:			$severity = 'I'; break;
-	}
-
-	@fwrite( $stm, gmdate( 'd M Y H:i:s', time() ) . ' GMT <' . $severity . '>' . "\t" . $text . "\r\n" );
-	@fclose( $stm );
+	Gen::LogWrite( GetCacheDir() . '/logs/log.txt', $text, $severity );
 }
 
