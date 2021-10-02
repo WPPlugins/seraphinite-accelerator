@@ -278,7 +278,7 @@ function _ProcessOutHdrTrace( $state, $data = null, $dscFile = null )
 			$debugInfo .= ' ' . $dataK . '=' . $v . ';';
 		}
 
-	header( 'X-seraph-accel-Cache: 2.0.2;' . $debugInfo );
+	header( 'X-seraph-accel-Cache: 2.0.3;' . $debugInfo );
 }
 
 function _ProcessOutCachedData( $sett, $settCache, $dsc, $dscFileTm, $tmCur, $stateValidate, $out, &$output )
@@ -890,7 +890,11 @@ function _CbContentFinish( $content )
 		CacheDscWriteCancel();
 
 		if( $seraph_accel_g_prepPrms )
+		{
 			header( 'X-seraph-accel-prepskip: ' . $skipStatus );
+			if( @$seraph_accel_g_prepPrms[ 'pc' ] )
+				@file_put_contents( GetCacheDir() . '/pc/' . $seraph_accel_g_prepPrms[ 'pc' ], @json_encode( array( 'skipped' => $skipStatus ) ) );
+		}
 
 		return( $content );
 	}
@@ -906,9 +910,19 @@ function _CbContentFinish( $content )
 			_ProcessOutHdrTrace( 'skipped', array( 'reason' => $skipStatus ), $seraph_accel_g_dscFile );
 
 		if( $seraph_accel_g_prepPrms )
+		{
 			header( 'X-seraph-accel-prepskip: ' . $skipStatus );
+			if( @$seraph_accel_g_prepPrms[ 'pc' ] )
+				@file_put_contents( GetCacheDir() . '/pc/' . $seraph_accel_g_prepPrms[ 'pc' ], @json_encode( array( 'skipped' => $skipStatus ) ) );
+		}
 
 		return( $content );
+	}
+
+	if( $seraph_accel_g_prepPrms )
+	{
+		if( @$seraph_accel_g_prepPrms[ 'pc' ] )
+			@file_put_contents( GetCacheDir() . '/pc/' . $seraph_accel_g_prepPrms[ 'pc' ], @json_encode( array() ) );
 	}
 
 	if( $seraph_accel_g_jkfjkexiydyved )

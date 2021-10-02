@@ -780,15 +780,58 @@ function OnApi_CacheProcessItem( $args )
 	ignore_user_abort( true );
 	set_time_limit( 600 + 30 );
 
-	$tmCur = microtime( true );
+	$dirCtl = GetCacheDir() . '/pc';
+	Gen::MakeDir( $dirCtl, true );
+	$fileCtl = tempnam( $dirCtl, '' );
+	unset( $dirCtl );
 
-	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => $tmCur ), array( 'id' => $id, 'state' => 0 ) ) )
+	$data[ 'pc' ] = Gen::GetFileName( $fileCtl );
+
+	$tmBegin = microtime( true );
+
+	if( !DbTbl::UpdateRows( Db::GetTblPrefix( 'seraph_accel_queue' ), array( 'state' => 1, 'tm' => $tmBegin, 'data' => Gen::Serialize( $data ) ), array( 'id' => $id, 'state' => 0 ) ) )
+	{
+		@unlink( $fileCtl );
 		return;
+	}
 
-	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], '_tm' => $tmCur ) ) ) ) ), @$data[ 'u' ] );
+	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], 'pc' => $data[ 'pc' ], '_tm' => $tmBegin ) ) ) ) ), @$data[ 'u' ] );
 
 	$requestRes = Wp::RemoteGet( $url, array( 'redirection' => 0, 'timeout' => 600, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
 	$tmFinish = microtime( true );
+	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
+
+	$skipStatus = null;
+	$httpCode = Net::GetResponseCodeFromHr( $hr );
+	if( ( $hr === Net::E_TIMEOUT || $httpCode === 524 || $httpCode == 504 ) && $fileCtl )
+	{
+		for( ;; )
+		{
+			sleep( 1 );
+
+			$tmFinish = microtime( true );
+			if( $tmFinish - $tmBegin > 600 )
+				break;
+
+			if( !file_exists( $fileCtl ) )
+			{
+				$hr = Gen::E_ABORTED;
+				$requestRes = null;
+				break;
+			}
+
+			$ctlRes = @json_decode( @file_get_contents( $fileCtl ), true );
+			if( $ctlRes !== null )
+			{
+				$skipStatus = @$ctlRes[ 'skipped' ];
+				$hr = $skipStatus ? Gen::S_FALSE : Gen::S_OK;
+				$requestRes = null;
+				break;
+			}
+		}
+	}
+
+	@unlink( $fileCtl );
 
 	$redir = false;
 	if( !@$data[ 'f' ] && ( $urlRedir = trim( wp_remote_retrieve_header( $requestRes, 'location' ) ) ) )
@@ -799,15 +842,16 @@ function OnApi_CacheProcessItem( $args )
 				$redir = true;
 	}
 
-	$data[ 'td' ] = $tmFinish - $tmCur;
+	$data[ 'td' ] = $tmFinish - $tmBegin;
 	$data[ 'p' ] = $item[ 'prior' ];
 
-	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
 	if( $hr != Gen::S_OK )
 	{
 		$data[ 'hr' ] = $hr;
 		if( is_wp_error( $requestRes ) )
 			$data[ 'r' ] = $requestRes -> get_error_message();
+		if( $skipStatus )
+			$data[ 'r' ] = $skipStatus;
 	}
 	else
 	{
