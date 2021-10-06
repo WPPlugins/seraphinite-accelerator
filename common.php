@@ -798,6 +798,7 @@ function OnApi_CacheProcessItem( $args )
 	$url = add_query_arg( array( 'seraph_accel_prep' => @rawurlencode( @base64_encode( @json_encode( array( 'nonce' => hash_hmac( 'md5', '', NONCE_SALT ), 'force' => @$data[ 'f' ], 'pc' => $data[ 'pc' ], '_tm' => $tmBegin ) ) ) ) ), @$data[ 'u' ] );
 
 	$requestRes = Wp::RemoteGet( $url, array( 'redirection' => 0, 'timeout' => 600, 'sslverify' => false, 'headers' => @$data[ 'h' ] ) );
+
 	$tmFinish = microtime( true );
 	$hr = Net::GetHrFromWpRemoteGet( $requestRes, true );
 
