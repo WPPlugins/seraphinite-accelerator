@@ -34,8 +34,8 @@ For background images, use data-bg attribute:
 
 (function(window, factory) {
 	var globalInstall = function(){
-		factory(window.lazySizes);
-		window.removeEventListener('lazyunveilread', globalInstall, true);
+		factory(window.lzl_lazySizes);
+		window.removeEventListener('lzl-lazyunveilread', globalInstall, true);
 	};
 
 	factory = factory.bind(null, window, window.document);
@@ -44,10 +44,10 @@ For background images, use data-bg attribute:
 		factory(require('lazysizes'));
 	} else if (typeof define == 'function' && define.amd) {
 		define(['lazysizes'], factory);
-	} else if(window.lazySizes) {
+	} else if(window.lzl_lazySizes) {
 		globalInstall();
 	} else {
-		window.addEventListener('lazyunveilread', globalInstall, true);
+		window.addEventListener('lzl-lazyunveilread', globalInstall, true);
 	}
 }(window, function(window, document, lazySizes) {
 	/*jshint eqnull:true */
@@ -60,6 +60,7 @@ For background images, use data-bg attribute:
 
 		bgLoad = function (url, cb){
 			var img = document.createElement('img');
+			//img.fetchPriority = "high";
 			img.onload = function(){
 				img.onload = null;
 				img.onerror = null;
@@ -75,7 +76,7 @@ For background images, use data-bg attribute:
 			}
 		};
 
-		addEventListener('lazybeforeunveil', function(e){
+		addEventListener('lzl-lazybeforeunveil', function(e){
 			if(e.detail.instance != lazySizes){return;}
 
 			var tmp, load, bg, poster;
@@ -84,40 +85,40 @@ For background images, use data-bg attribute:
 				var target = e.target;
 
 				if(target.preload == 'none'){
-					target.preload = target.getAttribute('data-preload') || 'auto';
+					target.preload = target.getAttribute('data-lzl-preload') || 'auto';
 				}
 
-				if (target.getAttribute('data-autoplay') != null) {
-					if (target.getAttribute('data-expand') && !target.autoplay) {
+				if (target.getAttribute('data-lzl-autoplay') != null) {
+					if (target.getAttribute('data-lzl-expand') && !target.autoplay) {
 						try {
 							target.play();
 						} catch (er) {}
 					} else {
 						requestAnimationFrame(function () {
-							target.setAttribute('data-expand', '-10');
+							target.setAttribute('data-lzl-expand', '-10');
 							lazySizes.aC(target, lazySizes.cfg.lazyClass);
 						});
 					}
 				}
 
-				tmp = target.getAttribute('data-link');
+				tmp = target.getAttribute('data-lzl-link');
 				if(tmp && target.tagName.toLowerCase() != 'img'){
 					addStyleScript(tmp, true);
 				}
 
 				// handle data-script
-				tmp = target.getAttribute('data-script');
+				tmp = target.getAttribute('data-lzl-script');
 				if(tmp){
 					e.detail.firesLoad = true;
 					load = function(){
 						e.detail.firesLoad = false;
-						lazySizes.fire(target, '_lazyloaded', {}, true, true);
+						lazySizes.fire(target, '_lzl-lazyloaded', {}, true, true);
 					};
 					addStyleScript(tmp, null, load);
 				}
 
 				// handle data-require
-				tmp = target.getAttribute('data-require');
+				tmp = target.getAttribute('data-lzl-require');
 				if(tmp){
 					if(lazySizes.cfg.requireJs){
 						lazySizes.cfg.requireJs([tmp]);
@@ -125,28 +126,55 @@ For background images, use data-bg attribute:
 						addStyleScript(tmp);
 					}
 				}
+				
+				if( lazySizes.cfg.beforeUnveil )
+					lazySizes.cfg.beforeUnveil( target, lazySizes );
 
 				// handle data-bg
+				var bgFromStyle;
 				bg = target.getAttribute('data-lzl-bg');
-				if (bg) {
+				if( bg || target.hasAttribute( "data-lzl-bg" ) )
+				{
+					bgFromStyle = getComputedStyle( target ).getPropertyValue( "--lzl-bg-img" );
+					if( bgFromStyle && ( bgFromStyle[ 0 ] == "\"" || bgFromStyle[ 0 ] == "'" ) )
+						bgFromStyle = bgFromStyle.substr( 1, bgFromStyle.length - 2 );
+				}
+				//if( !bg && target.hasAttribute( "data-lzl-bg" ) )
+				//{
+				//	bgFromStyle = true;
+				//	var bgSt = getComputedStyle( target ).getPropertyValue( "--lzl-bg-img" );
+				//	if( bgSt )
+				//		bg = bgSt.substr( 1, bgSt.length - 2 );
+				//}
+				if (bgFromStyle || bg) {
+					target.classList.add( "lzl-ing" );
 					e.detail.firesLoad = true;
 					load = function(){
-						target.style.backgroundImage = 'url(' + (regBgUrlEscape.test(bg) ? JSON.stringify(bg) : bg ) + ')';
+						//setTimeout(function(){
+						if( bg )
+						{
+							var backgroundImage = target.style.backgroundImage;
+							if( typeof( backgroundImage ) !== "string" || !backgroundImage.trim() )
+								backgroundImage = "url()";
+							target.style.backgroundImage = backgroundImage.replace( /url\([^\(\)]*\)/, 'url(' + (regBgUrlEscape.test(bg) ? JSON.stringify(bg) : bg ) + ')' );
+						}
+						target.classList.remove( "lzl-ing" );
 						e.detail.firesLoad = false;
-						lazySizes.fire(target, '_lazyloaded', {}, true, true);
+						lazySizes.fire(target, '_lzl-lazyloaded', {}, true, true);
+						//}, 2000);
 					};
 
-					bgLoad(bg, load);
+					bgLoad(bgFromStyle ? bgFromStyle : bg, load);
 				}
 
 				// handle data-poster
-				poster = target.getAttribute('data-poster');
+				poster = target.getAttribute('data-lzl-poster');
 				if(poster){
 					e.detail.firesLoad = true;
 					load = function(){
 						target.poster = poster;
 						e.detail.firesLoad = false;
-						lazySizes.fire(target, '_lazyloaded', {}, true, true);
+						lazySizes.fire(target, '_lzl-lazyloaded', {}, true, true);
 					};
 
 					bgLoad(poster, load);

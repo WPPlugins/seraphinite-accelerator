@@ -1,14 +1,14 @@
 (function(window, factory) {
 	var lazySizes = factory(window, window.document, Date);
-	window.lazySizes = lazySizes;
+	window.lzl_lazySizes = lazySizes;
 	if(typeof module == 'object' && module.exports){
 		module.exports = lazySizes;
 	}
 }(typeof window != 'undefined' ?
       window : {}, 
 /**
- * import("./types/global")
- * @typedef { import("./types/lazysizes-config").LazySizesConfigPartial } LazySizesConfigPartial
+ * imporD("./types/global")
+ * @typedef { imporD("./types/lazysizes-config").LazySizesConfigPartial } LazySizesConfigPartial
  */
 function l(window, document, Date) { // Pass in the window Date function also for SSR because the Date class can be lost
 	'use strict';
@@ -24,18 +24,18 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 		var prop;
 
 		var lazySizesDefaults = {
-			lazyClass: 'lazyload',
-			loadedClass: 'lazyloaded',
-			loadingClass: 'lazyloading',
-			preloadClass: 'lazypreload',
-			errorClass: 'lazyerror',
-			//strictClass: 'lazystrict',
-			autosizesClass: 'lazyautosizes',
-			fastLoadedClass: 'ls-is-cached',
-			iframeLoadMode: 0,
-			srcAttr: 'data-src',
-			srcsetAttr: 'data-srcset',
-			sizesAttr: 'data-sizes',
+			lazyClass: 'lzl',
+			loadedClass: 'lzl-ed',
+			loadingClass: 'lzl-ing',
+			preloadClass: 'lzl-ped',
+			errorClass: 'lzl-err',
+			//strictClass: 'lzl-strict',
+			autosizesClass: 'lzl-asz',
+			fastLoadedClass: 'lzl-cached',
+			iframeLoadMode: 1,
+			srcAttr: 'data-lzl-src',
+			srcsetAttr: 'data-lzl-srcset',
+			sizesAttr: 'data-lzl-sizes',
 			//preloadAfterLoad: false,
 			minSize: 40,
 			customMedia: {},
@@ -48,7 +48,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 			throttleDelay: 125,
 		};
 
-		lazySizesCfg = window.seraph_accel_lzlCfg || window.lazysizesConfig || {};
+		lazySizesCfg = window.lzl_lazysizesConfig || {};
 
 		for(prop in lazySizesDefaults){
 			if(!(prop in lazySizesCfg)){
@@ -93,7 +93,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 
 	var regPicture = /^picture$/i;
 
-	var loadEvents = ['load', 'error', 'lazyincluded', '_lazyloaded'];
+	var loadEvents = ['load', 'error', 'lzl-lazyincluded', '_lzl-lazyloaded'];
 
 	var regClassCache = {};
 
@@ -193,7 +193,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 	var getWidth = function(elem, parent, width){
 		width = width || elem.offsetWidth;
 
-		while(width < lazySizesCfg.minSize && parent && !elem._lazysizesWidth){
+		while(width < lazySizesCfg.minSize && parent && !elem._lzl_lazysizesWidth){
 			width =  parent.offsetWidth;
 			parent = parent.parentNode;
 		}
@@ -394,19 +394,35 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 				beforeExpandVal, defaultExpand, preloadExpand, hFac;
 			var lazyloadElems = lazysizes.elements;
 
-			if((loadMode = lazySizesCfg.loadMode) && isLoading < 8 && (eLlen = lazyloadElems.length)){
-
-				i = 0;
-
+			if((loadMode = lazySizesCfg.loadMode) && isLoading < 8 && (eLlen = lazyloadElems.length))
+			{
 				lowRuns++;
 
-				for(; i < eLlen; i++){
+				var lazyloadElemsProir = []; var iHigh = 0, iMed = 0;
+				for( i = 0; i < eLlen; i++ )
+				{
+					var e = lazyloadElems[ i ];
+					if( !e || e._lzl_lazyRace )
+						continue;
+					
+					switch( e[ _getAttribute ]( "fetchpriority" ) )
+					{
+					case "high":	lazyloadElemsProir.splice( iHigh++, 0, e ); break;
+					case "low":		lazyloadElemsProir.push( e ); break;
+					default:		lazyloadElemsProir.splice( iHigh + iMed++, 0, e ); break;
+					}
+				}
+				eLlen = lazyloadElemsProir.length;
+				lazyloadElems = lazyloadElemsProir;
 
-					if(!lazyloadElems[i] || lazyloadElems[i]._lazyRace){continue;}
+				for( i = 0; i < eLlen; i++ )
+				{
+					if( lazySizesCfg.beforeCheckElem )
+						lazySizesCfg.beforeCheckElem( lazyloadElems[i] );
 
 					if(!supportScroll || (lazysizes.prematureUnveil && lazysizes.prematureUnveil(lazyloadElems[i]))){unveilElement(lazyloadElems[i]);continue;}
 
-					if(!(elemExpandVal = lazyloadElems[i][_getAttribute]('data-expand')) || !(elemExpand = elemExpandVal * 1)){
+					if(!(elemExpandVal = lazyloadElems[i][_getAttribute]('data-lzl-expand')) || !(elemExpand = elemExpandVal * 1)){
 						elemExpand = currentExpand;
 					}
 
@@ -469,8 +485,8 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 		var switchLoadingClass = function(e){
 			var elem = e.target;
 
-			if (elem._lazyCache) {
-				delete elem._lazyCache;
+			if (elem._lzl_lazyCache) {
+				delete elem._lzl_lazyCache;
 				return;
 			}
 
@@ -478,7 +494,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 			addClass(elem, lazySizesCfg.loadedClass);
 			removeClass(elem, lazySizesCfg.loadingClass);
 			addRemoveLoadEvents(elem, rafSwitchLoadingClass);
-			triggerEvent(elem, 'lazyloaded');
+			triggerEvent(elem, 'lzl-lazyloaded');
 		};
 		var rafedSwitchLoadingClass = rAFIt(switchLoadingClass);
 		var rafSwitchLoadingClass = function(e){
@@ -486,7 +502,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 		};
 
 		var changeIframeSrc = function(elem, src){
-			var loadMode = elem.getAttribute('data-load-mode') || lazySizesCfg.iframeLoadMode;
+			var loadMode = elem.getAttribute('data-lzl-load-mode') || lazySizesCfg.iframeLoadMode;
 
 			// loadMode can be also a string!
 			if (loadMode == 0) {
@@ -501,7 +517,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 
 			var sourceSrcset = source[_getAttribute](lazySizesCfg.srcsetAttr);
 
-			if( (customMedia = lazySizesCfg.customMedia[source[_getAttribute]('data-media') || source[_getAttribute]('media')]) ){
+			if( (customMedia = lazySizesCfg.customMedia[source[_getAttribute]('data-lzl-media') || source[_getAttribute]('media')]) ){
 				source.setAttribute('media', customMedia);
 			}
 
@@ -513,7 +529,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 		var lazyUnveil = rAFIt(function (elem, detail, isAuto, sizes, isImg){
 			var src, srcset, parent, isPicture, event, firesLoad;
 
-			if(!(event = triggerEvent(elem, 'lazybeforeunveil', detail)).defaultPrevented){
+			if(!(event = triggerEvent(elem, 'lzl-lazybeforeunveil', detail)).defaultPrevented){
 
 				if(sizes){
 					if(isAuto){
@@ -562,30 +578,48 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 				}
 			}
 
-			if(elem._lazyRace){
-				delete elem._lazyRace;
+			if(elem._lzl_lazyRace){
+				delete elem._lzl_lazyRace;
 			}
 			removeClass(elem, lazySizesCfg.lazyClass);
 
 			rAF(function(){
-				// Part of this can be removed as soon as this fix is older: https://bugs.chromium.org/p/chromium/issues/detail?id=7731 (2015)
-				var isLoaded = elem.complete && elem.naturalWidth > 1;
+				var nRetries = 50;
+				function _Retry()
+				{
+					// Part of this can be removed as soon as this fix is older: https://bugs.chromium.org/p/chromium/issues/detail?id=7731 (2015)
+					var isLoaded = elem.complete && elem.naturalWidth > 1;
 
-				if( !firesLoad || isLoaded){
-					if (isLoaded) {
-						addClass(elem, lazySizesCfg.fastLoadedClass);
-					}
-					switchLoadingClass(event);
-					elem._lazyCache = true;
-					setTimeout(function(){
-						if ('_lazyCache' in elem) {
-							delete elem._lazyCache;
+					//if( elem[_getAttribute](lazySizesCfg.srcAttr) == "storage/2021/12/webcenter.png" )
+					//	console.log( "lzl: " + lazySizesCfg.srcAttr + "=" + elem[_getAttribute](lazySizesCfg.srcAttr) + ": " + JSON.stringify( { nRetries: nRetries, firesLoad: !!firesLoad, isLoaded: isLoaded, complete: elem.complete, naturalWidth: elem.naturalWidth } ) );
+				
+					if( !nRetries )
+						isLoaded = true;
+					
+					if( !firesLoad || isLoaded){
+						if (isLoaded) {
+							addClass(elem, lazySizesCfg.fastLoadedClass);
 						}
-					}, 9);
+						switchLoadingClass(event);
+						elem._lzl_lazyCache = true;
+						setTimeout(function(){
+							if ('_lzl_lazyCache' in elem) {
+								delete elem._lzl_lazyCache;
+							}
+						}, 9);
+					}
+					else
+					{
+						nRetries--;
+						setTimeout( _Retry, 100 );
+					}
+					
+					if (elem.loading == 'lazy') {
+						isLoading--;
+					}
 				}
-				if (elem.loading == 'lazy') {
-					isLoading--;
-				}
+
+				_Retry();
 			}, true);
 		});
 
@@ -594,7 +628,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 		 * @param elem { Element }
 		 */
 		var unveilElement = function (elem){
-			if (elem._lazyRace) {return;}
+			if (elem._lzl_lazyRace) {return;}
 			var detail;
 
 			var isImg = regImg.test(elem.nodeName);
@@ -605,14 +639,17 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 
 			if( (isAuto || !isCompleted) && isImg && (elem[_getAttribute]('src') || elem.srcset) && !elem.complete && !hasClass(elem, lazySizesCfg.errorClass) && hasClass(elem, lazySizesCfg.lazyClass)){return;}
 
-			detail = triggerEvent(elem, 'lazyunveilread').detail;
+			detail = triggerEvent(elem, 'lzl-lazyunveilread').detail;
 
 			if(isAuto){
 				 autoSizer.updateElem(elem, true, elem.offsetWidth);
 			}
 
-			elem._lazyRace = true;
+			elem._lzl_lazyRace = true;
 			isLoading++;
+
+			//if( elem[_getAttribute](lazySizesCfg.srcAttr) == "storage/2021/12/webcenter.png" )
+			//	console.log( "lzl: unveilElement(" + lazySizesCfg.srcAttr + "=" + elem[_getAttribute](lazySizesCfg.srcAttr) + ")" );
 
 			lazyUnveil(elem, detail, isAuto, sizes, isImg);
 		};
@@ -715,7 +752,7 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 
 		var sizeElement = rAFIt(function(elem, parent, event, width){
 			var sources, i, len;
-			elem._lazysizesWidth = width;
+			elem._lzl_lazysizesWidth = width;
 			width += 'px';
 
 			elem.setAttribute('sizes', width);
@@ -743,12 +780,12 @@ function l(window, document, Date) { // Pass in the window Date function also fo
 
 			if(parent){
 				width = getWidth(elem, parent, width);
-				event = triggerEvent(elem, 'lazybeforesizes', {width: width, dataAttr: !!dataAttr});
+				event = triggerEvent(elem, 'lzl-lazybeforesizes', {width: width, dataAttr: !!dataAttr});
 
 				if(!event.defaultPrevented){
 					width = event.detail.width;
 
-					if(width && width !== elem._lazysizesWidth){
+					if(width && width !== elem._lzl_lazysizesWidth){
 						sizeElement(elem, parent, event, width);
 					}
 				}

@@ -140,14 +140,16 @@ class JSMin {
                     // in case of mbstring.func_overload & 2, must check for null b,
                     // otherwise mb_strpos will give WARNING
                 } elseif ($this->b === null
-                          || (false === strpos('{[(+-!~', $this->b)
-                              && ! $this->isAlphaNum($this->b))) {
-                    $command = self::ACTION_DELETE_A;
+						|| (false === strpos('{[(+-!~', $this->b)
+					        && ! $this->isAlphaNum($this->b))) {
+					if (false === strpos('"\'`', (string)$this->b) || !$this->lastByteOut || (false === strpos('"\'`', $this->lastByteOut) && !$this->isAlphaNum($this->lastByteOut))) {
+						$command = self::ACTION_DELETE_A;
+					}
                 }
             } elseif (! $this->isAlphaNum($this->a)) {
                 if ($this->b === ' '
                     || ($this->b === "\n"
-                        && (false === strpos('}])+-"\'', $this->a)))) {
+                        && (false === strpos('}])+-"\'`', $this->a)))) {
                     $command = self::ACTION_DELETE_A_B;
                 }
             }
@@ -198,7 +200,7 @@ class JSMin {
                 // fallthrough intentional
             case self::ACTION_DELETE_A: // 2
                 $this->a = $this->b;
-                if ($this->a === "'" || $this->a === '"' || $this->a === '`') { // string/template literal
+                if ($this->a && false !== strpos('"\'`', $this->a)) { // string/template literal
                     $delimiter = $this->a;
                     $str = $this->a; // in case needed for exception
                     for(;;) {
@@ -337,7 +339,7 @@ class JSMin {
                 $c = null;
             }
         }
-        if (ord($c) >= self::ORD_SPACE || $c === "\n" || $c === null || $c === "\x04") {
+        if ($c === null || $c === "\n" || $c === "\x04" || ord((string)$c) >= self::ORD_SPACE) {
             return $c;
         }
         if ($c === "\r") {

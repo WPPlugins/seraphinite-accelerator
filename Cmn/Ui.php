@@ -8,26 +8,28 @@ if( !defined( 'ABSPATH' ) )
 class Ui
 {
 
-	static function Link( $content, $href, $newWnd = false, $prms = null, $attrs = null )
+	static function Link( $content, $href = null, $newWnd = false, $prms = null, $attrs = null )
 	{
 		if( $attrs === null )
 			$attrs = array();
 
-		$showLink = !empty( $href ) || @$prms[ 'showIfNoHref' ];
+		if( $href === null )
+			$href = is_array( $content ) ? implode( '', $content ) : $content;
+
+		$showLink = !empty( $href ) || ($prms[ 'showIfNoHref' ]??null);
 
 		if( $showLink )
 		{
 			$resPart = '';
 
-			$linkPreContent = @$prms[ 'linkPreContent' ];
+			$linkPreContent = ($prms[ 'linkPreContent' ]??null);
 			if( $linkPreContent )
 				$resPart .= $linkPreContent;
 
-			if( !empty( $href ) )
 			{
-				$attrs[ 'href' ] = $href;
+				$attrs[ 'href' ] = $href !== null ? $href : '';
 
-				if( $newWnd && strpos( $href, 'mailto:' ) !== 0 )
+				if( $newWnd && strpos( $attrs[ 'href' ], 'mailto:' ) !== 0 )
 					$attrs[ 'target' ] = '_blank';
 			}
 
@@ -38,7 +40,7 @@ class Ui
 			else
 				$content = $resPart . $content;
 		}
-		else if( @$prms[ 'noTextIfNoHref' ] )
+		else if( ($prms[ 'noTextIfNoHref' ]??null) )
 		{
 			if( !is_array( $content ) )
 				return( '' );
@@ -55,7 +57,7 @@ class Ui
 		{
 			$resPart = Ui::TagClose( 'a' );
 
-			$linkAfterContent = @$prms[ 'linkAfterContent' ];
+			$linkAfterContent = ($prms[ 'linkAfterContent' ]??null);
 			if( $linkAfterContent )
 				$resPart .= $linkAfterContent;
 
@@ -92,18 +94,18 @@ class Ui
 				if( isset( $txtItem[ 2 ] ) )
 					$switchDefVal = $txtItem[ 2 ];
 
-				$attrsForCombo = @$txtItem[ 3 ];
+				$attrsForCombo = ($txtItem[ 3 ]??null);
 				if( !is_array( $attrsForCombo ) )
 					$attrsForCombo = array();
 				Gen::SetArrField( $attrsForCombo, 'class.+', 'inline' );
-				Gen::SetArrField( $attrsForCombo, 'disabled', @$attrs[ 'disabled' ] );
+				Gen::SetArrField( $attrsForCombo, 'disabled', ($attrs[ 'disabled' ]??null) );
 
 				foreach( $txtItem[ 1 ] as $txtItemVal )
 				{
 					if( isset( $txtItemVal[ 2 ] ) && $txtItemVal[ 2 ] )
 						$switchDefVal = $txtItemVal[ 0 ];
 
-					$itemAttrs = @$txtItemVal[ 3 ];
+					$itemAttrs = ($txtItemVal[ 3 ]??null);
 					if( !is_array( $itemAttrs ) )
 						$itemAttrs = array( 'disabled' => $itemAttrs );
 					$switchOptions[ $txtItemVal[ 0 ] ] = array( $txtItemVal[ 1 ], $itemAttrs );
@@ -147,7 +149,7 @@ class Ui
 		if( !is_array( $attrsForLabel ) )
 			$attrsForLabel = array();
 
-		$attrs[ 'disabled' ] = @$attrsForLabel[ 'disabled' ];
+		$attrs[ 'disabled' ] = ($attrsForLabel[ 'disabled' ]??null);
 
 		if( !empty( $title ) )
 			$attrs[ 'title' ] = $attrsForLabel[ 'title' ] = $title;
@@ -181,8 +183,8 @@ class Ui
 			$itemAttrs = null;
 			if( is_array( $itemText ) )
 			{
-				$itemAttrs = @$itemText[ 1 ];
-				$itemText = @$itemText[ 0 ];
+				$itemAttrs = ($itemText[ 1 ]??null);
+				$itemText = ($itemText[ 0 ]??null);
 			}
 
 			if( !is_array( $itemAttrs ) )
@@ -206,6 +208,46 @@ class Ui
 	static function NumberBox( $id, $value = null, $attrs = null, $addNames = false )
 	{
 		return( self::InputBox( 'number', $id, $value, $attrs, $addNames ) );
+	}
+
+	static function NavTabs( $id, $items, $value = null, $addNames = false, $attrs = null )
+	{
+		if( !is_array( $attrs ) )
+			$attrs = array();
+		if( !is_array( $items ) )
+			$items = array();
+
+		self::_AddIdName( $attrs, $id, $addNames );
+		Gen::SetArrField( $attrs, 'class.+', 'nav-tab-wrapper' );
+
+		$res = '';
+
+		foreach( $items as $itemVal => $itemText )
+		{
+			if( $itemText === null )
+				continue;
+
+			$itemAttrs = null;
+			if( is_array( $itemText ) )
+			{
+				$itemAttrs = ($itemText[ 1 ]??null);
+				$itemText = ($itemText[ 0 ]??null);
+			}
+
+			if( !is_array( $itemAttrs ) )
+				$itemAttrs = array();
+
+			Gen::SetArrField( $itemAttrs, 'class.+', 'nav-tab' );
+			$itemAttrs[ 'onclick' ] = 'seraph_accel.Ui._cb.NavTabs_OnClickItem(this);return false';
+
+			$itemAttrs[ 'value' ] = $itemVal;
+			if( $itemVal == $value )
+				Gen::SetArrField( $itemAttrs, 'class.+', 'nav-tab-active' );
+
+			$res .= self::Tag( 'button', $itemText, $itemAttrs );
+		}
+
+		return( self::Tag( 'nav', $res, $attrs ) );
 	}
 
 	static function LogItem( $severity, $text, $normalizeText = true )
@@ -246,7 +288,7 @@ class Ui
 		if( !empty( $id ) )
 			$attrs[ 'id' ] = $id;
 		else
-			$id = @$attrs[ 'id' ];
+			$id = ($attrs[ 'id' ]??null);
 
 		if( !empty( $id ) && $addNames )
 		{
@@ -256,12 +298,30 @@ class Ui
 		}
 	}
 
-	static function GetStyleAttr( $attrs )
+	static function GetStyleAttr( $attrs, $bLastSemicolon = true )
 	{
 		$res = '';
 		foreach( $attrs as $attrKey => $attrVal )
-			if( $attrVal !== null )
+			if( strlen( $attrKey ) && $attrVal !== null )
+			{
+
 				$res .= $attrKey . ':' . $attrVal . ';';
+			}
+		if( !$bLastSemicolon )
+			$res = rtrim( $res, ';' );
+		return( $res );
+	}
+
+	static function GetStyleSels( $sels )
+	{
+		$res = '';
+		foreach( $sels as $sel => $attrs )
+		{
+			$resPart = Ui::GetStyleAttr( $attrs );
+			if( $resPart )
+				$res .= $sel . '{' . $resPart . '}';
+		}
+
 		return( $res );
 	}
 
@@ -292,9 +352,61 @@ class Ui
 		return( $res );
 	}
 
+	static function MergeStyleAttr( $attrs, $attrsNew )
+	{
+
+		foreach( $attrsNew as $attrKey => $attrVal )
+		{
+			if( isset( $attrs[ $attrKey ] ) )
+				$attrs[ $attrKey ] = $attrVal;
+			else
+				Gen::ArrSplice( $attrs, 0, 0, array( $attrKey => $attrVal ) );
+		}
+
+		return( $attrs );
+	}
+
+	static function SpacyClassAttr( $v )
+	{
+		return( str_replace( array( "\t", "\n", "\r", "\0", "\x0B", "\v" ), ' ', ( string )$v ) );
+	}
+
 	static function ParseClassAttr( $v )
 	{
-		return( array_map( 'strtolower', array_map( 'trim', explode( ' ', $v ) ) ) );
+		$v = trim( Gen::StrReplaceWhileChanging( '  ', ' ', Ui::SpacyClassAttr( $v ) ), ' ' );
+		return( strlen( $v ) ? explode( ' ', $v ) : array() );
+	}
+
+	static function DeParseClassAttr( $v )
+	{
+		return( implode( ' ', $v ) );
+	}
+
+	static function AddRemoveAttrClassEx( $val, $valClasses, $valClassesRemove = '' )
+	{
+		if( !is_array( $valClasses ) )
+			$valClasses = $valClasses !== '' ? explode( ' ', @trim( $valClasses ) ) : array();
+
+		if( !is_array( $valClassesRemove ) )
+			$valClassesRemove = $valClassesRemove !== '' ? explode( ' ', @trim( $valClassesRemove ) ) : array();
+
+		foreach( $valClasses as $valClass )
+			if( strlen( ( string )$valClass ) && !in_array( $valClass, $val ) )
+				$val[] = $valClass;
+
+		foreach( $valClassesRemove as $valClassRemove )
+			while( ( $i = array_search( $valClassRemove, $val ) ) !== false )
+				unset( $val[ $i ] );
+
+		return( $val );
+	}
+
+	static function AddRemoveAttrClass( $val, $valClasses, $valClassesRemove = '' )
+	{
+		$val = Ui::ParseClassAttr( $val );
+		$val = Ui::AddRemoveAttrClassEx( $val, $valClasses, $valClassesRemove );
+		$val = Ui::DeParseClassAttr( $val );
+		return( $val );
 	}
 
 	static function IsSrcAttrData( $v )
@@ -302,9 +414,41 @@ class Ui
 		return( strtolower( substr( $v, 0, 5 ) ) === 'data:' );
 	}
 
+	static function GetSrcAttrDataType( $v, &$encoding = null )
+	{
+
+		$data = strpos( $v, ',' );
+		if( $data === false )
+			return( false );
+
+		$prms = explode( ';', substr( $v, 5, $data - 5 ) );
+		$encoding = ($prms[ count( $prms ) - 1 ]??null);
+		return( ($prms[ 0 ]??null) );
+	}
+
+	static function GetSrcAttrData( $v, &$mimeType = null, &$encoding = null )
+	{
+
+		$data = strpos( $v, ',' );
+		if( $data === false )
+			return( false );
+
+		$prms = explode( ';', substr( $v, 5, $data - 5 ) );
+		$mimeType = ($prms[ 0 ]??null);
+		$encoding = ($prms[ count( $prms ) - 1 ]??null);
+		$data = trim( substr( $v, $data + 1 ) );
+		return( $encoding == 'base64' ? base64_decode( $data ) : rawurldecode( $data ) );
+	}
+
+	static function SetSrcAttrData( $data, $mimeType )
+	{
+
+		return( 'data:' . $mimeType . ';base64,' . base64_encode( $data ) );
+	}
+
 	static function GetSrcSetAttr( $attrs, $beauty = true )
 	{
-		return( implode( ',' . ( $beauty ? ' ' : '' ), array_map( function( $e ) { return( implode( ' ', $e ) ); }, $attrs ) ) );
+		return( implode( ', ', array_map( function( $e ) { return( implode( ' ', $e ) ); }, $attrs ) ) );
 
 	}
 
@@ -312,26 +456,24 @@ class Ui
 	{
 
 		$res = array();
-		$lastSrcData = null;
+		if( !$v )
+			return( $res );
 
-		foreach( explode( ',', $v ) as $args )
+		while( preg_match( '@(?:\\s[\\d.]+[wx](,)|(,\\s))@S', ( string )$v, $m, PREG_OFFSET_CAPTURE ) )
 		{
-			$args = array_map( 'trim', explode( ' ', Gen::StrReplaceWhileChanging( '  ', ' ', str_replace( array( "\t", "\r", "\n", "\0", "\x0B" ), ' ', trim( $args ) ) ) ) );
-
-			if( Ui::IsSrcAttrData( $args[ 0 ] ) )
-			{
-				$lastSrcData = $args[ 0 ];
-				continue;
-			}
-
-			if( $lastSrcData )
-			{
-				$args[ 0 ] = $lastSrcData . ',' . $args[ 0 ];
-				$lastSrcData = null;
-			}
-
-			$res[] = $args;
+			if( $m[ 1 ][ 1 ] === -1 )
+				$m[ 1 ] = $m[ 2 ];
+			$res[] = substr( $v, 0, $m[ 1 ][ 1 ] );
+			$v = substr( $v, $m[ 1 ][ 1 ] + strlen( $m[ 1 ][ 0 ] ) );
 		}
+		$res[] = $v;
+
+		$res = array_map(
+			function( $resI )
+			{
+				return( array_map( 'trim', explode( ' ', Gen::StrReplaceWhileChanging( '  ', ' ', str_replace( array( "\t", "\r", "\n", "\0", "\x0B" ), ' ', trim( $resI ) ) ) ) ) );
+			}
+		, $res );
 
 		return( $res );
 	}
@@ -374,14 +516,14 @@ class Ui
 
 							if( !$first )
 								$res .= ' ';
-							$res .= $attrValItem;
+							$res .= Ui::EscHtml( $attrValItem );
 
 							$first = false;
 						}
 					}
 				}
-				else
-					$res .= self::EscHtml( $attrVal );
+				else if( $attrVal !== null )
+					$res .= Ui::EscHtml( ( string )$attrVal );
 
 				$res .= '"';
 			}
@@ -401,10 +543,59 @@ class Ui
 
 		self::_AddIdName( $attrs, $id, $addNames );
 
-		if( !empty( $value ) )
+		if( $value !== null )
 			$attrs[ 'value' ] = $value;
 
-		return( self::Tag( 'input', null, $attrs, true ) );
+		$res = '';
+
+		$masked = ($attrs[ 'masked' ]??null);
+		if( $masked )
+		{
+			unset( $attrs[ 'id' ] );
+			unset( $attrs[ 'name' ] );
+
+			$attrs[ 'onchange' ] = 'jQuery(this.parentNode).find("input[type=\\"hidden\\"]").val(seraph_accel.Ui._MaskEncode(this.value))';
+
+			$res .= self::TagOpen( 'span' );
+			$res .= Ui::InputBox( 'hidden', $id, self::_maskEncode( @rawurlencode( $value ) ), null, $addNames );
+		}
+
+		$res .= self::Tag( 'input', null, $attrs, true );
+
+		if( $masked )
+			$res .= self::TagClose( 'span' );
+
+		return( $res );
+	}
+
+	static function TextArea( $id, $value = null, $attrs = null, $addNames = false )
+	{
+		if( !is_array( $attrs ) )
+			$attrs = array();
+
+		$attrs[ 'type' ] = 'text';
+		self::_AddIdName( $attrs, $id, $addNames );
+
+		$res = '';
+
+		$masked = ($attrs[ 'masked' ]??null);
+		if( $masked )
+		{
+			unset( $attrs[ 'id' ] );
+			unset( $attrs[ 'name' ] );
+
+			$attrs[ 'onchange' ] = 'jQuery(this.parentNode).find("input[type=\\"hidden\\"]").val(seraph_accel.Ui._MaskEncode(this.value))';
+
+			$res .= self::TagOpen( 'span' );
+			$res .= Ui::InputBox( 'hidden', $id, self::_maskEncode( @rawurlencode( $value ) ), null, $addNames );
+		}
+
+		$res .= self::Tag( 'textarea', ( string )$value, $attrs );
+
+		if( $masked )
+			$res .= self::TagClose( 'span' );
+
+		return( $res );
 	}
 
 	static function Button( $content, $primary = false, $nameId = null, $classesEx = null, $type = 'submit', $attrs = null )
@@ -457,7 +648,7 @@ class Ui
 		return( Ui::Tag( 'span', null, $attrs ) );
 	}
 
-	static function ToggleButton( $idItemToToggle, $attrsBtn = null, $attrs = null )
+	static function ToggleButton( $cssSelectorItemToToggle, $attrsBtn = null, $attrs = null )
 	{
 		if( !$attrsBtn )
 			$attrsBtn = array();
@@ -466,9 +657,39 @@ class Ui
 
 		Gen::SetArrField( $attrsBtn, 'style.line-height', '0' );
 		Gen::SetArrField( $attrsBtn, 'style.vertical-align', 'middle' );
-		Gen::SetArrField( $attrsBtn, 'onclick', 'seraph_accel.Ui._cb.ToggleButton_OnClick("' . $idItemToToggle . '",this);return(false);' );
+		Gen::SetArrField( $attrsBtn, 'onclick', 'seraph_accel.Ui._cb.ToggleButton_OnClick("' . Ui::EscHtml( $cssSelectorItemToToggle ) . '",this);return(false);' );
 
 		return( Ui::Tag( 'div', Ui::Button( Ui::Tag( 'span', null, array( 'class' => 'dashicons dashicons-arrow-down', 'style' => array( 'margin-left' => '-0.1em' ) ) ), false, null, null, 'button', $attrsBtn ) . Ui::Spinner( false, array( 'class' => array( 'ctlSpaceBefore' ), 'style' => array( 'display' => 'none', 'vertical-align' => 'middle' ) ) ), $attrs ) );
+	}
+
+	static function TableCells( array $aCell, $ctx = null, $nCols = 1 )
+	{
+		$o = '';
+
+		$o .= Ui::TagOpen( 'tr' );
+
+		$iCol = 0;
+		foreach( $aCell as $cell )
+		{
+			$cell = call_user_func( $cell, $ctx );
+			if( is_array( $cell ) )
+			{
+				$o .= Ui::Tag( 'th', $cell[ 0 ] );
+				$cell = $cell[ 1 ];
+			}
+
+			$o .= Ui::Tag( 'td', $cell );
+			$iCol++;
+
+			if( $iCol === $nCols )
+			{
+				$iCol = 0;
+				$o .= Ui::TagClose( 'tr' ) . Ui::TagOpen( 'tr' );
+			}
+		}
+
+		$o .= Ui::TagClose( 'tr' );
+		return( $o );
 	}
 
 	static function Tag( $name, $content = null, $attrs = null, $selfClose = false, $prms = null )
@@ -476,7 +697,7 @@ class Ui
 		if( $content === null )
 			$content = '';
 
-		if( @$prms[ 'noTagsIfNoContent' ] && empty( $content ) )
+		if( ($prms[ 'noTagsIfNoContent' ]??null) && empty( $content ) )
 			return( $content );
 
 		$resPart = self::TagOpen( $name, $attrs, $selfClose );
@@ -490,7 +711,7 @@ class Ui
 
 		$resPart = self::TagClose( $name );
 
-		$afterContent = @$prms[ 'afterContent' ];
+		$afterContent = ($prms[ 'afterContent' ]??null);
 		if( $afterContent )
 			$resPart .= $afterContent;
 
@@ -516,43 +737,89 @@ class Ui
 		return( '</' . $name . '>' );
 	}
 
+	static private function _maskEncode( $v )
+	{
+		$vOut = '';
+
+		for( $i = 0; $i < ( function_exists( 'mb_strlen' ) ? mb_strlen( $v ) : strlen( $v ) ); $i++ )
+		{
+			if( $vOut )
+				$vOut .= ',';
+			$vOut .= function_exists( 'mb_ord' ) ? mb_ord( $v[ $i ] ) : ord( $v[ $i ] );
+		}
+
+		return( $vOut );
+	}
+
+	static private function _maskDecode( $v )
+	{
+		$v = strlen( $v ) ? explode( ',', $v ) : array();
+		for( $i = 0; $i < count( $v ); $i++ )
+			$v[ $i ] = function_exists( 'mb_chr' ) ? mb_chr( intval( $v[ $i ] ) ) : chr( intval( $v[ $i ] ) );
+		return( implode( '', $v ) );
+	}
+
+	static function UnmaskValue( $value )
+	{
+		return( @rawurldecode( self::_maskDecode( $value ) ) );
+	}
+
 	static function TokensList( $value, $id = null, $attrs = null, $addNames = false )
 	{
-		$res = '';
-
 		if( $attrs === null )
 			$attrs = array();
 
-		$attrsVal = array( 'type' => 'hidden', 'value' => @rawurlencode( @wp_json_encode( $value ) ) );
+		$masked = ($attrs[ 'masked' ]??null);
+
+		$value = @rawurlencode( @wp_json_encode( $value ) );
+		if( $masked )
+			$value = self::_maskEncode( $value );
+		$attrsVal = array( 'type' => 'hidden', 'value' => $value );
 
 		self::_AddIdName( $attrs, $id, $addNames );
-		if( @$attrs[ 'name' ] )
+		if( ($attrs[ 'name' ]??null) )
 		{
-			$attrsVal[ 'name' ] = @$attrs[ 'name' ];
+			$attrsVal[ 'name' ] = $attrs[ 'name' ];
 			unset( $attrs[ 'name' ] );
 		}
 
 		Gen::SetArrField( $attrs, 'class.+', 'seraph_accel_TokensList seraph_accel_textarea rs' );
 		Gen::SetArrField( $attrs, 'style.overflow', 'scroll' );
 		Gen::SetArrField( $attrs, 'style.resize', 'vertical' );
+		Gen::SetArrField( $attrs, 'style.overflow-wrap', 'anywhere' );
 
 		return( Ui::Tag( 'div', Ui::TagOpen( 'input', $attrsVal, true ), $attrs ) );
 	}
 
-	static function TokensList_GetVal( $value, callable $cbItem = null )
+	static function TokensList_GetVal( $value,  $cbItem = null, $unmask = false )
 	{
-		$a = @json_decode( @rawurldecode( @stripslashes( $value ) ), true );
+		$value = @stripslashes( $value );
+		if( $unmask )
+			$value = self::_maskDecode( $value );
+		$value = @rawurldecode( $value );
+
+		$a = @json_decode( $value, true );
 		if( !is_array( $a ) )
 			return( array() );
 		return( $cbItem ? @array_map( $cbItem, $a ) : $a );
+	}
+
+	const ITEMSLIST_NEWKEY	= '{{itemKey}}';
+
+	static function ItemsList_GetNewKeyTpl( $level = 0 )
+	{
+		return( '{{' . $level . 'itemId}}' );
 	}
 
 	static function ItemsList( array $prms, array $items, $idItems, $cbItem, $cbEmpty, $cbArgs = null, $attrs = null, $level = 0 )
 	{
 		$res = '';
 
-		$onDelItemJsCb = @$prms[ 'onDelItemJsCb' ];
-		$sortable = @$prms[ 'sortable' ];
+		$onDelItemJsCb = ($prms[ 'onDelItemJsCb' ]??null);
+		$sortable = ($prms[ 'sortable' ]??null);
+		$sortableDrag = ($prms[ 'sortDrag' ]??null);
+		if( $sortableDrag === null )
+			$sortableDrag = true;
 
 		if( $cbEmpty )
 			$res .= call_user_func( $cbEmpty, $cbArgs, array( 'class' => 'items-list-empty-content', 'style' => empty( $items ) ? array() : array( 'display' => 'none' ) ) );
@@ -572,7 +839,7 @@ class Ui
 		$contentItemEnd = Ui::TagClose( 'li' );
 
 		$initCount = 0;
-		$itemsLimit = @$prms[ 'itemsLimit' ];
+		$itemsLimit = ($prms[ 'itemsLimit' ]??null);
 		foreach( $items as $itemKey => $item )
 		{
 			if( $itemsLimit !== null && $initCount > $itemsLimit )
@@ -583,8 +850,8 @@ class Ui
 				$initCount++;
 		}
 
-		$itemIdTpl = '{{' . $level . 'itemId}}';
-		Gen::SetArrField( $attrs, 'data-oninit', 'seraph_accel.Ui.ItemsList._Init("' . esc_attr( $prms[ 'editorAreaCssPath' ] ) . '",' . ( empty( $onDelItemJsCb ) ? 'null' : esc_attr( $onDelItemJsCb ) ) . ',' . esc_attr( $initCount ) . ',"' . Gen::GetJsHtmlContent( $contentItemBegin[ 0 ] . $itemIdTpl . $contentItemBegin[ 1 ] . call_user_func( $cbItem, $cbArgs, $idItems, null, $itemIdTpl, null ) . $contentItemEnd ) . '",' . ( $sortable ? 'true' : 'false' ) . ',' . esc_attr( $level ) . ')' );
+		$itemIdTpl = Ui::ItemsList_GetNewKeyTpl( $level );
+		Gen::SetArrField( $attrs, 'data-oninit', 'seraph_accel.Ui.ItemsList._Init(this,"' . esc_attr( $prms[ 'editorAreaCssPath' ] ) . '",' . ( empty( $onDelItemJsCb ) ? 'null' : esc_attr( $onDelItemJsCb ) ) . ',' . esc_attr( $initCount ) . ',"' . Gen::GetJsHtmlContent( $contentItemBegin[ 0 ] . $itemIdTpl . $contentItemBegin[ 1 ] . call_user_func( $cbItem, $cbArgs, $idItems, null, $itemIdTpl, null ) . $contentItemEnd ) . '",' . ( $sortable && $sortableDrag ? 'true' : 'false' ) . ',' . esc_attr( $level ) . ')' );
 		return( Ui::Tag( 'ul', $res, $attrs ) );
 	}
 
@@ -601,7 +868,7 @@ class Ui
 
 		$res = '';
 
-		if( @$prms[ 'sortable' ] )
+		if( ($prms[ 'sortable' ]??null) )
 		{
 			$res .= Ui::Button( Ui::Tag( 'span', null, array( 'class' => 'dashicons dashicons-arrow-up', 'style' => array( 'display' => 'table-cell' ) ) ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsItemOperate.up.attrs', array() ) ) );
 			$res .= Ui::Button( Ui::Tag( 'span', null, array( 'class' => 'dashicons dashicons-arrow-down', 'style' => array( 'display' => 'table-cell' ) ) ), false, null, null, 'button', array_merge( $attrs, Gen::GetArrField( $prms, 'btnsItemOperate.down.attrs', array() ) ) );
@@ -664,16 +931,24 @@ class Ui
 				$v = null;
 			}
 
-			if( !@$resTmp[ $itemKey ] )
+			if( !($resTmp[ $itemKey ]??null) )
 				$resTmp[ $itemKey ] = $cbItem ? call_user_func( $cbItem, $cbArgs, $idItems, $itemKey, $v, $request ) : ( $v !== null ? $v : true );
 		}
 
 		if( !$rearrangeIdxs )
 			return( $resTmp );
 
+		$iCustomName = null;
+
 		$res = array();
 		foreach( $resTmp as $k => $v )
 		{
+			if( is_string( $rearrangeIdxs ) && is_numeric( $k ) )
+			{
+				$iCustomName = ( $iCustomName === null ) ? time() : ( $iCustomName + 1 );
+				$k = $rearrangeIdxs . $iCustomName;
+			}
+
 			if( is_numeric( $k ) )
 				$res[] = $v;
 			else
@@ -728,9 +1003,9 @@ class Ui
 
 	static function PostBoxes_BottomGroupPanel( $callback, $callbacks_args = null )
 	{
-		echo( Ui::TagOpen( 'div' ) );
-		call_user_func( $callback, array( $callbacks_args ) );
-		echo( Ui::TagClose( 'div' ) );
+		echo( wp_kses_post( Ui::TagOpen( 'div' ) ) );
+		call_user_func( $callback, $callbacks_args );
+		echo( wp_kses_post( Ui::TagClose( 'div' ) ) );
 	}
 
 	static function PostBoxes_MetaboxAdd( $id, $title, $expandable = true, $callback = null, $callbacks_args = null, $context = 'body', $classesAdd = null, $classesRemove = null, $visible = true )
@@ -760,14 +1035,14 @@ class Ui
 		return( self::_MetaboxAdd( $id, $title, $callback, $callbacks_args, null, $context, 'default', $classesAdd, $classesRemove ) );
 	}
 
-	static function PostBoxes( $title, $metaBoxes = array( 'body' => null ), array $callbacks = null, $callbacks_args = null, $blocksAttrs = null )
+	static function PostBoxes( $title, $metaBoxes = array( 'body' => null ),  $callbacks = null, $callbacks_args = null, $blocksAttrs = null )
 	{
 		wp_enqueue_script( 'postbox' );
 
 		{
 			$dropBoxes = array();
 			foreach( $metaBoxes as $metaBoxId => $metaBox )
-				if( $metaBox && @$metaBox[ 'nosort' ] )
+				if( $metaBox && ($metaBox[ 'nosort' ]??null) )
 					$dropBoxes[] = $metaBoxId;
 
 			if( count( $dropBoxes ) )
@@ -805,14 +1080,14 @@ class Ui
 
 		?>
 
-		<div<?php echo( self::_GetTagAttrs( $blocksAttrs[ 'wrap' ] ) ); ?>">
-			<h1><?php echo( Wp::SanitizeHtml( $title ) ); ?></h1>
+		<?php echo( wp_kses( Ui::TagOpen( 'div', $blocksAttrs[ 'wrap' ] ), Wp::GetKsesSanitizeCtx( 'admin' ) ) ); ?>
+			<h1><?php echo( wp_kses_post( ( string )$title ) ); ?></h1>
 
 			<?php
 
-				$cbHeader = @$callbacks[ 'header' ];
+				$cbHeader = ($callbacks[ 'header' ]??null);
 				if( $cbHeader )
-					call_user_func( $cbHeader, array( $callbacks_args ) );
+					call_user_func( $cbHeader, $callbacks_args );
 
 				wp_nonce_field( 'meta-box-order', 'meta-box-order-nonce', false );
 				wp_nonce_field( 'closedpostboxes', 'closedpostboxesnonce', false );
@@ -824,16 +1099,16 @@ class Ui
 						<?php
 
 						{
-							$cb = @$callbacks[ 'bodyContentBegin' ];
+							$cb = ($callbacks[ 'bodyContentBegin' ]??null);
 							if( $cb )
-								call_user_func( $cb, array( $callbacks_args ) );
+								call_user_func( $cb, $callbacks_args );
 						}
 
 						{
 							{
-								$cb = @$callbacks[ 'body' ];
+								$cb = ($callbacks[ 'body' ]??null);
 								if( $cb )
-									call_user_func( $cb, array( $callbacks_args ) );
+									call_user_func( $cb, $callbacks_args );
 							}
 
 							{
@@ -843,9 +1118,9 @@ class Ui
 						}
 
 						{
-							$cb = @$callbacks[ 'bodyContentEnd' ];
+							$cb = ($callbacks[ 'bodyContentEnd' ]??null);
 							if( $cb )
-								call_user_func( $cb, array( $callbacks_args ) );
+								call_user_func( $cb, $callbacks_args );
 						}
 
 						?>
@@ -878,7 +1153,7 @@ class Ui
 
 					foreach( $metaBoxes as $metaBoxId => $metaBox )
 					{
-						if( !$metaBox || !@$metaBox[ 'nosort' ] )
+						if( !$metaBox || !($metaBox[ 'nosort' ]??null) )
 							continue;
 
 					?>_MetaboxesBlock_DisableSortable( ctlMetaboxHolder, "<?php echo( esc_attr( $metaBoxId ) ); ?>" );
@@ -909,7 +1184,12 @@ class Ui
 
 		<?php
 
-		echo( Ui::ScriptInlineContent( 'document.addEventListener("DOMContentLoaded",function(){seraph_accel.Ui.Init(jQuery(".wrap.seraph_accel").get(0));})' ) );
+		echo( wp_kses( Ui::ViewInitContent( '.wrap.seraph_accel' ), Wp::GetKsesSanitizeCtx( 'script' ) ) );
+	}
+
+	static function ViewInitContent( $viewCssSelector )
+	{
+		return( Ui::ScriptInlineContent( 'document.addEventListener("DOMContentLoaded",function(){seraph_accel.Ui.Init(jQuery("' . $viewCssSelector . '").get(0));})' ) );
 	}
 
 	static function PostBoxes_Popup( $id, $title, $callback = null, $callbacks_args = null )
@@ -1027,8 +1307,9 @@ class Ui
 			default:				$class .= 'notice notice-info'; break;
 		}
 
-		if( $opts & Ui::MsgOptDismissible )
-			$class .= ' is-dismissible';
+		$class .= ' is-dismissible';
+		if( !( $opts & Ui::MsgOptDismissible ) )
+			$class .= ' seraph_accel_dismiss_hidden';
 		if( $opts & Ui::MsgOptFade )
 			$class .= ' fade';
 
@@ -1060,7 +1341,7 @@ class Ui
 			if( $item === null )
 				continue;
 
-			$newWnd = @$item[ 'newWnd' ];
+			$newWnd = ($item[ 'newWnd' ]??null);
 			if( $newWnd === null )
 				$newWnd = true;
 
@@ -1072,7 +1353,7 @@ class Ui
 			else
 				$prms[ 'noTextIfNoHref' ] = true;
 
-			$res .= Ui::Link( $linkParams[ 'content' ], @$item[ 'href' ], $newWnd, $prms, $linkParams[ 'attrs' ] );
+			$res .= Ui::Link( $linkParams[ 'content' ], ($item[ 'href' ]??null), $newWnd, $prms, $linkParams[ 'attrs' ] );
 		}
 
 		return( Ui::Tag( 'span', Ui::Tag( 'span', $res, array( 'class' => array( $mode ) ) ), array( 'class' => array( 'mbtns' ) ) ) );
@@ -1134,25 +1415,60 @@ class Ui
 		return( Ui::Tag( 'style', $content, $attrs ) );
 	}
 
-	static function TagBeginGetPos( $tag, $data, $offset = 0 )
+	static function StyleMediaMinMax( $min, $max )
+	{
+		$res = '';
+
+		if( $min )
+			$res .= '(min-width: ' . ( string )$min . 'px)';
+
+		if( $min && $max )
+			$res .= ' and ';
+
+		if( $max )
+			$res .= '(max-width: ' . ( string )$max . 'px)';
+
+		return( $res );
+	}
+
+	static function TagGetPos( $tag, $data, $offset = 0 )
+	{
+		$posBegin = Ui::TagBeginGetPos( $tag, $data, $offset );
+		$posEnd = Ui::TagEndGetPos( $tag, $data, $posBegin ? $posBegin[ 1 ] : $offset );
+		return( array( $posBegin, $posEnd ) );
+	}
+
+	static function TagBeginGetPos( $tag, $data, $offset = 0, $bSkipComments = false )
 	{
 		if( !is_array( $tag ) )
 			$tag = array( $tag, strtoupper( $tag ) );
 		$tag = array_map( function( $e ) { return( '<' . $e ); }, $tag );
+		$tagS = '@' . implode( '|', array_map( function( $s ) { return( preg_quote( $s, '@' ) ); }, $bSkipComments ? array( '<!--', $tag[ 0 ], $tag[ 1 ] ) : $tag ) ) . '@';
 
 		for( ;; )
 		{
-			$pos = Gen::StrPosArr( $data, $tag, $offset );
-			if( $pos === false )
+			$pos = array();
+			if( !preg_match( $tagS, $data, $pos, PREG_OFFSET_CAPTURE, $offset ) )
 				return( false );
+			$pos = $pos[ 0 ][ 1 ];
+
+			if( $bSkipComments && substr( $data, $pos + 1, 2 ) == '!-' )
+			{
+				$offset = strpos( $data, '-->', $pos + 4 );
+				if( $offset === false )
+					return( false );
+
+				$offset += 3;
+				continue;
+			}
 
 			$posEnd = $pos + strlen( $tag[ 0 ] );
 			$c = substr( $data, $posEnd, 1 );
 			$posEnd ++;
 			if( $c == '>' )
-				return( array( $pos, $posEnd ) );
+				return( array( $pos, $posEnd, $posEnd - $pos ) );
 
-			if( ctype_space( $c ) )
+			if( $c == " " || $c == "\t" || $c == "\n" || $c == "\r" || $c == "\0" || $c == "\x0B" )
 				break;
 
 			$offset = $posEnd;
@@ -1163,21 +1479,71 @@ class Ui
 			return( false );
 
 		$posEnd ++;
-		return( array( $pos, $posEnd ) );
+		return( array( $pos, $posEnd, $posEnd - $pos ) );
 	}
 
-	static function TagEndGetPos( $tag, $data, $offset = 0 )
+	static function TagEndGetPos( $tag, $data, $offset = 0, $bSkipComments = false )
 	{
 		if( !is_array( $tag ) )
 			$tag = array( $tag, strtoupper( $tag ) );
 		$tag = array_map( function( $e ) { return( '</' . $e . '>' ); }, $tag );
+		$tagS = '@' . implode( '|', array_map( function( $s ) { return( preg_quote( $s, '@' ) ); }, $bSkipComments ? array( '<!--', $tag[ 0 ], $tag[ 1 ] ) : $tag ) ) . '@';
 
-		$pos = Gen::StrPosArr( $data, $tag, $offset );
-		if( $pos === false )
-			return( false );
+		for( ;; )
+		{
+			$pos = array();
+			if( !preg_match( $tagS, $data, $pos, PREG_OFFSET_CAPTURE, $offset ) )
+				return( false );
+			$pos = $pos[ 0 ][ 1 ];
 
-		$posEnd = $pos + strlen( $tag[ 0 ] );
-		return( array( $pos, $posEnd ) );
+			if( $bSkipComments && substr( $data, $pos + 1, 1 ) == '!' )
+			{
+				$offset = strpos( $data, '-->', $pos + 4 );
+				if( $offset === false )
+					return( false );
+
+				$offset += 3;
+				continue;
+			}
+
+			break;
+		}
+
+		$n = strlen( $tag[ 0 ] );
+		$posEnd = $pos + $n;
+		return( array( $pos, $posEnd, $n ) );
+	}
+
+	static function TagOffsetPos( &$tagPos, $offset = 0 )
+	{
+		if( $tagPos )
+		{
+			$tagPos[ 0 ] += $offset;
+			$tagPos[ 1 ] += $offset;
+		}
+	}
+
+	static function SettTokensEditor( $fldId, $v, $placeholder, $ns, $sep = "\n", $height = 5, $masked = false )
+	{
+		$o = '';
+
+		$o .= ( Ui::TokensList( $v, $ns . '/' . $fldId, array( 'masked' => $masked, 'class' => 'vals ctlSpaceVAfter', 'style' => array( 'min-height' => '3em', 'height' => '' . $height . 'em', 'max-height' => '20em' ), 'data-oninit' => 'seraph_accel.Ui.TokensList.InitItems( this, true )' ), true ) );
+
+		$o .= ( Ui::SettBlock_ItemSubTbl_Begin( array( 'class' => 'std', 'style' => array( 'width' => '100%' ) ) ) . Ui::TagOpen( 'tr' ) );
+		{
+			if( $sep === "\n" )
+				$o .= ( Ui::Tag( 'td', Ui::TextArea( null, null, array( 'class' => 'val', 'wrap' => 'off', 'placeholder' => $placeholder, 'style' => array( 'width' => '100%', 'height' => '1em', 'max-height' => '15em', 'line-height' => '1.5' ) ) ), array( 'class' => 'wp-pwd'  ) ) );
+			else
+				$o .= ( Ui::Tag( 'td', Ui::TextBox( null, '', array( 'class' => 'val', 'placeholder' => $placeholder, 'style' => array( 'width' => '100%' ) ) ) ) );
+			$o .= ( Ui::Tag( 'td',
+				Ui::Button( esc_html( Wp::GetLocString( array( 'AddItemBtn', 'admin.Common_ItemsList' ), null, 'seraphinite-accelerator' ) ), false, null, array( 'ctlSpaceAfterSm' ), 'button', array( 'onclick' => 'seraph_accel.PluginAdmin._int.StrItem_OnAdd( this, ' . @json_encode( $sep ) . ' ); return false;' ) ) .
+				Ui::Button( Ui::Tag( 'span', null, array( 'class' => 'dashicons dashicons-admin-page', 'style' => array( 'display' => 'table-cell' ) ) ), false, null, array( 'ctlSpaceAfterSm' ), 'button', array( 'onclick' => 'seraph_accel.PluginAdmin._int.StrItem_OnCopyAll( this ); return false;' ) ) .
+				Ui::Button( Ui::Tag( 'span', null, array( 'class' => 'dashicons dashicons-trash', 'style' => array( 'display' => 'table-cell' ) ) ), false, null, null, 'button', array( 'onclick' => 'seraph_accel.PluginAdmin._int.StrItem_OnDelAll( this ); return false;' ) )
+			, array( 'style' => array( 'width' => '1px', 'text-wrap' => 'nowrap' ) ) ) );
+		}
+		$o .= ( Ui::TagClose( 'tr' ) . Ui::SettBlock_ItemSubTbl_End() );
+
+		return( $o );
 	}
 }
 
@@ -1202,7 +1568,7 @@ class UiPopups
 				$needModal = true;
 
 			if( $prms[ 'cbPre' ] )
-				call_user_func( $prms[ 'cbPre' ], array( $prms ) );
+				call_user_func( $prms[ 'cbPre' ], $prms );
 
 			$attrs = $prms[ 'attrs' ];
 			if( !$attrs )
@@ -1214,16 +1580,16 @@ class UiPopups
 
 			$attrs[ 'id' ] = 'seraph_accel_popup_' . $id;
 			$attrs[ 'style' ][ 'display' ] = 'none';
-			$attrs[ 'attr-modal' ][ 'display' ] = $prms[ 'modal' ];
-			$attrs[ 'attr-body' ] = rawurlencode( $body );
+			$attrs[ 'data-attr-modal' ][ 'display' ] = $prms[ 'modal' ];
+			$attrs[ 'data-attr-body' ] = rawurlencode( $body );
 
 			Gen::SetArrField( $attrs, 'class.+', 'seraph_accel popup' );
 
-			echo( Ui::Tag( 'div', null, $attrs ) );
+			echo( wp_kses( Ui::Tag( 'div', null, $attrs ), Wp::GetKsesSanitizeCtx( 'admin' ) ) );
 		}
 
 		if( $needModal )
-			echo( Ui::Tag( 'div', null, array( 'class' => 'seraph_accel popup_modal_overlay', 'style' => array( 'display' => 'none' ) ) ) );
+			echo( wp_kses( Ui::Tag( 'div', null, array( 'class' => 'seraph_accel popup_modal_overlay', 'style' => array( 'display' => 'none' ) ) ), Wp::GetKsesSanitizeCtx( 'admin' ) ) );
 	}
 }
 

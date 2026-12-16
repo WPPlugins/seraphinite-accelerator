@@ -7,10 +7,16 @@ if( !defined( 'ABSPATH' ) )
 
 class Db
 {
-	static function GetTblPrefix( $name = '' )
+	static function GetTblPrefix( $name = '', $blog = false )
 	{
 		global $wpdb;
-		return( $wpdb -> prefix . $name );
+		return( ( $blog ? $wpdb -> prefix : $wpdb -> base_prefix ) . $name );
+	}
+
+	static function GetSysTbl( $id  )
+	{
+		global $wpdb;
+		return( $wpdb -> { $id } );
 	}
 }
 
@@ -29,7 +35,7 @@ class DbTbl
 		{
 			$queryColsAttr = '' . $colId . ' ' . strtolower( $col[ 'type' ] );
 
-			$colAttrs = @$col[ 'attrs' ];
+			$colAttrs = ($col[ 'attrs' ]??null);
 			if( $colAttrs )
 			{
 				foreach( $colAttrs as $colAttr )
@@ -38,12 +44,12 @@ class DbTbl
 					switch( $colAttr )
 					{
 					case 'PRIMARY KEY':
-						$querySuffixAttr = 'PRIMARY KEY (' . $colId . ')';
+						$querySuffixAttr = 'PRIMARY KEY  (' . $colId . ')';
 						break;
 
 					case 'KEY':
 					case 'INDEX':
-						$querySuffixAttr = 'KEY (' . $colId . ')';
+						$querySuffixAttr = 'KEY ' . $colId . ' (' . $colId . ')';
 						break;
 
 					default:
@@ -52,7 +58,7 @@ class DbTbl
 					}
 
 					if( $querySuffixAttr )
-						self::_AddCommaArg( $querySuffix, $querySuffixAttr );
+						self::_AddCommaArg( $querySuffix, $querySuffixAttr, "\n" );
 				}
 			}
 
@@ -73,31 +79,75 @@ class DbTbl
 	static function Delete( $id )
 	{
 		global $wpdb;
-		return( $wpdb -> query( 'DROP TABLE ' . $id . '' ) );
+		$suppress = $wpdb -> suppress_errors();
+		$res = $wpdb -> query( 'DROP TABLE ' . $id . '' );
+		$wpdb -> suppress_errors( $suppress );
+		return( $res );
 	}
 
-	static function GetRows( $id, $cols = null, $limit = null, $where = null, $order = null, $output = ARRAY_A )
+	static function QueryId( $id )
+	{
+		return( '`' . str_replace( '.', '`.`', $id ) . '`' );
+	}
+
+	static private function _QueryLimit( $limit )
+	{
+		$sql = '';
+		if( $limit )
+			$sql = ' LIMIT ' . ( is_array( $limit ) ? implode( ',', $limit ) : $limit );
+		return( $sql );
+	}
+
+	static private function _QueryOrder( $order )
+	{
+		$sql = '';
+
+		if( $order )
+		{
+			$orderArgs = array();
+			foreach( $order as $orderCol => $orderColDir )
+				$orderArgs[] = DbTbl::QueryId( $orderCol ) . ' ' . $orderColDir;
+
+			if( $orderArgs )
+			{
+				$orderArgs = implode( ',', $orderArgs );
+				$sql .= ' ORDER BY ' . $orderArgs;
+			}
+		}
+
+		return( $sql );
+	}
+
+	static private function _QueryGroup( $group )
+	{
+		$sql = '';
+
+		if( $group )
+		{
+			$group = implode( ',', $group );
+			$sql .= ' GROUP BY ' . DbTbl::QueryId( $group );
+		}
+
+		return( $sql );
+	}
+
+	static function Query( $sql, $limit = null, $order = null )
 	{
 		global $wpdb;
 
-		if( $where )
-		{
-			$where = self::_process_fields( $where, self::_GetFormat( $where ) );
-			if( false === $where )
-				return( false );
-		}
+		$sql .= self::_QueryOrder( $order );
+		$sql .= self::_QueryLimit( $limit );
 
-		$fields = array();
+		return( $wpdb -> query( $sql ) );
+	}
+
+	static private function _QueryCond( &$conditions, &$values, &$where, &$prms )
+	{
+		if( $where && ( $where = self::_process_fields( $where, self::_GetFormat( $where ) ) ) === false )
+			return( false );
+
 		$conditions = array();
 		$values = array();
-
-		if( is_array( $cols ) )
-		{
-			foreach( $cols as $field )
-				$fields[] = "`$field`";
-		}
-		else
-			$fields[] = '*';
 
 		if( $where )
 		{
@@ -105,53 +155,109 @@ class DbTbl
 			{
 				if( is_null( $value[ 'value' ] ) )
 				{
-					$conditions[] = "`$field` IS NULL";
+					$conditions[] = DbTbl::QueryId( $field ) . ' IS NULL';
 					continue;
 				}
 
-				$conditions[] = "`$field` = " . $value[ 'format' ];
+				if( is_array( $value[ 'value' ] ) )
+				{
+					$condition = '';
+					foreach( $value[ 'value' ] as $v )
+					{
+						if( $condition )
+							$condition .= ',';
+						$condition .= $value[ 'format' ];
+						$values[] = $v;
+					}
+
+					$conditions[] = DbTbl::QueryId( $field ) . ' IN (' . $condition . ')';
+					continue;
+				}
+
+				$conditions[] = DbTbl::QueryId( $field ) . ' = ' . $value[ 'format' ];
 				$values[] = $value[ 'value' ];
 			}
 		}
 
-		$fields = implode( ', ', $fields );
-		$conditions = implode( ' AND ', $conditions );
-
-		$sql = "SELECT $fields FROM `$id`";
-		if( $conditions )
-			$sql .= " WHERE $conditions";
-
-		if( $order )
+		if( $extraWhere = ($prms[ 'extraWhere' ]??null) )
 		{
-			$orderArgs = array();
-			foreach( $order as $orderCol => $orderColDir )
-				$orderArgs[] = "`$orderCol` $orderColDir";
-			if( $orderArgs )
-			{
-				$orderArgs = implode( ', ', $orderArgs );
-				$sql .= " ORDER BY $orderArgs";
-			}
+			if( !is_array( $extraWhere ) )
+				$extraWhere = array( $extraWhere );
+			$conditions = array_merge( $conditions, array_map( function( $e ) { return( str_replace( '%', '%%', $e ) ); }, $extraWhere ) );
 		}
 
-		if( $limit )
-			$sql .= ' LIMIT ' . $limit;
-
-		return( $wpdb -> get_results( $values ? $wpdb -> prepare( $sql, $values ) : $sql, $output ) );
+		return( true );
 	}
 
-	static function InsertRow( $id, $data )
+	static function GetRowsEx( $sqlFrom, $cols = null, $limit = null, $where = null, $order = null, $output = ARRAY_A, $prms = array() )
 	{
 		global $wpdb;
+
+		if( !self::_QueryCond( $conditions, $values, $where, $prms ) )
+			return( false );
+
+		$fields = array();
+
+		if( is_array( $cols ) )
+		{
+			foreach( $cols as $field )
+				$fields[] = DbTbl::QueryId( $field );
+		}
+		else
+			$fields[] = '*';
+
+		$fields = implode( ',', $fields );
+
+		if( ($prms[ 'distinct' ]??null) )
+			$fields = 'DISTINCT(' . $fields . ')';
+		if( ($prms[ 'count' ]??null) )
+			$fields = 'COUNT(' . $fields . ')';
+
+		$sql = 'SELECT ' . $fields . ' FROM ' . $sqlFrom;
+		if( $conditions )
+			$sql .= ' WHERE ' . implode( ' AND ', $conditions );
+
+		$sql .= self::_QueryGroup( ($prms[ 'group' ]??null) );
+		$sql .= self::_QueryOrder( $order );
+		$sql .= self::_QueryLimit( $limit );
+
 		$suppress = $wpdb -> suppress_errors();
-		$res = $wpdb -> insert( $id, $data );
+		$res = $wpdb -> get_results( $values ? $wpdb -> prepare( $sql, $values ) : $sql, $output );
 		$wpdb -> suppress_errors( $suppress );
+
+		return( ( $wpdb -> last_error || !is_array( $res ) ) ? false : $res );
+	}
+
+	static function GetRows( $id, $cols = null, $limit = null, $where = null, $order = null, $output = ARRAY_A, $prms = array() )
+	{
+		return( DbTbl::GetRowsEx( DbTbl::QueryId( $id ), $cols, $limit, $where, $order, $output, $prms ) );
+	}
+
+	static function GetRow( $id, $cols = null, $where = null, $output = ARRAY_A, $prms = array(), $iRow = 0, $order = null )
+	{
+		$res = DbTbl::GetRows( $id, $cols, $iRow + 1, $where, $order, $output, $prms );
+		return( is_array( $res ) ? ($res[ $iRow ]??null) : false );
+	}
+
+	static function InsertRow( $id, $data, &$idRow = null )
+	{
+		global $wpdb;
+
+		$suppress = $wpdb -> suppress_errors();
+		try { $res = $wpdb -> insert( $id, $data, self::_GetFormat( $data ) ); } catch( \Exception $e ) { $res = false; }
+		$wpdb -> suppress_errors( $suppress );
+		$idRow = $wpdb -> insert_id;
 		return( $res );
 	}
 
 	static function UpdateRows( $id, $data, $where )
 	{
 		global $wpdb;
-		return( $wpdb -> update( $id, $data, $where, self::_GetFormat( $data ), self::_GetFormat( $where ) ) );
+
+		$suppress = $wpdb -> suppress_errors();
+		$res = $wpdb -> update( $id, $data, $where, self::_GetFormat( $data ), self::_GetFormat( $where ) );
+		$wpdb -> suppress_errors( $suppress );
+		return( $res );
 	}
 
 	static function InsertUpdateRow( $id, $key, $data, $dataEx )
@@ -215,17 +321,34 @@ class DbTbl
 
 		$sql = "INSERT INTO `$id` ($fields) VALUES ($formats) ON DUPLICATE KEY UPDATE $fieldsUpdate";
 
-		return( $wpdb -> query( $wpdb -> prepare( $sql, $values ) ) );
+		$suppress = $wpdb -> suppress_errors();
+		try { $res = $wpdb -> query( $wpdb -> prepare( $sql, $values ) ); } catch( \Exception $e ) { $res = false; }
+		$wpdb -> suppress_errors( $suppress );
 
+		return( $res );
 	}
 
-	static function DeleteRows( $id, $where = null )
+	static function DeleteRows( $id, $where = null, $prms = array() )
 	{
 		global $wpdb;
 
-		if( !$where )
-			return( $wpdb -> query( 'DELETE FROM `' . $id . '`' ) );
-		return( $wpdb -> delete( $id, $where, self::_GetFormat( $where ) ) );
+		if( !self::_QueryCond( $conditions, $values, $where, $prms ) )
+			return( false );
+
+		$sql = 'DELETE FROM ' . DbTbl::QueryId( $id );
+		if( $conditions )
+			$sql .= ' WHERE ' . implode( ' AND ', $conditions );
+
+		$suppress = $wpdb -> suppress_errors();
+		$res = $wpdb -> query( $values ? $wpdb -> prepare( $sql, $values ) : $sql );
+		$wpdb -> suppress_errors( $suppress );
+
+		return( ( $wpdb -> last_error || !is_int( $res ) ) ? false : $res );
+	}
+
+	static function GetCountFromRowsResult( $res, $defVal = 0 )
+	{
+		return( $res ? absint( Gen::ArrGetByPos( $res[ 0 ], 0 ) ) : $defVal );
 	}
 
 	private static function _AddCommaArg( &$str, $arg, $commaSuffix = '' )
@@ -245,6 +368,10 @@ class DbTbl
 		foreach( $data as $field => $value )
 		{
 			$fmt = '%s';
+
+			if( is_array( $value ) )
+				$value = ($value[ 0 ]??null);
+
 			switch( gettype( $value ) )
 			{
 			case 'integer':	$fmt = '%d'; break;
